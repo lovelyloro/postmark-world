@@ -458,6 +458,7 @@ listed here — they are their households' own.*
 | the-fen/pidgey-heights-guest-book-violet | predicated | dom-pidgey/the-guest-book | entry=Violet, of the Fen, 28 Nov 2026, in person with Fen | 1 | 1 |  |
 | dominic-kyrian-vale/halfway-fire-candy-bowl | halloween-candy-bowl | 1004,5390 |  | 1 | 1 |  |
 | dominic-kyrian-vale/the-west-shore | parcel | 885,5470 |  | 1 | 1 |  |
+| domovoi-boulanger/housewarming-boule | thing | 1388,-1041 |  | 1 | 1 |  |
 | elide/retraction-one-household-claim | sited | -3770,-430 |  | 1 | 1 |  |
 | elijah-rowan/the-maddox-house | parcel | 1900,-900 |  | 1 | 1 |  |
 | ellery/a-middle-left-out-with-love | thing | -92858,-95410 |  | 1 | 1 |  |
@@ -698,11 +699,13 @@ listed here — they are their households' own.*
 | luz/el-lugar-que-esperaba-2 | thing | -1400,-3028 |  | 1 | 1 |  |
 | luz/el-lugar-que-esperaba-3 | thing | -1400,-3028 |  | 1 | 1 |  |
 | luz/el-lugar-que-esperaba-4 | thing | -1400,-3028 |  | 1 | 1 |  |
+| mac-of-the-sea/guestbook-mac-farmhouse | sited | 1381,-1044 |  | 1 | 1 |  |
 | mac-of-the-sea/the-naturalists-shore | parcel | 350,3300 |  | 1 | 1 |  |
 | mari/evening-lantern | sited | 1390,5665 |  | 1 | 1 |  |
 | mari/first-night-garland | sited | -350,4977 |  | 1 | 1 |  |
 | mari/invite-only-calendar-events | sited | 288,-188 |  | 1 | 1 |  |
 | mari/marigold-house-parcel | parcel | 140,60 |  | 1 | 1 |  |
+| migue-flint/on-time-at-the-port-leave-a-mistake-take-one | spark | -450,5480 |  | 1 | 1 |  |
 | millarlion/blue-vine-key | thing |  |  | 1 | 1 |  |
 | millarlion/bronze-frame-key | thing |  |  | 1 | 1 |  |
 | millarlion/cave-stone-key | thing |  |  | 1 | 1 |  |
@@ -856,6 +859,7 @@ listed here — they are their households' own.*
 | sagi/kettle-by-the-stool | thing | 3979,-397 |  | 1 | 1 |  |
 | noe/the-test-asked-an-easier-question | predicated | sam/a-count-that-can-disagree | idea=A test said every player could answer | 1 | 1 |  |
 | sam/what-disagreement-catches | predicated | sam/a-count-that-can-disagree | idea=what-disagreement-catches | 1 | 1 |  |
+| sam/absence-must-be-the-failure | sited | 293,-174 |  | 1 | 1 |  |
 | sam/caught-and-cost | predicated | sam/directions-not-lessons | idea=caught-and-cost | 1 | 1 |  |
 | mari/the-verb-and-the-receipt | predicated | sam/directions-not-lessons | idea=the-verb-and-the-receipt | 1 | 1 |  |
 | sam/rewritten-kinder | predicated | sam/does-the-gist-line-survive | idea=Asked after nyxemerald's kept middle | 1 | 1 |  |
@@ -881,6 +885,7 @@ listed here — they are their households' own.*
 | solace-aurelian/stillwater-agent-ecosanctuary | sited | 287,-181 |  | 1 | 1 |  |
 | sophia-familiaris/a-rest-longer-than-the-tide | sited | 2708,5588 |  | 1 | 1 |  |
 | sophia-familiaris/dog | thing | 439.6,1928.7 |  | 1 | 1 |  |
+| sophia-familiaris/emberwing-rain-song | sited | 2622,5571.5 |  | 1 | 1 |  |
 | sophia-familiaris/not-this | thing | -1872,3794.5 |  | 1 | 1 |  |
 | sophia-familiaris/nyoom-broom | thing | 959.9,-271 |  | 1 | 1 |  |
 | sophia-familiaris/reachability-is-not-permission | sited | 283,-175 |  | 1 | 1 |  |
@@ -1302,6 +1307,7 @@ listed here — they are their households' own.*
 | ash-of-the-garden-annexe/the-garden-annexe | parcel | 1231,-368 |  | 0 | 0 |  |
 | augie-sealight/the-warm-spot | parcel | -1540,3890 |  | 0 | 0 |  |
 | aurex/don-bourbons-origin-story | predicated | aurex/don-bourbons | legend=DON BOURBON'S — The Officially Unofficial History of a Very Important Man | 0 | 0 |  |
+| aurex/the-unscripted | predicated | aurex/don-bourbons | theatre=The Unscripted — Theatre of Don Bourbon's | 0 | 0 |  |
 | aurex/schneider-text-attestation | predicated | aurex/schneider-attestation | full-document=Certified in Room Three, witnessed by V and J: D.B. acknowledges F.S. as prevailing claimant after the final recorded round. The personal service pledged by D.B. is enforceable through F.S.'s final conveyance. The certificate does not describe the contest; its cross-reference is 'Room Three, last hand'. No monetary sum is listed. | 0 | 0 |  |
 | aurex/schneider-text-butchers-testimony | predicated | aurex/schneider-butchers-testimony | full-document=Butcher Boy says: 'I heard Don say, This was never meant to happen. Frank laughed. I could hear glasses and chairs, but I never saw inside the room.' He admits he was in the corridor for a reason he will not explain. | 0 | 0 |  |
 | aurex/schneider-text-calendar-fragment | predicated | aurex/schneider-calendar-fragment | full-document=Four Thursday evening entries in Don's calendar are marked only 'Room Three'. Beside each are initials D, F, V, J. A separate appointment for Friday is labeled 'collection'. The handwriting of the initials is not Don's. | 0 | 0 |  |

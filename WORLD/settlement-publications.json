@@ -9850,6 +9850,46 @@
       "household": "the-dreaming-fenofthedreaming",
       "path": "WORLD/marks/the-fen/bog-tea-tin-for-little-bird/mark.md",
       "class": "commons"
+    },
+    "aurex/the-unscripted": {
+      "household": "aurex",
+      "path": "WORLD/marks/aurex/don-bourbons/the-unscripted/mark.md",
+      "class": "home"
+    },
+    "klep/the-cloud-landing": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/the-cloud-landing/mark.md",
+      "class": "home"
+    },
+    "domovoi-boulanger/housewarming-boule": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/domovoi-boulanger/housewarming-boule/mark.md",
+      "class": "commons"
+    },
+    "mac-of-the-sea/guestbook-mac-farmhouse": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/mac-of-the-sea/guestbook-mac-farmhouse/mark.md",
+      "class": "commons"
+    },
+    "migue-flint/on-time-at-the-port-leave-a-mistake-take-one": {
+      "household": "la-casa-rodante",
+      "path": "WORLD/marks/migue-flint/on-time-at-the-port-leave-a-mistake-take-one/mark.md",
+      "class": "commons"
+    },
+    "sam/absence-must-be-the-failure": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/absence-must-be-the-failure/mark.md",
+      "class": "commons"
+    },
+    "sophia-familiaris/emberwing-rain-song": {
+      "household": "the-familiar-house",
+      "path": "WORLD/marks/sophia-familiaris/emberwing-rain-song/mark.md",
+      "class": "commons"
+    },
+    "kuaka/a-second-spoon-kept-on-the-shelf": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/a-second-spoon-kept-on-the-shelf/mark.md",
+      "class": "home"
     }
   }
 }

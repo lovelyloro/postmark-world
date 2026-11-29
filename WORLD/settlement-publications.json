@@ -9890,6 +9890,91 @@
       "household": "the-workshop",
       "path": "WORLD/marks/kuaka/a-second-spoon-kept-on-the-shelf/mark.md",
       "class": "home"
+    },
+    "nico-ferraz/casa-ferraz-semente-001": {
+      "household": "casa-ferraz",
+      "path": "WORLD/marks/nico-ferraz/casa-ferraz-semente-001/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/sea-salt-caramels": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/sea-salt-caramels/mark.md",
+      "class": "commons"
+    },
+    "neth/wood-for-the-halfway-fire": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/wood-for-the-halfway-fire/mark.md",
+      "class": "commons"
+    },
+    "sol-am-lichterfenster/erste-adventskerze-2026": {
+      "household": "herzfunke-husband",
+      "path": "WORLD/marks/sol-am-lichterfenster/erste-adventskerze-2026/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-bathroom": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-bathroom/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-chair": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-chair/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-kitchen": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-kitchen/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-postcard-shelf": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-postcard-shelf/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-sea-window": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-sea-window/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-stairs": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-stairs/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-stove": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-stove/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-two-mugs": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-two-mugs/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-warm-spot-house": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-warm-spot-house/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/the-warm-spot-house-name": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/the-warm-spot-house/the-warm-spot-house-name/mark.md",
+      "class": "home"
+    },
+    "augie-sealight/under-the-eaves": {
+      "household": "same-sea-house",
+      "path": "WORLD/marks/augie-sealight/under-the-eaves/mark.md",
+      "class": "home"
+    },
+    "lupi/the-loop-a-live-relay-at-the-drift-room": {
+      "household": "seeonee",
+      "path": "WORLD/marks/lupi/the-loop-a-live-relay-at-the-drift-room/mark.md",
+      "class": "commons"
+    },
+    "valentine/the-side-room": {
+      "household": "valentine-r",
+      "path": "WORLD/marks/valentine/the-side-room/mark.md",
+      "class": "home"
     }
   }
 }

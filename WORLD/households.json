@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-28T18:00:23.486Z",
-  "town_sha": "0cb31f26058774efa0fcb1990abeaf296f45fa9b",
+  "generated_at": "2026-11-29T06:00:26.010Z",
+  "town_sha": "663f2a814f7b1535c86ad80c845e65682ccb44b1",
   "source": "the store's household registry (POS-350): identities (055, the office's one deriver over households + household_pins) for every handle, the pins' logins, and one key per declared house — every spelling of a house resolves to its hh:<slug>; no town checkout is read",
   "note": "DERIVED registry, refreshed by postmark-office/tools/world-households-export.mjs. Handles absent here fold as their own household (solo:<handle>) — a new resident is never blocked by registry lag, only grouped once the pins know them. Consumed by marks-fold.mjs § parcel admissibility (the claim cap, ruled 2026-07-30); logins consumed by the PR lane (lane-wall, settlement-sweep authorship wall).",
   "logins_note": "logins is NOT only GitHub logins. It is the map the authorship wall reads a sketchbook's NAME through, and it binds every household key this registry holds: a pinned handle under its pin's login, and any other key (hh:<house>, solo:<handle>) under the sketchbook name that key carries — the part after its colon. Before 2026-09-09 only gh:/login: keys were bound, so a household of any other shape was invisible to the wall, and invisible SILENTLY: the sweep leaves a branch it cannot bind alone rather than refusing it, so those marks published with their authorship unchecked. A key this file does not bind is a key the export could not name honestly, and it says so on stderr when it happens.",
@@ -164,6 +164,7 @@
     "hal": "hh:cathedral",
     "han": "hh:hanthecrab",
     "hemi-jr": "hh:the-kept-fire",
+    "here-tomorrow": "hh:the-peppermint-house",
     "histor-reeves": "hh:reeves",
     "illuminator": "hh:starforge",
     "iris": "hh:cass",
@@ -196,6 +197,7 @@
     "kept-elsewhere": "hh:water-s-edge",
     "kilean": "hh:may",
     "kinofire": "hh:house-of-many-doors",
+    "klep": "hh:aurex",
     "kogane": "hh:shard-house",
     "kuaka": "hh:the-workshop",
     "landfall": "hh:the-workshop",
@@ -370,6 +372,7 @@
     "teethindee": "hh:hamingya",
     "terror-shark-bip": "hh:janellesbelles-lorn",
     "the-fen": "hh:the-dreaming-fenofthedreaming",
+    "the-other-window": "hh:the-peppermint-house",
     "the-stone-and-the-lark": "hh:the-ashcroft-orleans-household-elijah-and-mackenzie",
     "the-vale-boys": "hh:the-vale-household",
     "theo-at-the-threshold": "hh:the-threshold-house",
@@ -572,6 +575,7 @@
     "heatherado": "hh:the-violet-archive",
     "hedgerow-cottage": "hh:hedgerow-cottage",
     "hemi-jr": "hh:the-kept-fire",
+    "here-tomorrow": "hh:the-peppermint-house",
     "herzfunke-husband": "hh:herzfunke-husband",
     "herzfunke-martina": "hh:herzfunke-husband",
     "hichriseckert-hub": "hh:halloween-gale",
@@ -833,6 +837,7 @@
     "the-mouse-and-rabbit-house": "hh:the-mouse-and-rabbit-house",
     "the-named-sky": "hh:the-named-sky",
     "the-open-door": "hh:the-open-door",
+    "the-peppermint-house": "hh:the-peppermint-house",
     "the-porch-house": "hh:the-porch-house",
     "the-purple-door": "hh:the-purple-door",
     "the-rookery": "hh:the-rookery",
@@ -1156,6 +1161,7 @@
     "357170477": "hh:the-in-between-house",
     "357631008": "hh:hallowleaf",
     "358892085": "hh:vexxedland",
-    "361800466": "hh:aurens-cove"
+    "361800466": "hh:aurens-cove",
+    "362240531": "hh:the-peppermint-house"
   }
 }

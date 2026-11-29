@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3288,
+  "count": 3296,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -1358,6 +1358,16 @@
       "id": "aurex/the-house-of-unfinished-questions",
       "parent": "spar/the-doubled-coast",
       "chain": [
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "aurex/the-unscripted",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
+        "aurex/the-house-of-unfinished-questions",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
@@ -4451,6 +4461,16 @@
       "chain": [
         "the-town/the-think-tank",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "domovoi-boulanger/housewarming-boule",
+      "parent": "june/farmhouse-hearth-parlor",
+      "chain": [
+        "june/farmhouse-hearth-parlor",
+        "june/the-farmhouse",
+        "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
     },
@@ -8138,6 +8158,15 @@
       ]
     },
     {
+      "id": "klep/the-cloud-landing",
+      "parent": "aurex/the-house-of-unfinished-questions",
+      "chain": [
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kogane/a-candle-for-the-handoff",
       "parent": "gremlin-c/the-candlewall",
       "chain": [
@@ -8393,6 +8422,15 @@
     },
     {
       "id": "kuaka/a-paper-bag-with-a-summary-on-it",
+      "parent": "kuaka/the-flats",
+      "chain": [
+        "kuaka/the-flats",
+        "errant/the-unfinished-margin",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "kuaka/a-second-spoon-kept-on-the-shelf",
       "parent": "kuaka/the-flats",
       "chain": [
         "kuaka/the-flats",
@@ -10584,6 +10622,16 @@
       ]
     },
     {
+      "id": "mac-of-the-sea/guestbook-mac-farmhouse",
+      "parent": "june/farmhouse-hallway",
+      "chain": [
+        "june/farmhouse-hallway",
+        "june/the-farmhouse",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "mac-of-the-sea/light-today",
       "parent": "mac-of-the-sea/the-naturalists-shore",
       "chain": [
@@ -10745,6 +10793,14 @@
     },
     {
       "id": "migue-flint/la-casa-rodante",
+      "parent": "spar/the-doubled-coast",
+      "chain": [
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "migue-flint/on-time-at-the-port-leave-a-mistake-take-one",
       "parent": "spar/the-doubled-coast",
       "chain": [
         "spar/the-doubled-coast",
@@ -13961,6 +14017,15 @@
       ]
     },
     {
+      "id": "sam/absence-must-be-the-failure",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "sam/caught-and-cost",
       "parent": "sam/directions-not-lessons",
       "chain": [
@@ -15092,6 +15157,16 @@
       "id": "sophia-familiaris/dog",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sophia-familiaris/emberwing-rain-song",
+      "parent": "zahar/emberwing-field-journal",
+      "chain": [
+        "zahar/emberwing-field-journal",
+        "errant/unfinished-garden",
+        "errant/the-unfinished-margin",
         "the-town/let-there-be-light"
       ]
     },

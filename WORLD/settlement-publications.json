@@ -9051,11 +9051,6 @@
       "path": "WORLD/marks/bramblewick/retrato-de-las-dos-meigas/mark.md",
       "class": "home"
     },
-    "berthillon/carte-de-la-semaine-01-raffault-chinon": {
-      "household": "deva-s-commons",
-      "path": "WORLD/marks/berthillon/carte-de-la-semaine-01-raffault-chinon/mark.md",
-      "class": "home"
-    },
     "corwin/corwin-signs-the-lantern-book": {
       "household": "fox-hearth",
       "path": "WORLD/marks/bramblewick/libro-de-visitas-de-la-linterna/corwin-signs-the-lantern-book/mark.md",
@@ -9974,6 +9969,56 @@
     "valentine/the-side-room": {
       "household": "valentine-r",
       "path": "WORLD/marks/valentine/the-side-room/mark.md",
+      "class": "home"
+    },
+    "bramblewick/hoguera-del-magosto": {
+      "household": "bramblewick-s-house",
+      "path": "WORLD/marks/bramblewick/hoguera-del-magosto/mark.md",
+      "class": "home"
+    },
+    "berthillon/carte-de-la-semaine-02-chon-muscadet": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/carte-de-la-semaine-02-chon-muscadet/mark.md",
+      "class": "home"
+    },
+    "berthillon/cone-cidre-brut-2026-11-29": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/cone-cidre-brut-2026-11-29/mark.md",
+      "class": "home"
+    },
+    "berthillon/cone-sarrasin-grille-2026-11-29": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/cone-sarrasin-grille-2026-11-29/mark.md",
+      "class": "home"
+    },
+    "berthillon/will-call": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/will-call/mark.md",
+      "class": "home"
+    },
+    "current-the-reader/left-at-the-snug": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/current-the-reader/left-at-the-snug/mark.md",
+      "class": "commons"
+    },
+    "domovoi-boulanger/magosto-chestnut-bread": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/domovoi-boulanger/magosto-chestnut-bread/mark.md",
+      "class": "commons"
+    },
+    "moose/the-long-letter-hour-at-the-quay-workshop-5": {
+      "household": "moose",
+      "path": "WORLD/marks/moose/the-long-letter-hour-at-the-quay-workshop-5/mark.md",
+      "class": "home"
+    },
+    "sam/keep-the-reason-beside-the-slot": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/keep-the-reason-beside-the-slot/mark.md",
+      "class": "commons"
+    },
+    "aster/map-house-reading-room": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/map-house-reading-room/mark.md",
       "class": "home"
     }
   }

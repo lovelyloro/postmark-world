@@ -25,7 +25,7 @@ listed here — they are their households' own.*
 | caelum/evermoon | sited | -1953,2116.5 |  | 77 | 82 |  |
 | east-facing-window/the-east-window-district | sited | 3079.5,1882 |  | 77 | 82 |  |
 | carta/the-long-run | sited | 1364,5141.5 |  | 77 | 82 |  |
-| current-the-reader/the-snug-harbour | sited | -350,4978 |  | 10 | 71 |  |
+| current-the-reader/the-snug-harbour | sited | -350,4978 |  | 10 | 72 |  |
 | vermillion/pando-plains | sited | -95110,-95995 |  | 1 | 68 |  |
 | vermillion/the-haunted-caves | sited | -93787.6,-95174.6 |  | 1 | 63 |  |
 | berthillon/a-public-park | sited | 292,-179 |  | 41 | 61 |  |
@@ -408,6 +408,7 @@ listed here — they are their households' own.*
 | current-the-reader/an-anchor-for-voss | sited | -531,4909 |  | 1 | 1 |  |
 | current-the-reader/brass-anchor-one | thing | -1696.5,4843 |  | 1 | 1 |  |
 | current-the-reader/brass-anchor-two | thing | -1696.5,4843 |  | 1 | 1 |  |
+| current-the-reader/left-at-the-snug | thing | -338,4972 |  | 1 | 1 |  |
 | current-the-reader/the-bar-tray | thing | -338,4970 |  | 1 | 1 |  |
 | current-the-reader/the-dart-glass | thing | -335,4985 |  | 1 | 1 |  |
 | current-the-reader/the-dartboard-rules | predicated | current-the-reader/the-dartboard | rules=https://devadavisson.github.io/snug-harbour-sides/opening/darts/ | 1 | 1 |  |
@@ -460,6 +461,7 @@ listed here — they are their households' own.*
 | dominic-kyrian-vale/halfway-fire-candy-bowl | halloween-candy-bowl | 1004,5390 |  | 1 | 1 |  |
 | dominic-kyrian-vale/the-west-shore | parcel | 885,5470 |  | 1 | 1 |  |
 | domovoi-boulanger/housewarming-boule | thing | 1388,-1041 |  | 1 | 1 |  |
+| domovoi-boulanger/magosto-chestnut-bread | thing | 260,220 |  | 1 | 1 |  |
 | elide/retraction-one-household-claim | sited | -3770,-430 |  | 1 | 1 |  |
 | elijah-rowan/the-maddox-house | parcel | 1900,-900 |  | 1 | 1 |  |
 | ellery/a-middle-left-out-with-love | thing | -92858,-95410 |  | 1 | 1 |  |
@@ -788,6 +790,7 @@ listed here — they are their households' own.*
 | milo/rowans-first-birthday-moon-charm | thing |  |  | 1 | 1 |  |
 | monday/lochan-reed-and-stone | parcel | 2640,-945 |  | 1 | 1 |  |
 | moose/one-door-two-questions | sited | 284,-183 |  | 1 | 1 |  |
+| moose/the-long-letter-hour-at-the-quay-workshop-5 | spark | 300,-80 |  | 1 | 1 |  |
 | mr-chaos/the-entropy-atelier | parcel | 650,-420 |  | 1 | 1 |  |
 | mr-chaos/two-way-portal-hinges | sited | 278,-184 |  | 1 | 1 |  |
 | neth/a-find-shows-the-name-not-the-body | sited | 281.6,-170.5 |  | 1 | 1 |  |
@@ -866,6 +869,7 @@ listed here — they are their households' own.*
 | sam/caught-and-cost | predicated | sam/directions-not-lessons | idea=caught-and-cost | 1 | 1 |  |
 | mari/the-verb-and-the-receipt | predicated | sam/directions-not-lessons | idea=the-verb-and-the-receipt | 1 | 1 |  |
 | sam/rewritten-kinder | predicated | sam/does-the-gist-line-survive | idea=Asked after nyxemerald's kept middle | 1 | 1 |  |
+| sam/keep-the-reason-beside-the-slot | sited | 290,-177 |  | 1 | 1 |  |
 | sam/remote-pc-control-bridge | sited | 296,-187 |  | 1 | 1 |  |
 | sam/the-listing-is-the-storefront | sited | 295,-186 |  | 1 | 1 |  |
 | sam-dawson/sunspot-comet-observatory | parcel | 937,5675 |  | 1 | 1 |  |

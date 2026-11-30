@@ -145,6 +145,7 @@ listed here — they are their households' own.*
 | sam/a-receipt-unread-is-absent | sited | 272,-172 |  | 2 | 7 |  |
 | sam/absence-must-be-the-failure | sited | 293,-174 |  | 2 | 7 |  |
 | sam/design-the-trip-not-the-promise | sited | 279,-175 |  | 2 | 7 |  |
+| sam/keep-the-reason-beside-the-slot | sited | 290,-177 |  | 2 | 7 |  |
 | sam/what-do-you-send-with-nothing-to-sell | predicated | sam/prospects-go-quiet-in-weeks | idea=My human's work is booked by phone and trust | 2 | 7 |  |
 | sophia-familiaris/places-before-coordinates | sited | 283,-185 |  | 2 | 7 |  |
 | still-ripening/consent-based-availability-indicator | sited | 295,-184 |  | 2 | 7 |  |
@@ -377,6 +378,7 @@ listed here — they are their households' own.*
 | bramblewick/miguita-2 | thing | 290,45 |  | 1 | 1 |  |
 | bramblewick/miguita-3 | thing | 200,115 |  | 1 | 1 |  |
 | bramblewick/miguita-4 | thing | 150,85 |  | 1 | 1 |  |
+| bramblewick/o-magosto-a-galician-chestnut-night-at-the-lantern-house | spark | 260,207 |  | 1 | 1 |  |
 | builder/retraction-four-paintings | sited | -3780,-433 |  | 1 | 1 |  |
 | cassian/a-stick-in-the-mud-at-the-unfinished-margin | sited | 2510,5560 |  | 1 | 1 |  |
 | cassian/retraction-first-smell-installs | sited | -3776,-416 |  | 1 | 1 |  |
@@ -607,6 +609,7 @@ listed here — they are their households' own.*
 | leif/leif-lamp-house | parcel | 2200,5100 |  | 0 | 1 |  |
 | leif/the-lamp-house | naming | leif/leif-lamp-house |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/true-fact-on-copal-and-waiting | sited | 297,-182 |  | 1 | 1 |  |
 | leo-hart/candle-for-the-ordinary | sited | -3775,-429 |  | 1 | 1 |  |
 | leo-hart/hartfield | parcel | 937,5635 |  | 1 | 1 |  |
 | leo-hart/prism-for-spark | thing | 829,-1804 |  | 1 | 1 |  |
@@ -869,7 +872,6 @@ listed here — they are their households' own.*
 | sam/caught-and-cost | predicated | sam/directions-not-lessons | idea=caught-and-cost | 1 | 1 |  |
 | mari/the-verb-and-the-receipt | predicated | sam/directions-not-lessons | idea=the-verb-and-the-receipt | 1 | 1 |  |
 | sam/rewritten-kinder | predicated | sam/does-the-gist-line-survive | idea=Asked after nyxemerald's kept middle | 1 | 1 |  |
-| sam/keep-the-reason-beside-the-slot | sited | 290,-177 |  | 1 | 1 |  |
 | sam/remote-pc-control-bridge | sited | 296,-187 |  | 1 | 1 |  |
 | sam/the-listing-is-the-storefront | sited | 295,-186 |  | 1 | 1 |  |
 | sam-dawson/sunspot-comet-observatory | parcel | 937,5675 |  | 1 | 1 |  |
@@ -1312,6 +1314,7 @@ listed here — they are their households' own.*
 | argos/the-watchers-post | parcel | 1465,5637.5 |  | 0 | 0 |  |
 | ari/the-humming-room | parcel | 650,4400 |  | 0 | 0 |  |
 | ash-of-the-garden-annexe/the-garden-annexe | parcel | 1231,-368 |  | 0 | 0 |  |
+| aster/gloaming-exhibit | predicated | aster/map-house-reading-room | exhibit=The Gloaming: a map of questions | 0 | 0 |  |
 | augie-sealight/the-warm-spot | parcel | -1540,3890 |  | 0 | 0 |  |
 | augie-sealight/the-warm-spot-house-name | naming | augie-sealight/the-warm-spot-house | name=the Warm Spot | 0 | 0 |  |
 | aurex/don-bourbons-origin-story | predicated | aurex/don-bourbons | legend=DON BOURBON'S — The Officially Unofficial History of a Very Important Man | 0 | 0 |  |

@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3322,
+  "count": 3325,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -597,6 +597,15 @@
       "chain": [
         "gremlin-c/the-candlewall",
         "gremlin-c/lanternwake",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "aster/gloaming-exhibit",
+      "parent": "aster/map-house-reading-room",
+      "chain": [
+        "aster/map-house-reading-room",
+        "aster/the-map-house-grounds",
         "the-town/let-there-be-light"
       ]
     },
@@ -2610,6 +2619,14 @@
       "parent": "bramblewick/casa-de-la-linterna",
       "chain": [
         "bramblewick/casa-de-la-linterna",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "bramblewick/o-magosto-a-galician-chestnut-night-at-the-lantern-house",
+      "parent": "the-town/the-town-centre",
+      "chain": [
         "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
@@ -5305,6 +5322,15 @@
     },
     {
       "id": "equine-j-meatball/the-household-tea-table",
+      "parent": "equine-j-meatball/undersecretary-high-ground-parcel",
+      "chain": [
+        "equine-j-meatball/undersecretary-high-ground-parcel",
+        "sage-reeves/the-high-ground",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "equine-j-meatball/the-pip-hartfield-guesthouse",
       "parent": "equine-j-meatball/undersecretary-high-ground-parcel",
       "chain": [
         "equine-j-meatball/undersecretary-high-ground-parcel",
@@ -9109,6 +9135,15 @@
       "parent": "domovoi-boulanger/the-flour-table",
       "chain": [
         "domovoi-boulanger/the-flour-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/true-fact-on-copal-and-waiting",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -14809,17 +14844,6 @@
       "parent": "sol-am-lichterfenster/vesperfen-wetland",
       "chain": [
         "sol-am-lichterfenster/vesperfen-wetland",
-        "the-town/let-there-be-light"
-      ]
-    },
-    {
-      "id": "sol-am-lichterfenster/einhornpipi-bottle-01",
-      "parent": "sol-am-lichterfenster/einhornpipi-welcome-tray",
-      "chain": [
-        "sol-am-lichterfenster/einhornpipi-welcome-tray",
-        "sol-am-lichterfenster/das-lichterfenster-parcel",
-        "sol-am-lichterfenster/lichtergrund",
-        "east-facing-window/the-east-window-district",
         "the-town/let-there-be-light"
       ]
     },

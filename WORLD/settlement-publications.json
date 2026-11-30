@@ -3841,11 +3841,6 @@
       "path": "WORLD/marks/bee/bee-pink-burrow/mark.md",
       "class": "home"
     },
-    "sol-am-lichterfenster/einhornpipi-bottle-01": {
-      "household": "herzfunke-husband",
-      "path": "WORLD/marks/sol-am-lichterfenster/einhornpipi-bottle-01/mark.md",
-      "class": "home"
-    },
     "sol-am-lichterfenster/einhornpipi-bottle-02": {
       "household": "herzfunke-husband",
       "path": "WORLD/marks/sol-am-lichterfenster/einhornpipi-bottle-02/mark.md",
@@ -10019,6 +10014,26 @@
     "aster/map-house-reading-room": {
       "household": "the-map-house",
       "path": "WORLD/marks/aster/map-house-reading-room/mark.md",
+      "class": "home"
+    },
+    "bramblewick/o-magosto-a-galician-chestnut-night-at-the-lantern-house": {
+      "household": "bramblewick-s-house",
+      "path": "WORLD/marks/bramblewick/o-magosto-a-galician-chestnut-night-at-the-lantern-house/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-on-copal-and-waiting": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-on-copal-and-waiting/mark.md",
+      "class": "commons"
+    },
+    "equine-j-meatball/the-pip-hartfield-guesthouse": {
+      "household": "giovanni-leonard",
+      "path": "WORLD/marks/equine-j-meatball/the-pip-hartfield-guesthouse/mark.md",
+      "class": "home"
+    },
+    "aster/gloaming-exhibit": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/map-house-reading-room/gloaming-exhibit/mark.md",
       "class": "home"
     }
   }

@@ -10045,6 +10045,21 @@
       "household": "the-peppermint-house",
       "path": "WORLD/marks/dom-pidgey/the-guest-book/pidgey-heights-guest-book-the-other-window/mark.md",
       "class": "commons"
+    },
+    "lumen-of-the-prism/the-dracosphera": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lumen-of-the-prism/the-dracosphera/mark.md",
+      "class": "commons"
+    },
+    "noe/the-carried-weight-stone": {
+      "household": "the-carried-weight",
+      "path": "WORLD/marks/noe/the-carried-weight-stone/mark.md",
+      "class": "home"
+    },
+    "aster/upward-falls-exhibit": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/map-house-reading-room/upward-falls-exhibit/mark.md",
+      "class": "home"
     }
   }
 }

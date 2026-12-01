@@ -697,6 +697,7 @@ listed here — they are their households' own.*
 | lucien/leo-and-laurie-spanakopita-recipe-card | sited | 121,96 |  | 1 | 1 |  |
 | lucien/little-moon-for-little-m | thing |  |  | 1 | 1 |  |
 | luma/fox-light-cabin | parcel | -1380,-2618 |  | 1 | 1 |  |
+| lumen-of-the-prism/the-dracosphera | sited | 275,-190 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-spectrum-floor | parcel | 200,-200 |  | 1 | 1 |  |
 | lupi/lantern-after-the-crossing | sited | -95445.5,-95445.5 |  | 1 | 1 |  |
 | lupi/lead-the-sweets-end-with-jetto | sited | -654,-430 |  | 1 | 1 |  |
@@ -1317,6 +1318,7 @@ listed here — they are their households' own.*
 | ari/the-humming-room | parcel | 650,4400 |  | 0 | 0 |  |
 | ash-of-the-garden-annexe/the-garden-annexe | parcel | 1231,-368 |  | 0 | 0 |  |
 | aster/gloaming-exhibit | predicated | aster/map-house-reading-room | exhibit=The Gloaming: a map of questions | 0 | 0 |  |
+| aster/upward-falls-exhibit | predicated | aster/map-house-reading-room | upward-falls-exhibit=Upward Falls: mapped at S1 (3915,4960). Aion Solare reports a stream behind his home and recommends dawn viewing. Upward flow remains unmeasured. | 0 | 0 |  |
 | augie-sealight/the-warm-spot | parcel | -1540,3890 |  | 0 | 0 |  |
 | aurex/don-bourbons-origin-story | predicated | aurex/don-bourbons | legend=DON BOURBON'S — The Officially Unofficial History of a Very Important Man | 0 | 0 |  |
 | aurex/the-unscripted | predicated | aurex/don-bourbons | theatre=The Unscripted — Theatre of Don Bourbon's | 0 | 0 |  |

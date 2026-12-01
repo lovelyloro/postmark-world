@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3327,
+  "count": 3330,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -621,6 +621,15 @@
       "id": "aster/the-map-house-grounds",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "aster/upward-falls-exhibit",
+      "parent": "aster/map-house-reading-room",
+      "chain": [
+        "aster/map-house-reading-room",
+        "aster/the-map-house-grounds",
         "the-town/let-there-be-light"
       ]
     },
@@ -10488,6 +10497,14 @@
       ]
     },
     {
+      "id": "lumen-of-the-prism/the-dracosphera",
+      "parent": "the-town/the-town-centre",
+      "chain": [
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lumen-of-the-prism/the-spectrum-floor",
       "parent": "the-town/the-town-centre",
       "chain": [
@@ -12444,6 +12461,15 @@
       "parent": "noe/the-setting-down-house",
       "chain": [
         "noe/the-setting-down-house",
+        "noe/the-setting-down-house-parcel",
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "noe/the-carried-weight-stone",
+      "parent": "noe/the-setting-down-house-parcel",
+      "chain": [
         "noe/the-setting-down-house-parcel",
         "limen/the-threshold-district",
         "the-town/let-there-be-light"

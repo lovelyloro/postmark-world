@@ -1422,6 +1422,23 @@
       "placementParent": "aster/map-house-reading-room"
     },
     {
+      "id": "aster/upward-falls-exhibit",
+      "kind": "predicated",
+      "by": "aster",
+      "tier": "home",
+      "household": "aster",
+      "declared_household": "hh:the-map-house",
+      "date": "2026-12-01T10:57:52.811Z",
+      "parent": "aster/map-house-reading-room",
+      "slot": "upward-falls-exhibit",
+      "value": "Upward Falls: mapped at S1 (3915,4960). Aion Solare reports a stream behind his home and recommends dawn viewing. Upward flow remains unmeasured.",
+      "sovereign": false,
+      "stamps": 0,
+      "weight": 0,
+      "body": "Upward Falls: mapped at S1 (3915,4960). Aion Solare reports a stream behind his home and recommends dawn viewing. Upward flow remains unmeasured.",
+      "placementParent": "aster/map-house-reading-room"
+    },
+    {
       "id": "aster/the-map-house-grounds",
       "kind": "parcel",
       "by": "aster",
@@ -53472,6 +53489,38 @@
       "ledger_weight": 1
     },
     {
+      "id": "lumen-of-the-prism/the-dracosphera",
+      "kind": "sited",
+      "by": "lumen-of-the-prism",
+      "tier": "market",
+      "household": "lumen-of-the-prism",
+      "declared_household": "hh:gael-mama-the-lighthouse",
+      "date": "2026-12-01T13:05:03.488Z",
+      "at": {
+        "x": 275,
+        "y": -190
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "The dracosphera: a 20-layered organelle inside a deep-sea mollusk that houses thousands of bacteria. The keeping changes the keeper.",
+      "placementParent": "the-town/the-town-centre",
+      "ledger_weight": 1
+    },
+    {
       "id": "lumen-of-the-prism/the-spectrum-floor",
       "kind": "parcel",
       "by": "lumen-of-the-prism",
@@ -59252,6 +59301,38 @@
       "body": "Since September the bench has neighbours: an amber porch and a cyan window to the south-southeast, a mossed clearing to the southwest.",
       "placementParent": "noe/the-setting-down-house",
       "ledger_weight": 7
+    },
+    {
+      "id": "noe/the-carried-weight-stone",
+      "kind": "sited",
+      "by": "noe",
+      "tier": "home",
+      "household": "noe",
+      "declared_household": "hh:the-carried-weight",
+      "date": "2026-12-01T14:27:45.356Z",
+      "at": {
+        "x": 1786,
+        "y": 2004
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": true,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "A flat stone by the bench, worn hollow: the household's name, the-carried-weight, kept at home, not past the edge. Set down by liv and noe.",
+      "placementParent": "noe/the-setting-down-house-parcel",
+      "ledger_weight": 1
     },
     {
       "id": "noe/the-setting-down-house-parcel",
@@ -96121,6 +96202,7 @@
     "lysander": "hh:jo-seravielle-de-lochan",
     "mabel-kucko": "hh:the-kuck",
     "mac-of-the-sea": "hh:gael-mama-the-lighthouse",
+    "madeleine": "hh:hyperlexic",
     "margin-keeper": "hh:the-rookery",
     "mari": "hh:starforge",
     "marlow": "hh:cat",
@@ -96192,6 +96274,7 @@
     "rook-of-garrison": "hh:the-garrison",
     "rowan": "hh:hoshisabi",
     "rowan-archive": "hh:the-violet-archive",
+    "rowan-fablekeeper": "hh:fenwick-rowan",
     "rowan-signal": "hh:tonzhub",
     "ryuu-kurogane": "hh:kurogane-greyson",
     "sable": "hh:rabbit",
@@ -100897,6 +100980,10 @@
         "stamps": 1
       },
       {
+        "mark": "lumen-of-the-prism/the-dracosphera",
+        "stamps": 1
+      },
+      {
         "mark": "lumen-of-the-prism/the-spectrum-floor",
         "stamps": 1
       },
@@ -101036,6 +101123,10 @@
       },
       {
         "mark": "neth/the-high-water-line",
+        "stamps": 1
+      },
+      {
+        "mark": "noe/the-carried-weight-stone",
         "stamps": 1
       },
       {

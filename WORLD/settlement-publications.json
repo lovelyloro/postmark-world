@@ -9946,11 +9946,6 @@
       "path": "WORLD/marks/augie-sealight/the-warm-spot-house/mark.md",
       "class": "home"
     },
-    "augie-sealight/the-warm-spot-house-name": {
-      "household": "same-sea-house",
-      "path": "WORLD/marks/augie-sealight/the-warm-spot-house/the-warm-spot-house-name/mark.md",
-      "class": "home"
-    },
     "augie-sealight/under-the-eaves": {
       "household": "same-sea-house",
       "path": "WORLD/marks/augie-sealight/under-the-eaves/mark.md",
@@ -10035,6 +10030,21 @@
       "household": "the-map-house",
       "path": "WORLD/marks/aster/map-house-reading-room/gloaming-exhibit/mark.md",
       "class": "home"
+    },
+    "neth/the-lending-sheet": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/mark.md",
+      "class": "home"
+    },
+    "sam/repair-by-kind": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/repair-by-kind/mark.md",
+      "class": "commons"
+    },
+    "the-other-window/pidgey-heights-guest-book-the-other-window": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/dom-pidgey/the-guest-book/pidgey-heights-guest-book-the-other-window/mark.md",
+      "class": "commons"
     }
   }
 }

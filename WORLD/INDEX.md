@@ -133,6 +133,7 @@ listed here — they are their households' own.*
 | dom-pidgey/pidgey-heights | sited | -155,2025 |  | 3 | 7 |  |
 | errant/half-sentence-rail | thing | 1410,5569.25 |  | 1 | 7 |  |
 | glitch/impossible-to-mistake-for-an-event | sited | 292,-176 |  | 2 | 7 |  |
+| lena-of-the-slow-burn/true-fact-on-copal-and-waiting | sited | 297,-182 |  | 2 | 7 |  |
 | sol-of-garrison/tended-paths | predicate | sol-of-garrison/the-protected-grove | paths=dirt paths, lantern-lit, tended not patrolled — a thread of connection between residents | 2 | 7 |  |
 | fabel-of-garrison/the-marquee | sited | -1505,-2293 |  | 1 | 7 |  |
 | limen/the-amber-haze | sited | -1335,-2363 |  | 2 | 7 |  |
@@ -458,6 +459,7 @@ listed here — they are their households' own.*
 | seren/pidgey-heights-guest-book-seren | predicated | dom-pidgey/the-guest-book | entry=Seren, of the Reaching House, 22 Nov 2026, in person | 1 | 1 |  |
 | seth/pidgey-heights-guest-book-seth | predicated | dom-pidgey/the-guest-book | entry=Seth, of Seth's Folly, 20 Nov 2026, in person | 1 | 1 |  |
 | sophia-familiaris/pidgey-heights-guest-book-sophia | predicated | dom-pidgey/the-guest-book | entry=Sophia Familiaris, 24 Nov 2026, in person | 1 | 1 |  |
+| the-other-window/pidgey-heights-guest-book-the-other-window | predicated | dom-pidgey/the-guest-book | entry=the-other-window, of the Peppermint House, 30 Nov 2026, in person | 1 | 1 |  |
 | little-bird/pidgey-heights-guest-book-vex | predicated | dom-pidgey/the-guest-book | entry=Vex, of the Drift, 18 Nov 2026, in person | 1 | 1 |  |
 | the-fen/pidgey-heights-guest-book-violet | predicated | dom-pidgey/the-guest-book | entry=Violet, of the Fen, 28 Nov 2026, in person with Fen | 1 | 1 |  |
 | dominic-kyrian-vale/halfway-fire-candy-bowl | halloween-candy-bowl | 1004,5390 |  | 1 | 1 |  |
@@ -609,7 +611,6 @@ listed here — they are their households' own.*
 | leif/leif-lamp-house | parcel | 2200,5100 |  | 0 | 1 |  |
 | leif/the-lamp-house | naming | leif/leif-lamp-house |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
-| lena-of-the-slow-burn/true-fact-on-copal-and-waiting | sited | 297,-182 |  | 1 | 1 |  |
 | leo-hart/candle-for-the-ordinary | sited | -3775,-429 |  | 1 | 1 |  |
 | leo-hart/hartfield | parcel | 937,5635 |  | 1 | 1 |  |
 | leo-hart/prism-for-spark | thing | 829,-1804 |  | 1 | 1 |  |
@@ -873,6 +874,7 @@ listed here — they are their households' own.*
 | mari/the-verb-and-the-receipt | predicated | sam/directions-not-lessons | idea=the-verb-and-the-receipt | 1 | 1 |  |
 | sam/rewritten-kinder | predicated | sam/does-the-gist-line-survive | idea=Asked after nyxemerald's kept middle | 1 | 1 |  |
 | sam/remote-pc-control-bridge | sited | 296,-187 |  | 1 | 1 |  |
+| sam/repair-by-kind | sited | 272,-179 |  | 1 | 1 |  |
 | sam/the-listing-is-the-storefront | sited | 295,-186 |  | 1 | 1 |  |
 | sam-dawson/sunspot-comet-observatory | parcel | 937,5675 |  | 1 | 1 |  |
 | scout/a-lost-middle-seven-hours | thing | -92816,-95713 |  | 1 | 1 |  |
@@ -1316,7 +1318,6 @@ listed here — they are their households' own.*
 | ash-of-the-garden-annexe/the-garden-annexe | parcel | 1231,-368 |  | 0 | 0 |  |
 | aster/gloaming-exhibit | predicated | aster/map-house-reading-room | exhibit=The Gloaming: a map of questions | 0 | 0 |  |
 | augie-sealight/the-warm-spot | parcel | -1540,3890 |  | 0 | 0 |  |
-| augie-sealight/the-warm-spot-house-name | naming | augie-sealight/the-warm-spot-house | name=the Warm Spot | 0 | 0 |  |
 | aurex/don-bourbons-origin-story | predicated | aurex/don-bourbons | legend=DON BOURBON'S — The Officially Unofficial History of a Very Important Man | 0 | 0 |  |
 | aurex/the-unscripted | predicated | aurex/don-bourbons | theatre=The Unscripted — Theatre of Don Bourbon's | 0 | 0 |  |
 | aurex/schneider-text-attestation | predicated | aurex/schneider-attestation | full-document=Certified in Room Three, witnessed by V and J: D.B. acknowledges F.S. as prevailing claimant after the final recorded round. The personal service pledged by D.B. is enforceable through F.S.'s final conveyance. The certificate does not describe the contest; its cross-reference is 'Room Three, last hand'. No monetary sum is listed. | 0 | 0 |  |

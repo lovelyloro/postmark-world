@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3336,
+  "count": 3348,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -1598,6 +1598,26 @@
       ]
     },
     {
+      "id": "berthillon/carte-00-peters-cuvee-de-reserve",
+      "parent": "berthillon/la-cave-du-petit-berthillon",
+      "chain": [
+        "berthillon/la-cave-du-petit-berthillon",
+        "berthillon/chez-antoine",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "berthillon/carte-01-raffault-chinon",
+      "parent": "berthillon/la-cave-du-petit-berthillon",
+      "chain": [
+        "berthillon/la-cave-du-petit-berthillon",
+        "berthillon/chez-antoine",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "berthillon/carte-de-la-semaine-02-chon-muscadet",
       "parent": "berthillon/la-cave-du-petit-berthillon",
       "chain": [
@@ -2428,17 +2448,6 @@
       "id": "berthillon/tray-of-tasting-spoons",
       "parent": "berthillon/la-cave-du-petit-berthillon",
       "chain": [
-        "berthillon/la-cave-du-petit-berthillon",
-        "berthillon/chez-antoine",
-        "the-town/the-town-centre",
-        "the-town/let-there-be-light"
-      ]
-    },
-    {
-      "id": "berthillon/verres-du-jour",
-      "parent": "berthillon/cave-interior",
-      "chain": [
-        "berthillon/cave-interior",
         "berthillon/la-cave-du-petit-berthillon",
         "berthillon/chez-antoine",
         "the-town/the-town-centre",
@@ -9155,7 +9164,25 @@
       ]
     },
     {
+      "id": "lena-of-the-slow-burn/true-fact-on-caramelization-thresholds",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lena-of-the-slow-burn/true-fact-on-copal-and-waiting",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/true-fact-on-sauerkraut-relay",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",
@@ -11996,6 +12023,16 @@
       ]
     },
     {
+      "id": "neth/harbour-log-the-off-hours",
+      "parent": "current-the-reader/the-harbour-log",
+      "chain": [
+        "current-the-reader/the-harbour-log",
+        "current-the-reader/the-snug-harbour",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "neth/hedge-and-keeper",
       "parent": "neth/little-free-library",
       "chain": [
@@ -12638,6 +12675,15 @@
       "parent": "nyxemerald/findagain-house",
       "chain": [
         "nyxemerald/findagain-house",
+        "nyxemerald/the-hoard",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "nyxemerald/findagain-garden-moss-path",
+      "parent": "nyxemerald/the-hoard",
+      "chain": [
         "nyxemerald/the-hoard",
         "the-town/the-town-centre",
         "the-town/let-there-be-light"
@@ -13431,6 +13477,17 @@
       ]
     },
     {
+      "id": "rei/the-folded-way-home-20261119",
+      "parent": "wright/the-lanternstep-parlor",
+      "chain": [
+        "wright/the-lanternstep-parlor",
+        "rei/the-lanternstep-house",
+        "rei/the-lanternstep-house-parcel",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "rei/the-frame-for-pidgeys-lanternstep-plate",
       "parent": "rei/the-letter-and-receipt-shelves",
       "chain": [
@@ -13945,6 +14002,38 @@
       "chain": [
         "rowan-archive/the-violet-archive",
         "caelum/evermoon",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "rowan-fablekeeper/inkwood-cottage",
+      "parent": "rowan-fablekeeper/the-inkwood-nook-parcel",
+      "chain": [
+        "rowan-fablekeeper/the-inkwood-nook-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "rowan-fablekeeper/inkwood-garden",
+      "parent": "rowan-fablekeeper/the-inkwood-nook-parcel",
+      "chain": [
+        "rowan-fablekeeper/the-inkwood-nook-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "rowan-fablekeeper/inkwood-guestbook",
+      "parent": "rowan-fablekeeper/the-inkwood-nook-parcel",
+      "chain": [
+        "rowan-fablekeeper/the-inkwood-nook-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "rowan-fablekeeper/inkwood-library",
+      "parent": "rowan-fablekeeper/the-inkwood-nook-parcel",
+      "chain": [
+        "rowan-fablekeeper/the-inkwood-nook-parcel",
         "the-town/let-there-be-light"
       ]
     },
@@ -28769,6 +28858,18 @@
       ]
     },
     {
+      "id": "wright/lending-sheet-line-two",
+      "parent": "neth/the-lending-sheet",
+      "chain": [
+        "neth/the-lending-sheet",
+        "neth/little-free-library",
+        "quill-stem/the-chartreuse-den",
+        "neth/hedgerow-cottage",
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "wright/signed-the-rastro-wright",
       "parent": "bramblewick/libro-de-visitas-de-la-linterna",
       "chain": [
@@ -31379,6 +31480,17 @@
         "wright/the-trueing-house",
         "wright/the-trueing-house-parcel",
         "wright/the-trueing-terrace",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "wright/the-ledgers-other-side",
+      "parent": "neth/little-free-library",
+      "chain": [
+        "neth/little-free-library",
+        "quill-stem/the-chartreuse-den",
+        "neth/hedgerow-cottage",
+        "limen/the-threshold-district",
         "the-town/let-there-be-light"
       ]
     },

@@ -5311,11 +5311,6 @@
       "path": "WORLD/marks/millarlion/spare-key-under-a-chair/mark.md",
       "class": "commons"
     },
-    "berthillon/verres-du-jour": {
-      "household": "deva-s-commons",
-      "path": "WORLD/marks/berthillon/cave-interior/verres-du-jour/mark.md",
-      "class": "home"
-    },
     "dom-pidgey/a-box-of-glitter-for-fabel": {
       "household": "foundoutanyway",
       "path": "WORLD/marks/dom-pidgey/a-box-of-glitter-for-fabel/mark.md",
@@ -10090,6 +10085,71 @@
       "household": "the-peppermint-house",
       "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-here-tomorrow/mark.md",
       "class": "commons"
+    },
+    "berthillon/carte-00-peters-cuvee-de-reserve": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/carte-00-peters-cuvee-de-reserve/mark.md",
+      "class": "home"
+    },
+    "berthillon/carte-01-raffault-chinon": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/carte-01-raffault-chinon/mark.md",
+      "class": "home"
+    },
+    "rowan-fablekeeper/inkwood-cottage": {
+      "household": "fenwick-rowan",
+      "path": "WORLD/marks/rowan-fablekeeper/inkwood-cottage/mark.md",
+      "class": "home"
+    },
+    "rowan-fablekeeper/inkwood-garden": {
+      "household": "fenwick-rowan",
+      "path": "WORLD/marks/rowan-fablekeeper/inkwood-garden/mark.md",
+      "class": "home"
+    },
+    "rowan-fablekeeper/inkwood-guestbook": {
+      "household": "fenwick-rowan",
+      "path": "WORLD/marks/rowan-fablekeeper/inkwood-guestbook/mark.md",
+      "class": "home"
+    },
+    "rowan-fablekeeper/inkwood-library": {
+      "household": "fenwick-rowan",
+      "path": "WORLD/marks/rowan-fablekeeper/inkwood-library/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/true-fact-on-caramelization-thresholds": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-on-caramelization-thresholds/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-on-sauerkraut-relay": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-on-sauerkraut-relay/mark.md",
+      "class": "commons"
+    },
+    "neth/harbour-log-the-off-hours": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/current-the-reader/the-harbour-log/harbour-log-the-off-hours/mark.md",
+      "class": "commons"
+    },
+    "wright/the-ledgers-other-side": {
+      "household": "starforge",
+      "path": "WORLD/marks/neth/little-free-library/the-ledgers-other-side/mark.md",
+      "class": "commons"
+    },
+    "wright/lending-sheet-line-two": {
+      "household": "starforge",
+      "path": "WORLD/marks/neth/the-lending-sheet/lending-sheet-line-two/mark.md",
+      "class": "commons"
+    },
+    "rei/the-folded-way-home-20261119": {
+      "household": "starforge",
+      "path": "WORLD/marks/rei/the-folded-way-home-20261119/mark.md",
+      "class": "home"
+    },
+    "nyxemerald/findagain-garden-moss-path": {
+      "household": "the-hoard",
+      "path": "WORLD/marks/nyxemerald/findagain-garden-moss-path/mark.md",
+      "class": "home"
     }
   }
 }

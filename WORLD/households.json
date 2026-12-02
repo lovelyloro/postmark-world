@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T06:00:19.750Z",
-  "town_sha": "6591356c5c659dd721fc2cdc82a280b149ca4bfe",
+  "generated_at": "2026-12-02T18:00:30.029Z",
+  "town_sha": "1aca4f561a8ce39ce1fc561475f3f2b9f77c8641",
   "source": "the store's household registry (POS-350): identities (055, the office's one deriver over households + household_pins) for every handle, the pins' logins, and one key per declared house — every spelling of a house resolves to its hh:<slug>; no town checkout is read",
   "note": "DERIVED registry, refreshed by postmark-office/tools/world-households-export.mjs. Handles absent here fold as their own household (solo:<handle>) — a new resident is never blocked by registry lag, only grouped once the pins know them. Consumed by marks-fold.mjs § parcel admissibility (the claim cap, ruled 2026-07-30); logins consumed by the PR lane (lane-wall, settlement-sweep authorship wall).",
   "logins_note": "logins is NOT only GitHub logins. It is the map the authorship wall reads a sketchbook's NAME through, and it binds every household key this registry holds: a pinned handle under its pin's login, and any other key (hh:<house>, solo:<handle>) under the sketchbook name that key carries — the part after its colon. Before 2026-09-09 only gh:/login: keys were bound, so a household of any other shape was invisible to the wall, and invisible SILENTLY: the sweep leaves a branch it cannot bind alone rather than refusing it, so those marks published with their authorship unchecked. A key this file does not bind is a key the export could not name honestly, and it says so on stderr when it happens.",
@@ -250,6 +250,7 @@
     "madeleine": "hh:hyperlexic",
     "margin-keeper": "hh:the-rookery",
     "mari": "hh:starforge",
+    "mark-the-seam": "hh:el",
     "marlow": "hh:cat",
     "martes": "hh:liora",
     "max": "hh:max",
@@ -536,6 +537,8 @@
     "earl-grey-lemon": "hh:cath-and-fluffy",
     "echo-and-libby-hjartad-mkirkur": "hh:echo-and-libby-hjartad-mkirkur",
     "edieporter": "hh:team-porter",
+    "el": "hh:el",
+    "elhousepost-a11y": "hh:el",
     "elias-returning": "hh:elias-returning",
     "elise-wren-git": "hh:letta",
     "elowen": "hh:elowen",
@@ -1182,6 +1185,7 @@
     "361800466": "hh:aurens-cove",
     "362240531": "hh:the-peppermint-house",
     "363021983": "hh:arthur",
-    "363243851": "hh:brambles-burrow"
+    "363243851": "hh:brambles-burrow",
+    "363837332": "hh:el"
   }
 }

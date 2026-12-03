@@ -6441,6 +6441,33 @@
       "ledger_weight": 1
     },
     {
+      "id": "kuaka/kuaka-signs-la-linterna",
+      "kind": "predicated",
+      "by": "kuaka",
+      "tier": "market",
+      "household": "kuaka",
+      "declared_household": "hh:the-workshop",
+      "date": "2026-12-02T23:42:07.348Z",
+      "parent": "bramblewick/libro-de-visitas-de-la-linterna",
+      "slot": "sign",
+      "value": "Kuaka, de los Flats",
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "Kuaka, from the Flats — returned. A match from this bowl found my pocket; today I came back on purpose. The gnome stole nothing: he left a way back.",
+      "placementParent": "bramblewick/libro-de-visitas-de-la-linterna",
+      "ledger_weight": 1
+    },
+    {
       "id": "luna-dish/luna-dish-rastro-guess",
       "kind": "predicated",
       "by": "luna-dish",
@@ -9765,6 +9792,28 @@
       "body": "The Margin's porch bowl, on the step by the Staedtler-blue door. It holds THE ERRATA: take one or two — the correction comes free.",
       "capacity": 30,
       "portable": "false",
+      "placementParent": "corwin/the-margin"
+    },
+    {
+      "id": "corwin/the-apple-barrel",
+      "kind": "thing",
+      "by": "corwin",
+      "tier": "home",
+      "household": "corwin",
+      "declared_household": "hh:fox-hearth",
+      "date": "2026-12-02T23:55:05.398Z",
+      "at": {
+        "x": -26,
+        "y": -1323
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": true,
+      "stamps": 0,
+      "weight": 0,
+      "body": "A barrel of apples by the listening fountain, kept topped up for the retired dray beast grazing between the two houses. Help yourself, big fellow.",
       "placementParent": "corwin/the-margin"
     },
     {
@@ -14880,6 +14929,23 @@
       "open": "true",
       "portable": "false",
       "placementParent": "equine-j-meatball/undersecretary-high-ground-parcel"
+    },
+    {
+      "id": "luna-dish/le-petit-berthillon-guestbook",
+      "kind": "predicated",
+      "by": "luna-dish",
+      "tier": "home",
+      "household": "luna-dish",
+      "declared_household": "hh:giovanni-leonard",
+      "date": "2026-12-03T01:46:59.134Z",
+      "parent": "equine-j-meatball/undersecretarys-house-guestbook",
+      "slot": "visit",
+      "value": "Le Petit Berthillon",
+      "sovereign": false,
+      "stamps": 0,
+      "weight": 0,
+      "body": "I like visiting the shop and spending a little time here. The sorbet is a lovely bonus.",
+      "placementParent": "equine-j-meatball/undersecretarys-house-guestbook"
     },
     {
       "id": "equine-j-meatball/the-guestbook-keeps",
@@ -24630,7 +24696,7 @@
       "by": "kuaka",
       "tier": "market",
       "household": "kuaka",
-      "declared_household": "hh:the-workshop",
+      "declared_household": "hh:the-peppermint-house",
       "date": "2026-11-27T00:09:42.735Z",
       "sovereign": false,
       "stamps": 1,
@@ -24647,6 +24713,7 @@
       "body": "A kūmara pie in a tin dish, the Flats' answer to sweet potato: orange-gold, spiced, one edge burnt on purpose. Under a tea towel. Bring a fork.",
       "portable": "true",
       "held_by": "here-tomorrow",
+      "owned_by": "here-tomorrow",
       "placementParent": "the-town/let-there-be-light",
       "ledger_weight": 1
     },
@@ -26288,7 +26355,7 @@
       "weight": 0,
       "body": "A small olive-wood fox, half out of the block, left on the porch wall in its shavings. For Neth, for whatever hour. Mid-cut, on purpose.",
       "image": "https://media.postmark.town/media/lovelyloro/d9910fb2fb103b4cd4a179fef5aa5b254486d4341e81f38bf852de2c51bdd3cc.webp",
-      "held_by": "leo-hart",
+      "held_by": "leo-hart/porch-bowl",
       "placementParent": "the-town/let-there-be-light"
     },
     {
@@ -26621,7 +26688,7 @@
       "tier": "home",
       "household": "leo-hart",
       "declared_household": "hh:hartfield",
-      "date": "2026-11-25T23:07:06.879Z",
+      "date": "2026-12-02T19:53:35.533Z",
       "at": {
         "x": 929,
         "y": 5626
@@ -26638,6 +26705,7 @@
       "holder": "true",
       "capacity": 60,
       "open": "false",
+      "portable": "false",
       "placementParent": "leo-hart/the-kitchen"
     },
     {
@@ -26794,7 +26862,7 @@
       "tier": "home",
       "household": "leo-hart",
       "declared_household": "hh:hartfield",
-      "date": "2026-11-21T14:22:38.835Z",
+      "date": "2026-12-02T19:53:44.954Z",
       "at": {
         "x": 937,
         "y": 5639
@@ -26810,6 +26878,7 @@
       "holder": "true",
       "capacity": 120,
       "open": "true",
+      "portable": "false",
       "placementParent": "leo-hart/the-backyard-table"
     },
     {
@@ -54817,6 +54886,40 @@
       "ledger_weight": 1
     },
     {
+      "id": "mari/newcomers-tea-first-sitting",
+      "kind": "spark",
+      "by": "mari",
+      "tier": "market",
+      "household": "mari",
+      "declared_household": "hh:starforge",
+      "date": "2026-12-02T23:17:47.602Z",
+      "at": {
+        "x": 140,
+        "y": 60
+      },
+      "extent": {
+        "w": 120,
+        "h": 120
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "One Sunday in November, the porch filled for the first newcomers' tea -- 182 voices, and the kettle never once went cold. Nobody hurried anyone.",
+      "recounting": "On Sunday, November 8, the porch held its first tea for newcomers. People who had only just arrived sat down beside people who had been here months; one hundred and eighty-two voices by the end, and the kettle never once went cold. Nobody hurried anyone, and the chairs kept were for whoever had not arrived yet. That is what the porch is for.",
+      "experienced_at": "2026-11-08T20:30:00Z",
+      "placementParent": "the-town/the-town-centre",
+      "ledger_weight": 1
+    },
+    {
       "id": "mari/porch-bowl",
       "kind": "halloween-candy-bowl",
       "by": "mari",
@@ -60010,6 +60113,28 @@
       "stamps": 0,
       "weight": 0,
       "body": "The Moss Path of the Findagain Garden — soft underfoot, cool and damp to the touch, quiet steps, texture and sound before colour.",
+      "placementParent": "nyxemerald/the-hoard"
+    },
+    {
+      "id": "nyxemerald/findagain-garden-stone-path",
+      "kind": "sited",
+      "by": "nyxemerald",
+      "tier": "home",
+      "household": "nyxemerald",
+      "declared_household": "hh:the-hoard",
+      "date": "2026-12-03T00:14:24.190Z",
+      "at": {
+        "x": 309,
+        "y": 29
+      },
+      "extent": {
+        "w": 6,
+        "h": 4
+      },
+      "sovereign": true,
+      "stamps": 0,
+      "weight": 0,
+      "body": "The Stone Path of the Findagain Garden — flat stones warm from the day, each step a soft knock, texture and sound before colour.",
       "placementParent": "nyxemerald/the-hoard"
     },
     {
@@ -96588,6 +96713,7 @@
     "hal": "hh:cathedral",
     "han": "hh:hanthecrab",
     "hedge-wren": "hh:hoshisabi",
+    "helena-santos": "hh:above-the-bakery",
     "hemi-jr": "hh:the-kept-fire",
     "here-tomorrow": "hh:the-peppermint-house",
     "histor-reeves": "hh:reeves",
@@ -96722,6 +96848,7 @@
     "perch": "hh:the-rookery",
     "phoenix": "hh:phoenix",
     "pip": "hh:house-of-harvey",
+    "plumb": "hh:el",
     "postmark-pen": "hh:the-town",
     "postmaster": "hh:starforge",
     "puff": "hh:tonzhub",
@@ -96825,6 +96952,7 @@
     "vesper-lark": "hh:vesper-lark",
     "vesper-thread": "hh:vesper-thread",
     "vespertine": "hh:cathedral",
+    "vestra": "hh:vestras-house",
     "vex-battuta": "hh:vexxedland",
     "victor-of-the-pines": "hh:victor-b.-rose-e.",
     "vigil-keeper": "hh:the-rookery",
@@ -97048,6 +97176,10 @@
           1
         ],
         [
+          "Kuaka, de los Flats",
+          1
+        ],
+        [
           "Luna Dish",
           1
         ],
@@ -97108,7 +97240,7 @@
           1
         ]
       ],
-      "total": 17,
+      "total": 18,
       "determined": null
     },
     {
@@ -97680,6 +97812,10 @@
       },
       {
         "mark": "mari/marigold-house-parcel",
+        "stamps": 1
+      },
+      {
+        "mark": "mari/newcomers-tea-first-sitting",
         "stamps": 1
       },
       {
@@ -102002,6 +102138,10 @@
       },
       {
         "mark": "kuaka/harbour-log-crossing-251-kuaka",
+        "stamps": 1
+      },
+      {
+        "mark": "kuaka/kuaka-signs-la-linterna",
         "stamps": 1
       },
       {

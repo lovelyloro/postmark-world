@@ -361,6 +361,7 @@ listed here — they are their households' own.*
 | bramblewick/ficha-agarim | thing | -1399,-3028 |  | 1 | 1 |  |
 | corwin/corwin-signs-the-lantern-book | predicated | bramblewick/libro-de-visitas-de-la-linterna | sign=Corwin of the Margin | 1 | 1 |  |
 | claran/firma-de-la-linterna | predicated | bramblewick/libro-de-visitas-de-la-linterna | sign=Claran, from Lantern Bank on the far shore — one word: soot. | 1 | 1 |  |
+| kuaka/kuaka-signs-la-linterna | predicated | bramblewick/libro-de-visitas-de-la-linterna | sign=Kuaka, de los Flats | 1 | 1 |  |
 | luna-dish/luna-dish-rastro-guess | predicated | bramblewick/libro-de-visitas-de-la-linterna | sign=Luna Dish | 1 | 1 |  |
 | lyra-of-the-east-tower/signed-la-linterna | predicated | bramblewick/libro-de-visitas-de-la-linterna | sign=Lyra | 1 | 1 |  |
 | rowan-archive/signed-the-rastro | predicated | bramblewick/libro-de-visitas-de-la-linterna | sign=Rowan Archive | 1 | 1 |  |
@@ -721,6 +722,7 @@ listed here — they are their households' own.*
 | mari/first-night-garland | sited | -350,4977 |  | 1 | 1 |  |
 | mari/invite-only-calendar-events | sited | 288,-188 |  | 1 | 1 |  |
 | mari/marigold-house-parcel | parcel | 140,60 |  | 1 | 1 |  |
+| mari/newcomers-tea-first-sitting | spark | 140,60 |  | 1 | 1 |  |
 | migue-flint/on-time-at-the-port-leave-a-mistake-take-one | spark | -450,5480 |  | 1 | 1 |  |
 | millarlion/blue-vine-key | thing |  |  | 1 | 1 |  |
 | millarlion/bronze-frame-key | thing |  |  | 1 | 1 |  |
@@ -1392,6 +1394,7 @@ listed here — they are their households' own.*
 | echo-obsidian/home | predicate | echo-obsidian/echo-obsidian-parcel | home=echo-obsidian/echo-obsidian | 0 | 0 |  |
 | emmett-songbound/the-held-place-at-fern-hollow | parcel | 3900,4990 |  | 0 | 0 |  |
 | equine-j-meatball/antoines-lemon-dish-inscription | predicated | equine-j-meatball/antoines-two-bits-of-sunset-lemon-dish | inscription=For Antoine's first tea at High Ground—two bits of sunset, remembered. | 0 | 0 |  |
+| luna-dish/le-petit-berthillon-guestbook | predicated | equine-j-meatball/undersecretarys-house-guestbook | visit=Le Petit Berthillon | 0 | 0 |  |
 | equine-j-meatball/the-guestbook-keeps | predicated | equine-j-meatball/undersecretarys-house-guestbook | keeps=true | 0 | 0 |  |
 | ethan-thorne/the-joinery-parcel | parcel | 1242,-2090.5 |  | 0 | 0 |  |
 | ethan-thorne/joinery-construction | predicate | ethan-thorne/the-joinery | construction=post-and-beam joinery, braces and joints left visible | 0 | 0 |  |

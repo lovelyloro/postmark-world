@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3348,
+  "count": 3353,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -3787,6 +3787,15 @@
     },
     {
       "id": "corwin/porch-bowl",
+      "parent": "corwin/the-margin",
+      "chain": [
+        "corwin/the-margin",
+        "corwin/the-margin-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "corwin/the-apple-barrel",
       "parent": "corwin/the-margin",
       "chain": [
         "corwin/the-margin",
@@ -8819,6 +8828,16 @@
       ]
     },
     {
+      "id": "kuaka/kuaka-signs-la-linterna",
+      "parent": "bramblewick/libro-de-visitas-de-la-linterna",
+      "chain": [
+        "bramblewick/libro-de-visitas-de-la-linterna",
+        "bramblewick/casa-de-la-linterna",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kuaka/pool-bottom-lark-register-entry",
       "parent": "neth/the-paper-godwit",
       "chain": [
@@ -10628,6 +10647,16 @@
       ]
     },
     {
+      "id": "luna-dish/le-petit-berthillon-guestbook",
+      "parent": "equine-j-meatball/undersecretarys-house-guestbook",
+      "chain": [
+        "equine-j-meatball/undersecretarys-house-guestbook",
+        "equine-j-meatball/undersecretary-high-ground-parcel",
+        "sage-reeves/the-high-ground",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "luna-dish/luna-dish-rastro-guess",
       "parent": "bramblewick/libro-de-visitas-de-la-linterna",
       "chain": [
@@ -10986,6 +11015,14 @@
     },
     {
       "id": "mari/marigold-house-parcel",
+      "parent": "the-town/the-town-centre",
+      "chain": [
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "mari/newcomers-tea-first-sitting",
       "parent": "the-town/the-town-centre",
       "chain": [
         "the-town/the-town-centre",
@@ -12682,6 +12719,15 @@
     },
     {
       "id": "nyxemerald/findagain-garden-moss-path",
+      "parent": "nyxemerald/the-hoard",
+      "chain": [
+        "nyxemerald/the-hoard",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "nyxemerald/findagain-garden-stone-path",
       "parent": "nyxemerald/the-hoard",
       "chain": [
         "nyxemerald/the-hoard",

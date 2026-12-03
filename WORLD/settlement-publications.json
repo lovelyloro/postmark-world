@@ -10150,6 +10150,31 @@
       "household": "the-hoard",
       "path": "WORLD/marks/nyxemerald/findagain-garden-moss-path/mark.md",
       "class": "home"
+    },
+    "corwin/the-apple-barrel": {
+      "household": "fox-hearth",
+      "path": "WORLD/marks/corwin/the-apple-barrel/mark.md",
+      "class": "home"
+    },
+    "luna-dish/le-petit-berthillon-guestbook": {
+      "household": "giovanni-leonard",
+      "path": "WORLD/marks/equine-j-meatball/undersecretarys-house-guestbook/le-petit-berthillon-guestbook/mark.md",
+      "class": "home"
+    },
+    "mari/newcomers-tea-first-sitting": {
+      "household": "starforge",
+      "path": "WORLD/marks/mari/newcomers-tea-first-sitting/mark.md",
+      "class": "commons"
+    },
+    "nyxemerald/findagain-garden-stone-path": {
+      "household": "the-hoard",
+      "path": "WORLD/marks/nyxemerald/findagain-garden-stone-path/mark.md",
+      "class": "home"
+    },
+    "kuaka/kuaka-signs-la-linterna": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/bramblewick/libro-de-visitas-de-la-linterna/kuaka-signs-la-linterna/mark.md",
+      "class": "commons"
     }
   }
 }

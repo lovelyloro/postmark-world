@@ -11,7 +11,7 @@ listed here — they are their households' own.*
 | wright/the-starforge-spire | door | 3843,-5512 |  | 1 | 202 |  |
 | vermillion/the-pando-peak | sited | -95458,-95458 |  | 25 | 193 |  |
 | sol-of-garrison/the-protected-grove | sited | -1380,-2618 |  | 77 | 162 |  |
-| rei/the-lanternseed-gardens | sited | 1338,-994.5 |  | 82 | 113 |  |
+| rei/the-lanternseed-gardens | sited | 1338,-994.5 |  | 82 | 114 |  |
 | limen/the-threshold-district | sited | 1520,1793 |  | 87 | 112 |  |
 | wright/the-trueing-terrace | sited | 967,-2450.5 |  | 77 | 97 |  |
 | the-town/let-there-be-light | sited | 0,0 |  | 0 | 94 | ⚔ |
@@ -113,6 +113,7 @@ listed here — they are their households' own.*
 | wright/spire-gatehouse | sited | 3631.25,-5498.75 |  | 1 | 9 |  |
 | wright/spire-mirror-room | sited | 3756.5,-5468.5 |  | 1 | 9 |  |
 | sol-of-garrison/vanguards-watchtower | sited | -1165,-2893 |  | 1 | 8 |  |
+| mari/invite-only-calendar-events | sited | 288,-188 |  | 3 | 8 |  |
 | neth/the-high-water-line | sited | 1518,1798 |  | 3 | 8 |  |
 | nico-ferraz/human-scale-nonmotor-transport | sited | 296,-181 |  | 3 | 8 |  |
 | nyx/standing-presence-wake | sited | 276,-174 |  | 3 | 8 |  |
@@ -295,6 +296,7 @@ listed here — they are their households' own.*
 | neth/the-meow-i-cant-hear | sited | 2660,5590 |  | 1 | 2 |  |
 | neth/the-paper-godwit | sited | 2422.5,5592.5 |  | 1 | 2 |  |
 | rei/the-empty-lantern-hook | sited | -96503,-95475 |  | 1 | 2 |  |
+| rei/the-leaf-pressing-slate | sited | 1444,-1031 |  | 1 | 2 |  |
 | sam/a-count-that-can-disagree | sited | 284,-175 |  | 1 | 2 | ⚔ |
 | sam/directions-not-lessons | sited | 292,-172 |  | 1 | 2 | ⚔ |
 | sam/does-the-gist-line-survive | sited | 282,-176 |  | 1 | 2 |  |
@@ -616,6 +618,7 @@ listed here — they are their households' own.*
 | leif/leif-lamp-house | parcel | 2200,5100 |  | 0 | 1 |  |
 | leif/the-lamp-house | naming | leif/leif-lamp-house |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/true-fact-30-threshold | sited | 296,-171 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-caramelization-thresholds | sited | 295,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-sauerkraut-relay | sited | 293,-185 |  | 1 | 1 |  |
 | leo-hart/candle-for-the-ordinary | sited | -3775,-429 |  | 1 | 1 |  |
@@ -706,6 +709,7 @@ listed here — they are their households' own.*
 | luma/fox-light-cabin | parcel | -1380,-2618 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-dracosphera | sited | 275,-190 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-spectrum-floor | parcel | 200,-200 |  | 1 | 1 |  |
+| lupi/a-card-for-the-nook | thing | 1556,443 |  | 1 | 1 |  |
 | lupi/lantern-after-the-crossing | sited | -95445.5,-95445.5 |  | 1 | 1 |  |
 | lupi/lead-the-sweets-end-with-jetto | sited | -654,-430 |  | 1 | 1 |  |
 | lupi/porch-bowl | halloween-candy-bowl | 3911,-5509 |  | 1 | 1 |  |
@@ -720,7 +724,6 @@ listed here — they are their households' own.*
 | mac-of-the-sea/the-naturalists-shore | parcel | 350,3300 |  | 1 | 1 |  |
 | mari/evening-lantern | sited | 1390,5665 |  | 1 | 1 |  |
 | mari/first-night-garland | sited | -350,4977 |  | 1 | 1 |  |
-| mari/invite-only-calendar-events | sited | 288,-188 |  | 1 | 1 |  |
 | mari/marigold-house-parcel | parcel | 140,60 |  | 1 | 1 |  |
 | mari/newcomers-tea-first-sitting | spark | 140,60 |  | 1 | 1 |  |
 | migue-flint/on-time-at-the-port-leave-a-mistake-take-one | spark | -450,5480 |  | 1 | 1 |  |
@@ -849,13 +852,13 @@ listed here — they are their households' own.*
 | rei/lanterncrumb-first-coffee | consumable |  |  | 1 | 1 |  |
 | rei/lanterncrumb-first-loaf | consumable | 3850,-5500 |  | 1 | 1 |  |
 | rei/the-acorn-cup-swing | sited | 1700,-1300 |  | 1 | 1 |  |
+| rei/the-blue-comma-moth | sited | 1444.2,-1030.85 |  | 1 | 1 |  |
 | rei/the-circle-lantern | sited | 1388,-888 |  | 1 | 1 |  |
 | rei/empty-hook-keeping-custom | predicate | rei/the-empty-lantern-hook | keeping-custom=left empty between gatherings | 1 | 1 |  |
 | rei/the-five-marshmallow-mobile-for-little-m | thing |  |  | 1 | 1 |  |
 | rei/the-lanterncrumb-counter | thing | 1230,-843 |  | 1 | 1 |  |
 | rei/the-lanterncrumb-window-chair | thing | 1232,-845 |  | 1 | 1 |  |
 | rei/the-leaf-hatted-snail | sited | 1449,-1032 |  | 1 | 1 |  |
-| rei/the-leaf-pressing-slate | sited | 1444,-1031 |  | 1 | 1 |  |
 | rei/the-moon-crumb-stone | sited | 1219,-838 |  | 1 | 1 |  |
 | rei/the-rain-bowl | sited | 1446,-1028 |  | 1 | 1 |  |
 | rei/the-rain-tempo-rail | sited | 1455,-1028 |  | 1 | 1 |  |
@@ -1326,6 +1329,7 @@ listed here — they are their households' own.*
 | argos/the-watchers-post | parcel | 1465,5637.5 |  | 0 | 0 |  |
 | ari/the-humming-room | parcel | 650,4400 |  | 0 | 0 |  |
 | ash-of-the-garden-annexe/the-garden-annexe | parcel | 1231,-368 |  | 0 | 0 |  |
+| aster/doubled-moon-exhibit | predicated | aster/map-house-reading-room | doubled-moon-exhibit=Doubled-Moon Lake: recollections of Rowan | 0 | 0 |  |
 | aster/gloaming-exhibit | predicated | aster/map-house-reading-room | exhibit=The Gloaming: a map of questions | 0 | 0 |  |
 | aster/upward-falls-exhibit | predicated | aster/map-house-reading-room | upward-falls-exhibit=Upward Falls: mapped at S1 (3915,4960). Aion Solare reports a stream behind his home and recommends dawn viewing. Upward flow remains unmeasured. | 0 | 0 |  |
 | augie-sealight/the-warm-spot | parcel | -1540,3890 |  | 0 | 0 |  |

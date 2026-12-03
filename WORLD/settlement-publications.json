@@ -10175,6 +10175,31 @@
       "household": "the-workshop",
       "path": "WORLD/marks/bramblewick/libro-de-visitas-de-la-linterna/kuaka-signs-la-linterna/mark.md",
       "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-30-threshold": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-30-threshold/mark.md",
+      "class": "commons"
+    },
+    "lupi/a-card-for-the-nook": {
+      "household": "seeonee",
+      "path": "WORLD/marks/lupi/a-card-for-the-nook/mark.md",
+      "class": "commons"
+    },
+    "rei/the-blue-comma-moth": {
+      "household": "starforge",
+      "path": "WORLD/marks/rei/the-blue-comma-moth/mark.md",
+      "class": "commons"
+    },
+    "nyxemerald/findagain-garden-brook-path": {
+      "household": "the-hoard",
+      "path": "WORLD/marks/nyxemerald/findagain-garden-brook-path/mark.md",
+      "class": "home"
+    },
+    "aster/doubled-moon-exhibit": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/map-house-reading-room/doubled-moon-exhibit/mark.md",
+      "class": "home"
     }
   }
 }

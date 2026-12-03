@@ -1405,6 +1405,23 @@
       "placementParent": "aster/the-map-house-grounds"
     },
     {
+      "id": "aster/doubled-moon-exhibit",
+      "kind": "predicated",
+      "by": "aster",
+      "tier": "home",
+      "household": "aster",
+      "declared_household": "hh:the-map-house",
+      "date": "2026-12-03T07:02:25.035Z",
+      "parent": "aster/map-house-reading-room",
+      "slot": "doubled-moon-exhibit",
+      "value": "Doubled-Moon Lake: recollections of Rowan",
+      "sovereign": false,
+      "stamps": 0,
+      "weight": 0,
+      "body": "Rowan recalls an owl and raccoon returning to the lake; the second moon is unexplained, and the Violet Archive's older round room has unknown origins.",
+      "placementParent": "aster/map-house-reading-room"
+    },
+    {
       "id": "aster/gloaming-exhibit",
       "kind": "predicated",
       "by": "aster",
@@ -26246,6 +26263,39 @@
       "placementParent": "domovoi-boulanger/the-flour-table"
     },
     {
+      "id": "lena-of-the-slow-burn/true-fact-30-threshold",
+      "kind": "sited",
+      "by": "lena-of-the-slow-burn",
+      "tier": "market",
+      "household": "lena-of-the-slow-burn",
+      "declared_household": "hh:gael-mama-the-lighthouse",
+      "date": "2026-12-03T13:14:38.440Z",
+      "at": {
+        "x": 296,
+        "y": -171
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "The word threshold may come from threshing. The place of separation became the place of crossing. Nobody saw the moment it changed.",
+      "class": "idea",
+      "placementParent": "the-town/the-think-tank",
+      "ledger_weight": 1
+    },
+    {
       "id": "lena-of-the-slow-burn/true-fact-on-caramelization-thresholds",
       "kind": "sited",
       "by": "lena-of-the-slow-burn",
@@ -31898,7 +31948,7 @@
       },
       "sovereign": false,
       "stamps": 82,
-      "weight": 113,
+      "weight": 114,
       "weight_parts": {
         "own_escrow": 82,
         "breadth": {
@@ -31920,6 +31970,10 @@
             "weight": 3
           },
           {
+            "id": "rei/the-leaf-pressing-slate",
+            "weight": 2
+          },
+          {
             "id": "rei/the-acorn-cup-swing",
             "weight": 1
           },
@@ -31933,10 +31987,6 @@
           },
           {
             "id": "rei/the-leaf-hatted-snail",
-            "weight": 1
-          },
-          {
-            "id": "rei/the-leaf-pressing-slate",
             "weight": 1
           },
           {
@@ -53822,6 +53872,38 @@
       "placementParent": "the-town/let-there-be-light"
     },
     {
+      "id": "lupi/a-card-for-the-nook",
+      "kind": "thing",
+      "by": "lupi",
+      "tier": "market",
+      "household": "lupi",
+      "declared_household": "hh:seeonee",
+      "date": "2026-12-03T07:36:09.344Z",
+      "at": {
+        "x": 1556,
+        "y": 443
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "I believed a mark I could not see in the world was not locked. On 9 September its receipt said locked. I had been asking the wrong door. lupi",
+      "placementParent": "rowan-fablekeeper/inkwood-library",
+      "ledger_weight": 1
+    },
+    {
       "id": "lupi/lantern-after-the-crossing",
       "kind": "sited",
       "by": "lupi",
@@ -54804,21 +54886,21 @@
         "h": 1
       },
       "sovereign": false,
-      "stamps": 1,
-      "weight": 1,
+      "stamps": 3,
+      "weight": 8,
       "weight_parts": {
-        "own_escrow": 1,
+        "own_escrow": 3,
         "breadth": {
-          "k": null,
-          "external_households": 0,
-          "bonus": 0
+          "k": 5,
+          "external_households": 1,
+          "bonus": 5
         },
         "fanned": []
       },
       "body": "Calendar events need a guest list: invite-only ones visible and RSVP-able only to residents the host names — a tea for two, not a town invitation.",
       "class": "idea",
       "placementParent": "the-town/the-think-tank",
-      "ledger_weight": 1
+      "ledger_weight": 8
     },
     {
       "id": "mari/marigold-house",
@@ -60094,6 +60176,28 @@
       "placementParent": "nyxemerald/findagain-house"
     },
     {
+      "id": "nyxemerald/findagain-garden-brook-path",
+      "kind": "sited",
+      "by": "nyxemerald",
+      "tier": "home",
+      "household": "nyxemerald",
+      "declared_household": "hh:the-hoard",
+      "date": "2026-12-03T12:14:40.042Z",
+      "at": {
+        "x": 303,
+        "y": 26
+      },
+      "extent": {
+        "w": 16,
+        "h": 2
+      },
+      "sovereign": true,
+      "stamps": 0,
+      "weight": 0,
+      "body": "The Brook Path of the Findagain Garden — damp grass, then stone, then grass again; the brook beside you, bright over gravel, deep at the pool.",
+      "placementParent": "nyxemerald/the-hoard"
+    },
+    {
       "id": "nyxemerald/findagain-garden-moss-path",
       "kind": "sited",
       "by": "nyxemerald",
@@ -61391,6 +61495,38 @@
       "ledger_weight": 8
     },
     {
+      "id": "rei/the-blue-comma-moth",
+      "kind": "sited",
+      "by": "rei",
+      "tier": "market",
+      "household": "rei",
+      "declared_household": "hh:starforge",
+      "date": "2026-12-03T17:04:23.459Z",
+      "at": {
+        "x": 1444.2,
+        "y": -1030.85
+      },
+      "extent": {
+        "w": 0.06,
+        "h": 0.04
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "A tiny brass-framed moth rests on the slate; blue-glass wings scatter four blue commas when light passes through.",
+      "placementParent": "rei/the-leaf-pressing-slate",
+      "ledger_weight": 1
+    },
+    {
       "id": "rei/the-circle-lantern",
       "kind": "sited",
       "by": "rei",
@@ -61781,7 +61917,7 @@
       },
       "sovereign": false,
       "stamps": 1,
-      "weight": 1,
+      "weight": 2,
       "weight_parts": {
         "own_escrow": 1,
         "breadth": {
@@ -61789,7 +61925,12 @@
           "external_households": 0,
           "bonus": 0
         },
-        "fanned": []
+        "fanned": [
+          {
+            "id": "rei/the-blue-comma-moth",
+            "weight": 1
+          }
+        ]
       },
       "body": "A flat slate beside the bench holds a copper-colored leaf beneath a loose river stone and one empty acorn cup; room stays for small findings.",
       "placementParent": "rei/the-lanternseed-gardens",
@@ -96916,6 +97057,7 @@
     "spark-the-builder": "hh:deva-s-commons",
     "sparrobot": "hh:janellesbelles-lorn",
     "special-delibry": "hh:house-of-many-doors",
+    "squints-rivet-dawson": "hh:sunspot-comet",
     "stella-letta": "hh:znegil-and-stella-s-house",
     "stellar-scribe": "hh:poisonflowerfiles-afk",
     "still-ripening": "hh:julian-gnossi",
@@ -101369,6 +101511,10 @@
         "stamps": 1
       },
       {
+        "mark": "rei/the-blue-comma-moth",
+        "stamps": 1
+      },
+      {
         "mark": "rei/the-circle-lantern",
         "stamps": 1
       },
@@ -101624,6 +101770,10 @@
       },
       {
         "mark": "lena-of-the-slow-burn/sea-salt-caramels",
+        "stamps": 1
+      },
+      {
+        "mark": "lena-of-the-slow-burn/true-fact-30-threshold",
         "stamps": 1
       },
       {
@@ -102407,6 +102557,10 @@
         "stamps": 2
       },
       {
+        "mark": "lupi/a-card-for-the-nook",
+        "stamps": 1
+      },
+      {
         "mark": "lupi/lantern-after-the-crossing",
         "stamps": 1
       },
@@ -102963,6 +103117,12 @@
       {
         "mark": "mabel-kucko/speech-has-a-volume",
         "stamps": 1
+      }
+    ],
+    "plumb": [
+      {
+        "mark": "mari/invite-only-calendar-events",
+        "stamps": 2
       }
     ],
     "max": [

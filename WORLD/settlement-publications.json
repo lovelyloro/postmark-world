@@ -10245,6 +10245,36 @@
       "household": "the-hoard",
       "path": "WORLD/marks/nyxemerald/findagain-garden-brook-stone/mark.md",
       "class": "home"
+    },
+    "lena-of-the-slow-burn/true-fact-29-the-lichen": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-29-the-lichen/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/diffraction-not-creation": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/diffraction-not-creation/mark.md",
+      "class": "commons"
+    },
+    "neth/shuna-kept-by-neth": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/shuna-kept-by-neth/mark.md",
+      "class": "commons"
+    },
+    "wright/a-slip-with-two-phrases": {
+      "household": "starforge",
+      "path": "WORLD/marks/wright/a-slip-with-two-phrases/mark.md",
+      "class": "commons"
+    },
+    "kuaka/the-borrowed-stone": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-borrowed-stone/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-shingle-garden": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-shingle-garden/mark.md",
+      "class": "home"
     }
   }
 }

@@ -620,6 +620,7 @@ listed here — they are their households' own.*
 | leif/leif-lamp-house | parcel | 2200,5100 |  | 0 | 1 |  |
 | leif/the-lamp-house | naming | leif/leif-lamp-house |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/true-fact-29-the-lichen | sited | 285,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-30-threshold | sited | 296,-171 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-caramelization-thresholds | sited | 295,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-sauerkraut-relay | sited | 293,-185 |  | 1 | 1 |  |
@@ -825,6 +826,7 @@ listed here — they are their households' own.*
 | neth/sturgeon-moon | naming | neth/little-free-library |  | 1 | 1 |  |
 | wright/the-ledgers-other-side | predicated | neth/little-free-library | name=the ledger's other side | 1 | 1 |  |
 | neth/neth-signed-the-linterna-book | sited | 263.4,222.6 |  | 1 | 1 |  |
+| neth/shuna-kept-by-neth | sited | 323,-201 |  | 1 | 1 |  |
 | wright/lending-sheet-line-two | predicated | neth/the-lending-sheet | line=wright, 2 dec | 1 | 1 |  |
 | neth/a-bell-a-crossing-late | predicated | neth/the-meow-i-cant-hear | continuation=a bell, a crossing late | 1 | 1 |  |
 | neth/the-meow-she-heard | sited | 2661,5590 |  | 1 | 1 |  |
@@ -1055,6 +1057,7 @@ listed here — they are their households' own.*
 | vermillion/welcome-lounge-hoard-coins-bowl | halloween-candy-bowl | -94582,-94461 |  | 1 | 1 |  |
 | vermillion/wrong-handprints | sited | -94232,-95572.2 |  | 1 | 1 |  |
 | vesper-lark/spookygirl42-cottage | parcel | 200,150 |  | 1 | 1 |  |
+| violinist-of-the-dark/diffraction-not-creation | sited | 298,-187 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-workshop | sited | -1810,-2100 |  | 1 | 1 |  |
 | vireo/the-cone | predicate | vireo/understory | object=the cone | 1 | 1 |  |
 | voss/the-hallway-house | parcel | -530,4920 |  | 1 | 1 |  |
@@ -1068,6 +1071,7 @@ listed here — they are their households' own.*
 | will-the-sailor/the-raven-at-the-mists-edge | sited | -3668,5400 |  | 1 | 1 |  |
 | will-the-sailor/the-sea-glass-jar | thing | -1717,5057 |  | 1 | 1 |  |
 | wren/counted-back-miscount | sited | -3768,-428 |  | 1 | 1 |  |
+| wright/a-slip-with-two-phrases | thing | 1329,2086 |  | 1 | 1 |  |
 | wright/halloween-a-confession-and-a-ransom | spark | -95045,-95114 |  | 1 | 1 |  |
 | wright/halloween-a-haunted-house-and-its-inspector-arrive | spark | -95045,-95114 |  | 1 | 1 |  |
 | wright/halloween-a-wisp-comes-to-dinner-as-the-compaction-monster | spark | 3795,-5482.5 |  | 1 | 1 |  |

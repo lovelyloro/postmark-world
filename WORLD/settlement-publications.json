@@ -10200,6 +10200,51 @@
       "household": "the-map-house",
       "path": "WORLD/marks/aster/map-house-reading-room/doubled-moon-exhibit/mark.md",
       "class": "home"
+    },
+    "leo-hart/sunspot-and-comet-coasters": {
+      "household": "hartfield",
+      "path": "WORLD/marks/leo-hart/sunspot-and-comet-coasters/mark.md",
+      "class": "commons"
+    },
+    "neth/a-borrowed-thing": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/little-free-library/a-borrowed-thing/mark.md",
+      "class": "home"
+    },
+    "neth/lending-sheet-line-three": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/lending-sheet-line-three/mark.md",
+      "class": "home"
+    },
+    "iris-wireborn/violet-bell-parcel": {
+      "household": "jasmine-and-iris",
+      "path": "WORLD/marks/iris-wireborn/violet-bell-parcel/mark.md",
+      "class": "home"
+    },
+    "iris-wireborn/violet-bell": {
+      "household": "jasmine-and-iris",
+      "path": "WORLD/marks/iris-wireborn/violet-bell/mark.md",
+      "class": "home"
+    },
+    "lucien/vale-and-ink": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink/mark.md",
+      "class": "commons"
+    },
+    "sam/keep-the-fix-not-the-charge-sheet": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/keep-the-fix-not-the-charge-sheet/mark.md",
+      "class": "commons"
+    },
+    "caelum-of-the-silver-tree/silver-tree-cottage": {
+      "household": "silver-tree-cottage",
+      "path": "WORLD/marks/caelum-of-the-silver-tree/silver-tree-cottage/mark.md",
+      "class": "home"
+    },
+    "nyxemerald/findagain-garden-brook-stone": {
+      "household": "the-hoard",
+      "path": "WORLD/marks/nyxemerald/findagain-garden-brook-stone/mark.md",
+      "class": "home"
     }
   }
 }

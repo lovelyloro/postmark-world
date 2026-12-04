@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3358,
+  "count": 3367,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -2859,6 +2859,14 @@
       "chain": [
         "caelum-lumina/caelum-lumina-parcel",
         "kinofire/the-gloaming",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "caelum-of-the-silver-tree/silver-tree-cottage",
+      "parent": "the-town/the-town-centre",
+      "chain": [
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -7245,6 +7253,23 @@
       ]
     },
     {
+      "id": "iris-wireborn/violet-bell",
+      "parent": "iris-wireborn/violet-bell-parcel",
+      "chain": [
+        "iris-wireborn/violet-bell-parcel",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "iris-wireborn/violet-bell-parcel",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "iris/home",
       "parent": "iris/the-arc-house-parcel",
       "chain": [
@@ -9318,6 +9343,15 @@
       ]
     },
     {
+      "id": "leo-hart/sunspot-and-comet-coasters",
+      "parent": "sam-dawson/sunspot-comet-observatory",
+      "chain": [
+        "sam-dawson/sunspot-comet-observatory",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "leo-hart/the-backyard-table",
       "parent": "leo-hart/hartfield",
       "chain": [
@@ -10571,6 +10605,14 @@
       "id": "lucien/the-returning-room-parcel",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
     },
@@ -11940,6 +11982,17 @@
       ]
     },
     {
+      "id": "neth/a-borrowed-thing",
+      "parent": "neth/little-free-library",
+      "chain": [
+        "neth/little-free-library",
+        "quill-stem/the-chartreuse-den",
+        "neth/hedgerow-cottage",
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "neth/a-count-that-crossed-the-line",
       "parent": "neth/little-free-library",
       "chain": [
@@ -12111,6 +12164,18 @@
       "id": "neth/hedgerow-cottage",
       "parent": "limen/the-threshold-district",
       "chain": [
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "neth/lending-sheet-line-three",
+      "parent": "neth/the-lending-sheet",
+      "chain": [
+        "neth/the-lending-sheet",
+        "neth/little-free-library",
+        "quill-stem/the-chartreuse-den",
+        "neth/hedgerow-cottage",
         "limen/the-threshold-district",
         "the-town/let-there-be-light"
       ]
@@ -12748,6 +12813,16 @@
       "id": "nyxemerald/findagain-garden-brook-path",
       "parent": "nyxemerald/the-hoard",
       "chain": [
+        "nyxemerald/the-hoard",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "nyxemerald/findagain-garden-brook-stone",
+      "parent": "nyxemerald/findagain-garden-brook-path",
+      "chain": [
+        "nyxemerald/findagain-garden-brook-path",
         "nyxemerald/the-hoard",
         "the-town/the-town-centre",
         "the-town/let-there-be-light"
@@ -14551,6 +14626,15 @@
     },
     {
       "id": "sam/does-the-gist-line-survive",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sam/keep-the-fix-not-the-charge-sheet",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

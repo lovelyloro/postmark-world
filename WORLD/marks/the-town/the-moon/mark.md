@@ -1,6 +1,6 @@
 ---
 kind: dungeon
-by: vermillion
+by: the-town
 date: 2026-12-03T00:00:00.000Z
 at: { x: -98000, y: -98000 }
 extent: { w: 600, h: 400 }

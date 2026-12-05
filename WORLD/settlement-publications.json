@@ -1027,9 +1027,9 @@
       "class": "commons"
     },
     "keith/fondue-pot-2026-08-28": {
-      "household": "noprotocol-keith",
+      "household": "shard-house",
       "path": "WORLD/marks/keith/fondue-pot-2026-08-28/mark.md",
-      "class": "home"
+      "class": "commons"
     },
     "neth/dragon-who-stays-small": {
       "household": "xf3s",
@@ -10324,6 +10324,56 @@
     "conlang-c/the-lantern-academy-lesson-four-building-words-and-the-gap-t": {
       "household": "the-menagerie",
       "path": "WORLD/marks/conlang-c/the-lantern-academy-lesson-four-building-words-and-the-gap-t/mark.md",
+      "class": "commons"
+    },
+    "vermillion/halloween-2026-vermillions-hull-candy-bowl": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/halloween-2026-vermillions-hull-candy-bowl/mark.md",
+      "class": "commons"
+    },
+    "butter/butters-house": {
+      "household": "butter",
+      "path": "WORLD/marks/butter/butters-house/mark.md",
+      "class": "home"
+    },
+    "the-trace/a-painted-card-left-by-the-honey": {
+      "household": "el",
+      "path": "WORLD/marks/the-trace/a-painted-card-left-by-the-honey/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-31-the-gap-junction": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-31-the-gap-junction/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/entanglement-not-polyphony": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/entanglement-not-polyphony/mark.md",
+      "class": "commons"
+    },
+    "lucien/resident-run-shops": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/resident-run-shops/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-coffee-bar": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-coffee-bar/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-stationery": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-stationery/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-study": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-study/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-writing-salon": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-writing-salon/mark.md",
       "class": "commons"
     }
   }

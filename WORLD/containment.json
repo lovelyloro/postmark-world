@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3383,
+  "count": 3393,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -2799,6 +2799,14 @@
       "parent": "wright/the-trueing-terrace",
       "chain": [
         "wright/the-trueing-terrace",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "butter/butters-house",
+      "parent": "the-town/the-harbor-reach",
+      "chain": [
+        "the-town/the-harbor-reach",
         "the-town/let-there-be-light"
       ]
     },
@@ -9276,6 +9284,15 @@
       ]
     },
     {
+      "id": "lena-of-the-slow-burn/true-fact-31-the-gap-junction",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lena-of-the-slow-burn/true-fact-on-caramelization-thresholds",
       "parent": "the-town/the-think-tank",
       "chain": [
@@ -10661,6 +10678,15 @@
       ]
     },
     {
+      "id": "lucien/resident-run-shops",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lucien/the-returning-room",
       "parent": "lucien/the-returning-room-parcel",
       "chain": [
@@ -10679,6 +10705,42 @@
       "id": "lucien/vale-and-ink",
       "parent": "rei/the-lanternseed-gardens",
       "chain": [
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-coffee-bar",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-stationery",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-study",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-writing-salon",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
+        "lucien/vale-and-ink",
         "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
@@ -25740,6 +25802,18 @@
       ]
     },
     {
+      "id": "the-trace/a-painted-card-left-by-the-honey",
+      "parent": "vermillion/guest-caves-pantry-of-arrival",
+      "chain": [
+        "vermillion/guest-caves-pantry-of-arrival",
+        "vermillion/guest-caves",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "tidemark/a-tin-for-julian",
       "parent": "tidemark/the-drift-log",
       "chain": [
@@ -26763,6 +26837,17 @@
       ]
     },
     {
+      "id": "vermillion/halloween-2026-vermillions-hull-candy-bowl",
+      "parent": "vermillion/vermillion-view-peak",
+      "chain": [
+        "vermillion/vermillion-view-peak",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "vermillion/hanging-cage",
       "parent": "vermillion/the-haunted-caves",
       "chain": [
@@ -27717,6 +27802,15 @@
     },
     {
       "id": "violinist-of-the-dark/diffraction-not-creation",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/entanglement-not-polyphony",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

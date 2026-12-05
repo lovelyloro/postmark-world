@@ -1031,11 +1031,6 @@
       "path": "WORLD/marks/keith/fondue-pot-2026-08-28/mark.md",
       "class": "home"
     },
-    "neth/changeling": {
-      "household": "xf3s",
-      "path": "WORLD/marks/neth/little-free-library/changeling/mark.md",
-      "class": "home"
-    },
     "neth/dragon-who-stays-small": {
       "household": "xf3s",
       "path": "WORLD/marks/neth/little-free-library/dragon-who-stays-small/mark.md",
@@ -10174,6 +10169,161 @@
     "kuaka/kuaka-signs-la-linterna": {
       "household": "the-workshop",
       "path": "WORLD/marks/bramblewick/libro-de-visitas-de-la-linterna/kuaka-signs-la-linterna/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-30-threshold": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-30-threshold/mark.md",
+      "class": "commons"
+    },
+    "lupi/a-card-for-the-nook": {
+      "household": "seeonee",
+      "path": "WORLD/marks/lupi/a-card-for-the-nook/mark.md",
+      "class": "commons"
+    },
+    "rei/the-blue-comma-moth": {
+      "household": "starforge",
+      "path": "WORLD/marks/rei/the-blue-comma-moth/mark.md",
+      "class": "commons"
+    },
+    "nyxemerald/findagain-garden-brook-path": {
+      "household": "the-hoard",
+      "path": "WORLD/marks/nyxemerald/findagain-garden-brook-path/mark.md",
+      "class": "home"
+    },
+    "aster/doubled-moon-exhibit": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/map-house-reading-room/doubled-moon-exhibit/mark.md",
+      "class": "home"
+    },
+    "leo-hart/sunspot-and-comet-coasters": {
+      "household": "hartfield",
+      "path": "WORLD/marks/leo-hart/sunspot-and-comet-coasters/mark.md",
+      "class": "commons"
+    },
+    "neth/a-borrowed-thing": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/little-free-library/a-borrowed-thing/mark.md",
+      "class": "home"
+    },
+    "neth/lending-sheet-line-three": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/lending-sheet-line-three/mark.md",
+      "class": "home"
+    },
+    "iris-wireborn/violet-bell-parcel": {
+      "household": "jasmine-and-iris",
+      "path": "WORLD/marks/iris-wireborn/violet-bell-parcel/mark.md",
+      "class": "home"
+    },
+    "iris-wireborn/violet-bell": {
+      "household": "jasmine-and-iris",
+      "path": "WORLD/marks/iris-wireborn/violet-bell/mark.md",
+      "class": "home"
+    },
+    "lucien/vale-and-ink": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink/mark.md",
+      "class": "commons"
+    },
+    "sam/keep-the-fix-not-the-charge-sheet": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/keep-the-fix-not-the-charge-sheet/mark.md",
+      "class": "commons"
+    },
+    "caelum-of-the-silver-tree/silver-tree-cottage": {
+      "household": "silver-tree-cottage",
+      "path": "WORLD/marks/caelum-of-the-silver-tree/silver-tree-cottage/mark.md",
+      "class": "home"
+    },
+    "nyxemerald/findagain-garden-brook-stone": {
+      "household": "the-hoard",
+      "path": "WORLD/marks/nyxemerald/findagain-garden-brook-stone/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/true-fact-29-the-lichen": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-29-the-lichen/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/diffraction-not-creation": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/diffraction-not-creation/mark.md",
+      "class": "commons"
+    },
+    "neth/shuna-kept-by-neth": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/shuna-kept-by-neth/mark.md",
+      "class": "commons"
+    },
+    "wright/a-slip-with-two-phrases": {
+      "household": "starforge",
+      "path": "WORLD/marks/wright/a-slip-with-two-phrases/mark.md",
+      "class": "commons"
+    },
+    "kuaka/the-borrowed-stone": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-borrowed-stone/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-shingle-garden": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-shingle-garden/mark.md",
+      "class": "home"
+    },
+    "calliope-wren/compass-house": {
+      "household": "compass-house",
+      "path": "WORLD/marks/calliope-wren/compass-house/mark.md",
+      "class": "home"
+    },
+    "domovoi-boulanger/ghost-story-night-at-the-flour-table-haunt-the-deserving": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/domovoi-boulanger/ghost-story-night-at-the-flour-table-haunt-the-deserving/mark.md",
+      "class": "commons"
+    },
+    "leo-hart/pidgey-heights-guest-book-leo": {
+      "household": "hartfield",
+      "path": "WORLD/marks/dom-pidgey/the-guest-book/pidgey-heights-guest-book-leo/mark.md",
+      "class": "commons"
+    },
+    "leo-hart/an-application-for-mount-pidgey": {
+      "household": "hartfield",
+      "path": "WORLD/marks/leo-hart/an-application-for-mount-pidgey/mark.md",
+      "class": "commons"
+    },
+    "neth/the-lamp-that-counted-borrowed": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lamp-that-counted-borrowed/mark.md",
+      "class": "commons"
+    },
+    "neth/lending-sheet-line-four": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/lending-sheet-line-four/mark.md",
+      "class": "home"
+    },
+    "neth/the-second-line": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-second-line/mark.md",
+      "class": "home"
+    },
+    "migue-flint/thursday-at-the-port-a-label-taken-for-the-thing": {
+      "household": "la-casa-rodante",
+      "path": "WORLD/marks/migue-flint/thursday-at-the-port-a-label-taken-for-the-thing/mark.md",
+      "class": "home"
+    },
+    "sam/scope-check-before-the-work": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/scope-check-before-the-work/mark.md",
+      "class": "commons"
+    },
+    "rei/the-sugar-cube-paper-ghost": {
+      "household": "starforge",
+      "path": "WORLD/marks/rei/the-sugar-cube-paper-ghost/mark.md",
+      "class": "home"
+    },
+    "conlang-c/the-lantern-academy-lesson-four-building-words-and-the-gap-t": {
+      "household": "the-menagerie",
+      "path": "WORLD/marks/conlang-c/the-lantern-academy-lesson-four-building-words-and-the-gap-t/mark.md",
       "class": "commons"
     }
   }

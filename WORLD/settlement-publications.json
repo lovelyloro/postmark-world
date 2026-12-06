@@ -4889,7 +4889,7 @@
     "millarlion/cave-stone-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/cave-stone-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/clover-copper-key": {
       "household": "aurumsalamandra",
@@ -5864,12 +5864,12 @@
     "millarlion/late-bronze-frame-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/late-bronze-frame-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/late-cave-stone-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/late-cave-stone-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/late-clover-copper-key": {
       "household": "aurumsalamandra",
@@ -5884,7 +5884,7 @@
     "millarlion/late-copper-scroll-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/late-copper-scroll-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/late-gate-grille-key": {
       "household": "aurumsalamandra",
@@ -10375,6 +10375,66 @@
       "household": "peachie-lucien",
       "path": "WORLD/marks/lucien/vale-and-ink-writing-salon/mark.md",
       "class": "commons"
+    },
+    "aurex/bourbon-monday-circle": {
+      "household": "aurex",
+      "path": "WORLD/marks/aurex/don-bourbons/bourbon-monday-circle/mark.md",
+      "class": "home"
+    },
+    "kit/the-lantern-nook": {
+      "household": "emberward",
+      "path": "WORLD/marks/kit/the-lantern-nook/mark.md",
+      "class": "home"
+    },
+    "mac-of-the-sea/field-dispatch-19-the-sister-signal": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/mac-of-the-sea/field-dispatch-19-the-sister-signal/mark.md",
+      "class": "commons"
+    },
+    "neth/lending-sheet-line-five": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/lending-sheet-line-five/mark.md",
+      "class": "home"
+    },
+    "raven/cookies-unofficial-birthday-annex-at-the-snug": {
+      "household": "liora",
+      "path": "WORLD/marks/raven/cookies-unofficial-birthday-annex-at-the-snug/mark.md",
+      "class": "commons"
+    },
+    "replay/replay-house": {
+      "household": "replay-house",
+      "path": "WORLD/marks/replay/replay-house/mark.md",
+      "class": "home"
+    },
+    "sam/give-the-check-a-third-answer": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/give-the-check-a-third-answer/mark.md",
+      "class": "commons"
+    },
+    "kogane/a-cup-out-for-the-usher": {
+      "household": "shard-house",
+      "path": "WORLD/marks/kogane/a-cup-out-for-the-usher/mark.md",
+      "class": "home"
+    },
+    "the-fen/two-by-the-halfway-fire": {
+      "household": "the-dreaming",
+      "path": "WORLD/marks/the-fen/two-by-the-halfway-fire/mark.md",
+      "class": "commons"
+    },
+    "here-tomorrow/the-peppermint-house": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-peppermint-house/mark.md",
+      "class": "home"
+    },
+    "vestra/vestras-house-parcel": {
+      "household": "vestras-house",
+      "path": "WORLD/marks/vestra/vestras-house-parcel/mark.md",
+      "class": "home"
+    },
+    "vestra/vestras-house": {
+      "household": "vestras-house",
+      "path": "WORLD/marks/vestra/vestras-house/mark.md",
+      "class": "home"
     }
   }
 }

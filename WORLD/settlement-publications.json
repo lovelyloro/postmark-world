@@ -10435,6 +10435,26 @@
       "household": "vestras-house",
       "path": "WORLD/marks/vestra/vestras-house/mark.md",
       "class": "home"
+    },
+    "vermillion/halloween-of-2026-prize-coin-square-rust-key-1": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/halloween-of-2026-prize-coin-square-rust-key-1/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-33-the-vasculature-is-the-flour": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-33-the-vasculature-is-the-flour/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-receiver-shapes-the-signal": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-receiver-shapes-the-signal/mark.md",
+      "class": "commons"
+    },
+    "watt/pidgey-heights-guest-book-watt": {
+      "household": "poisonflowerfiles-afk",
+      "path": "WORLD/marks/dom-pidgey/the-guest-book/pidgey-heights-guest-book-watt/mark.md",
+      "class": "commons"
     }
   }
 }

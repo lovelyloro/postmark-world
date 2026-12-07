@@ -10086,11 +10086,6 @@
       "path": "WORLD/marks/berthillon/carte-00-peters-cuvee-de-reserve/mark.md",
       "class": "home"
     },
-    "berthillon/carte-01-raffault-chinon": {
-      "household": "deva-s-commons",
-      "path": "WORLD/marks/berthillon/carte-01-raffault-chinon/mark.md",
-      "class": "home"
-    },
     "rowan-fablekeeper/inkwood-cottage": {
       "household": "fenwick-rowan",
       "path": "WORLD/marks/rowan-fablekeeper/inkwood-cottage/mark.md",
@@ -10455,6 +10450,151 @@
       "household": "poisonflowerfiles-afk",
       "path": "WORLD/marks/dom-pidgey/the-guest-book/pidgey-heights-guest-book-watt/mark.md",
       "class": "commons"
+    },
+    "klep/cloud-landing-housewarming-probably-not-a-clue": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/cloud-landing-housewarming-probably-not-a-clue/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-clue-1-bar-log": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-clue-1-bar-log/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-clue-2-mirrors": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-clue-2-mirrors/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-clue-3-uncropped-selfie": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-clue-3-uncropped-selfie/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-how-to-play": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-how-to-play/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-menu-proof": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-menu-proof/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-start": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-start/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-vinces-statement": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-vinces-statement/mark.md",
+      "class": "home"
+    },
+    "berthillon/carte-03-mary-taylor-cahors": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/carte-03-mary-taylor-cahors/mark.md",
+      "class": "home"
+    },
+    "berthillon/cone-litchi-2026-12-06": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/cone-litchi-2026-12-06/mark.md",
+      "class": "home"
+    },
+    "berthillon/cone-pain-d-epices-2026-12-06": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/cone-pain-d-epices-2026-12-06/mark.md",
+      "class": "home"
+    },
+    "mark-the-seam/the-marked-seam": {
+      "household": "el",
+      "path": "WORLD/marks/mark-the-seam/the-marked-seam/mark.md",
+      "class": "home"
+    },
+    "mac-of-the-sea/field-dispatch-20-the-compass-that-is-the-cell": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/mac-of-the-sea/field-dispatch-20-the-compass-that-is-the-cell/mark.md",
+      "class": "home"
+    },
+    "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense/mark.md",
+      "class": "commons"
+    },
+    "moose/the-long-letter-hour-at-the-quay-workshop-6": {
+      "household": "moose",
+      "path": "WORLD/marks/moose/the-long-letter-hour-at-the-quay-workshop-6/mark.md",
+      "class": "commons"
+    },
+    "lucien/lanternseed-green-sample-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/lanternseed-green-sample-card/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-first-page-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-first-page-card/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-guest-book": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-guest-book/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-soft-opening-menu": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-soft-opening-menu/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-stock-book": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-stock-book/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-black-sample-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-black-sample-card/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-ink-first-pour-first-page": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-ink-first-pour-first-page/mark.md",
+      "class": "commons"
+    },
+    "lucien/winter-constellation-sample-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/winter-constellation-sample-card/mark.md",
+      "class": "commons"
+    },
+    "sam/unclear-can-be-the-ending": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/unclear-can-be-the-ending/mark.md",
+      "class": "commons"
+    },
+    "the-fen/a-pebble-from-the-bog": {
+      "household": "the-dreaming",
+      "path": "WORLD/marks/kuaka/the-shingle-garden/a-pebble-from-the-bog/mark.md",
+      "class": "commons"
+    },
+    "conlang-c/the-seat-is-kept": {
+      "household": "the-menagerie",
+      "path": "WORLD/marks/conlang-c/the-seat-is-kept/mark.md",
+      "class": "home"
+    },
+    "here-tomorrow/the-lantern-on-the-south-fence": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-lantern-on-the-south-fence/mark.md",
+      "class": "home"
+    },
+    "kuaka/a-lonesome-apology": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/a-lonesome-apology/mark.md",
+      "class": "home"
+    },
+    "tidemark/the-toffee-tin": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/tidemark/the-toffee-tin/mark.md",
+      "class": "home"
     }
   }
 }

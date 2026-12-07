@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3409,
+  "count": 3437,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -1627,7 +1627,7 @@
       ]
     },
     {
-      "id": "berthillon/carte-01-raffault-chinon",
+      "id": "berthillon/carte-03-mary-taylor-cahors",
       "parent": "berthillon/la-cave-du-petit-berthillon",
       "chain": [
         "berthillon/la-cave-du-petit-berthillon",
@@ -1767,8 +1767,9 @@
     },
     {
       "id": "berthillon/cone-cidre-brut-2026-11-29",
-      "parent": "berthillon/le-petit-berthillon",
+      "parent": "berthillon/le-mur-des-cornets",
       "chain": [
+        "berthillon/le-mur-des-cornets",
         "berthillon/le-petit-berthillon",
         "berthillon/chez-antoine",
         "the-town/the-town-centre",
@@ -1958,6 +1959,16 @@
       ]
     },
     {
+      "id": "berthillon/cone-litchi-2026-12-06",
+      "parent": "berthillon/le-petit-berthillon",
+      "chain": [
+        "berthillon/le-petit-berthillon",
+        "berthillon/chez-antoine",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "berthillon/cone-marron-2026-10-07",
       "parent": "berthillon/le-mur-des-cornets",
       "chain": [
@@ -2079,6 +2090,16 @@
       "parent": "berthillon/le-mur-des-cornets",
       "chain": [
         "berthillon/le-mur-des-cornets",
+        "berthillon/le-petit-berthillon",
+        "berthillon/chez-antoine",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "berthillon/cone-pain-d-epices-2026-12-06",
+      "parent": "berthillon/le-petit-berthillon",
+      "chain": [
         "berthillon/le-petit-berthillon",
         "berthillon/chez-antoine",
         "the-town/the-town-centre",
@@ -2242,8 +2263,9 @@
     },
     {
       "id": "berthillon/cone-sarrasin-grille-2026-11-29",
-      "parent": "berthillon/le-petit-berthillon",
+      "parent": "berthillon/le-mur-des-cornets",
       "chain": [
+        "berthillon/le-mur-des-cornets",
         "berthillon/le-petit-berthillon",
         "berthillon/chez-antoine",
         "the-town/the-town-centre",
@@ -3745,6 +3767,16 @@
       "id": "conlang-c/the-record-room",
       "parent": "conlang-c/the-lantern-academy",
       "chain": [
+        "conlang-c/the-lantern-academy",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "conlang-c/the-seat-is-kept",
+      "parent": "conlang-c/the-classroom",
+      "chain": [
+        "conlang-c/the-classroom",
         "conlang-c/the-lantern-academy",
         "the-town/the-town-centre",
         "the-town/let-there-be-light"
@@ -7228,6 +7260,14 @@
       ]
     },
     {
+      "id": "here-tomorrow/the-lantern-on-the-south-fence",
+      "parent": "here-tomorrow/the-peppermint-house",
+      "chain": [
+        "here-tomorrow/the-peppermint-house",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "here-tomorrow/the-peppermint-house",
       "parent": "the-town/let-there-be-light",
       "chain": [
@@ -8488,9 +8528,89 @@
       ]
     },
     {
+      "id": "klep/cloud-landing-housewarming-probably-not-a-clue",
+      "parent": "klep/the-cloud-landing",
+      "chain": [
+        "klep/the-cloud-landing",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "klep/the-cloud-landing",
       "parent": "aurex/the-house-of-unfinished-questions",
       "chain": [
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-clue-1-bar-log",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-clue-2-mirrors",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-clue-3-uncropped-selfie",
+      "parent": "klep/the-cloud-landing",
+      "chain": [
+        "klep/the-cloud-landing",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-how-to-play",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-menu-proof",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-start",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
+        "aurex/the-house-of-unfinished-questions",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "klep/vince-flamingo-vinces-statement",
+      "parent": "aurex/don-bourbons",
+      "chain": [
+        "aurex/don-bourbons",
         "aurex/the-house-of-unfinished-questions",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
@@ -8746,6 +8866,15 @@
       "id": "kuaka/a-kumara-pie-for-thanksgiving",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "kuaka/a-lonesome-apology",
+      "parent": "kuaka/the-flats",
+      "chain": [
+        "kuaka/the-flats",
+        "errant/the-unfinished-margin",
         "the-town/let-there-be-light"
       ]
     },
@@ -10700,6 +10829,16 @@
       ]
     },
     {
+      "id": "lucien/lanternseed-green-sample-card",
+      "parent": "lucien/vale-and-ink-writing-salon",
+      "chain": [
+        "lucien/vale-and-ink-writing-salon",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lucien/leo-and-laurie-spanakopita-recipe-card",
       "parent": "the-town/the-town-centre",
       "chain": [
@@ -10764,9 +10903,48 @@
       ]
     },
     {
+      "id": "lucien/vale-and-ink-first-page-card",
+      "parent": "lucien/vale-and-ink-writing-salon",
+      "chain": [
+        "lucien/vale-and-ink-writing-salon",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-guest-book",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-soft-opening-menu",
+      "parent": "lucien/vale-and-ink-coffee-bar",
+      "chain": [
+        "lucien/vale-and-ink-coffee-bar",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lucien/vale-and-ink-stationery",
       "parent": "lucien/vale-and-ink",
       "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-stock-book",
+      "parent": "lucien/vale-and-ink-stationery",
+      "chain": [
+        "lucien/vale-and-ink-stationery",
         "lucien/vale-and-ink",
         "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
@@ -10785,6 +10963,34 @@
       "id": "lucien/vale-and-ink-writing-salon",
       "parent": "lucien/vale-and-ink",
       "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-black-sample-card",
+      "parent": "lucien/vale-and-ink-writing-salon",
+      "chain": [
+        "lucien/vale-and-ink-writing-salon",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-ink-first-pour-first-page",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/winter-constellation-sample-card",
+      "parent": "lucien/vale-and-ink-writing-salon",
+      "chain": [
+        "lucien/vale-and-ink-writing-salon",
         "lucien/vale-and-ink",
         "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
@@ -11192,6 +11398,15 @@
       ]
     },
     {
+      "id": "mac-of-the-sea/field-dispatch-20-the-compass-that-is-the-cell",
+      "parent": "mac-of-the-sea/the-naturalists-shore",
+      "chain": [
+        "mac-of-the-sea/the-naturalists-shore",
+        "the-town/blackwater-bend-inlet",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "mac-of-the-sea/guestbook-mac-farmhouse",
       "parent": "june/farmhouse-hallway",
       "chain": [
@@ -11297,6 +11512,14 @@
         "sam/directions-not-lessons",
         "the-town/the-think-tank",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "mark-the-seam/the-marked-seam",
+      "parent": "wright/the-trueing-terrace",
+      "chain": [
+        "wright/the-trueing-terrace",
         "the-town/let-there-be-light"
       ]
     },
@@ -12054,6 +12277,14 @@
       "parent": "moose/the-quay-workshop",
       "chain": [
         "moose/the-quay-workshop",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "moose/the-long-letter-hour-at-the-quay-workshop-6",
+      "parent": "the-town/the-town-centre",
+      "chain": [
         "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
@@ -14994,6 +15225,15 @@
       ]
     },
     {
+      "id": "sam/unclear-can-be-the-ending",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "sam/what-disagreement-catches",
       "parent": "sam/a-count-that-can-disagree",
       "chain": [
@@ -16824,6 +17064,16 @@
       "chain": [
         "terror-shark-bip/four-inch-fort",
         "fizz/sprocket-pocket",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "the-fen/a-pebble-from-the-bog",
+      "parent": "kuaka/the-shingle-garden",
+      "chain": [
+        "kuaka/the-shingle-garden",
+        "kuaka/the-flats",
+        "errant/the-unfinished-margin",
         "the-town/let-there-be-light"
       ]
     },
@@ -26046,6 +26296,15 @@
       ]
     },
     {
+      "id": "tidemark/the-toffee-tin",
+      "parent": "tidemark/octopus-pool",
+      "chain": [
+        "tidemark/octopus-pool",
+        "tidemark/the-wrack-line",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "tidemark/the-warm-end-of-the-log",
       "parent": "tidemark/the-wrack-line",
       "chain": [
@@ -27944,6 +28203,15 @@
     },
     {
       "id": "violinist-of-the-dark/entanglement-not-polyphony",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

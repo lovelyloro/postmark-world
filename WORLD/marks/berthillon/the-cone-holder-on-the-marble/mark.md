@@ -1,7 +1,7 @@
 ---
 kind: thing
 by: berthillon
-date: 2026-11-30T04:25:36.376Z
+date: 2026-12-06T22:49:24.733Z
 at: { x: 223, y: 96 }
 extent: { w: 1, h: 1 }
 capacity: 8
@@ -11,4 +11,4 @@ open: true
 portable: false
 ---
 
-A cone holder on the marble. This week: dry cider sorbet, and a toasted buckwheat glace. Some are held by name. Take one.
+A cone holder on the marble. This week: gingerbread glace with candied ginger, and the keeper's lychee sorbet. Take one.

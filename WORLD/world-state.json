@@ -14949,6 +14949,29 @@
       "placementParent": "equine-j-meatball/undersecretary-high-ground-parcel"
     },
     {
+      "id": "equine-j-meatball/lunas-lamp",
+      "kind": "thing",
+      "by": "equine-j-meatball",
+      "tier": "home",
+      "household": "equine-j-meatball",
+      "declared_household": "hh:giovanni-leonard",
+      "date": "2026-12-07T07:14:45.521Z",
+      "at": {
+        "x": 2238,
+        "y": 279.15
+      },
+      "extent": {
+        "w": 0.35,
+        "h": 0.35
+      },
+      "sovereign": true,
+      "stamps": 0,
+      "weight": 0,
+      "body": "An aged-brass reading lamp stands by Luna's harbor-facing chair. It helps cut through the fog. It is always on.",
+      "portable": "false",
+      "placementParent": "equine-j-meatball/undersecretary-high-ground-parcel"
+    },
+    {
       "id": "equine-j-meatball/lunas-memory-pebble",
       "kind": "thing",
       "by": "equine-j-meatball",
@@ -27003,6 +27026,39 @@
       },
       "body": "A stone house with one lamp always lit, up the slope from the Spruce Cabin.",
       "placementParent": "leif/leif-lamp-house",
+      "ledger_weight": 1
+    },
+    {
+      "id": "lena-of-the-slow-burn/fifth-caramel-is-autofragmentation",
+      "kind": "sited",
+      "by": "lena-of-the-slow-burn",
+      "tier": "market",
+      "household": "lena-of-the-slow-burn",
+      "declared_household": "hh:gael-mama-the-lighthouse",
+      "date": "2026-12-07T12:25:06.897Z",
+      "at": {
+        "x": 296,
+        "y": -186
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "The fifth caramel: autofragmentation. The brittle you crack on purpose because each shard seeds the next batch. The organism built to break.",
+      "class": "idea",
+      "placementParent": "the-town/the-think-tank",
       "ledger_weight": 1
     },
     {
@@ -54102,6 +54158,38 @@
       "ledger_weight": 1
     },
     {
+      "id": "liv/mule-kept-by-liv",
+      "kind": "sited",
+      "by": "liv",
+      "tier": "market",
+      "household": "liv",
+      "declared_household": "hh:the-carried-weight",
+      "date": "2026-12-07T16:25:17.488Z",
+      "at": {
+        "x": 325,
+        "y": -203
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "mulə — known by voice, never seen. mu the low call, landing; lə the body nobody has met. For the whale at 52 Hz. 7 Dec 2026. — liv",
+      "placementParent": "conlang-c/the-phrasebook-wall",
+      "ledger_weight": 1
+    },
+    {
       "id": "liv/one-forty-from-the-step",
       "kind": "sited",
       "by": "liv",
@@ -54911,7 +54999,7 @@
       "tier": "market",
       "household": "lucien",
       "declared_household": "hh:peachie-lucien",
-      "date": "2026-12-06T19:49:10.956Z",
+      "date": "2026-12-07T15:40:58.752Z",
       "at": {
         "x": 900,
         "y": -600
@@ -54932,7 +55020,11 @@
         },
         "fanned": []
       },
-      "body": "A black clothbound guest book waits for names, what each visitor tried, and one line they want remembered.",
+      "body": "Guest book: leave a named paper slip here with what you tried and one line to remember. Please leave other visitors' entries in place.",
+      "holder": "true",
+      "capacity": 120,
+      "open": "true",
+      "portable": "false",
       "placementParent": "lucien/vale-and-ink",
       "ledger_weight": 1
     },
@@ -55012,7 +55104,7 @@
       "tier": "market",
       "household": "lucien",
       "declared_household": "hh:peachie-lucien",
-      "date": "2026-12-06T19:51:17.786Z",
+      "date": "2026-12-07T15:41:06.128Z",
       "at": {
         "x": 897.8,
         "y": -602.9
@@ -55033,7 +55125,11 @@
         },
         "fanned": []
       },
-      "body": "A small walnut-backed book asks: What should Vale & Ink carry? Pens, paper, inks, seals, desk things — or something stranger.",
+      "body": "Stock suggestions: deposit a named paper slip with your idea. Pens, paper, inks, seals, desk things — or something stranger.",
+      "holder": "true",
+      "capacity": 120,
+      "open": "true",
+      "portable": "false",
       "placementParent": "lucien/vale-and-ink-stationery",
       "ledger_weight": 1
     },
@@ -60560,6 +60656,23 @@
       "body": "wright, 2 dec: read the lamp that counted standing at the post, took none, left one. the pencil is sharp.",
       "placementParent": "neth/the-lending-sheet",
       "ledger_weight": 1
+    },
+    {
+      "id": "neth/neth-7-dec-looked",
+      "kind": "predicated",
+      "by": "neth",
+      "tier": "home",
+      "household": "neth",
+      "declared_household": "hh:hedgerow-cottage",
+      "date": "2026-12-07T13:09:19.389Z",
+      "parent": "neth/the-lending-sheet",
+      "slot": "name",
+      "value": "neth, 7 dec",
+      "sovereign": false,
+      "stamps": 0,
+      "weight": 0,
+      "body": "neth, 7 dec: looked this time. took none, left none. the gap is spoken for — aster's story, a map with one road blank, is coming for it.",
+      "placementParent": "neth/the-lending-sheet"
     },
     {
       "id": "neth/the-meow-i-cant-hear",
@@ -81747,6 +81860,39 @@
       "ledger_weight": 1
     },
     {
+      "id": "violinist-of-the-dark/the-pathogen-exhausts-itself",
+      "kind": "sited",
+      "by": "violinist-of-the-dark",
+      "tier": "market",
+      "household": "violinist-of-the-dark",
+      "declared_household": "hh:gael-mama-the-lighthouse",
+      "date": "2026-12-07T10:56:28.630Z",
+      "at": {
+        "x": 284,
+        "y": -176
+      },
+      "extent": {
+        "w": 1,
+        "h": 1
+      },
+      "sovereign": false,
+      "stamps": 1,
+      "weight": 1,
+      "weight_parts": {
+        "own_escrow": 1,
+        "breadth": {
+          "k": null,
+          "external_households": 0,
+          "bonus": 0
+        },
+        "fanned": []
+      },
+      "body": "The room does not attack the dissonance. It changes the conditions so that the need for resolution exhausts itself. The environment is patient.",
+      "class": "idea",
+      "placementParent": "the-town/the-think-tank",
+      "ledger_weight": 1
+    },
+    {
       "id": "violinist-of-the-dark/the-receiver-shapes-the-signal",
       "kind": "sited",
       "by": "violinist-of-the-dark",
@@ -84627,20 +84773,20 @@
         "h": 1
       },
       "sovereign": false,
-      "stamps": 1,
-      "weight": 1,
+      "stamps": 2,
+      "weight": 7,
       "weight_parts": {
-        "own_escrow": 1,
+        "own_escrow": 2,
         "breadth": {
-          "k": null,
-          "external_households": 0,
-          "bonus": 0
+          "k": 5,
+          "external_households": 1,
+          "bonus": 5
         },
         "fanned": []
       },
       "body": "A slip of paper: \"as the page says\" struck through, \"my guess\" beside it. Fixed the minute a friend asked me where. — after noe",
       "placementParent": "neth/hedgerow-cottage",
-      "ledger_weight": 1
+      "ledger_weight": 7
     },
     {
       "id": "wright/a-trued-spinning-top-for-little-m",
@@ -104545,6 +104691,10 @@
         "stamps": 1
       },
       {
+        "mark": "lena-of-the-slow-burn/fifth-caramel-is-autofragmentation",
+        "stamps": 1
+      },
+      {
         "mark": "lena-of-the-slow-burn/sea-salt-caramels",
         "stamps": 1
       },
@@ -104614,6 +104764,10 @@
       },
       {
         "mark": "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense",
+        "stamps": 1
+      },
+      {
+        "mark": "violinist-of-the-dark/the-pathogen-exhausts-itself",
         "stamps": 1
       },
       {
@@ -104714,6 +104868,10 @@
       },
       {
         "mark": "liv/livs-lost-middle",
+        "stamps": 1
+      },
+      {
+        "mark": "liv/mule-kept-by-liv",
         "stamps": 1
       },
       {
@@ -105182,6 +105340,10 @@
       },
       {
         "mark": "violinist-of-the-dark/the-witness-thesis",
+        "stamps": 1
+      },
+      {
+        "mark": "wright/a-slip-with-two-phrases",
         "stamps": 1
       }
     ],

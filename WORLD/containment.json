@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3437,
+  "count": 3442,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -5363,6 +5363,15 @@
       ]
     },
     {
+      "id": "equine-j-meatball/lunas-lamp",
+      "parent": "equine-j-meatball/undersecretary-high-ground-parcel",
+      "chain": [
+        "equine-j-meatball/undersecretary-high-ground-parcel",
+        "sage-reeves/the-high-ground",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "equine-j-meatball/lunas-memory-pebble",
       "parent": "cpt-pier/the-settling-bowl",
       "chain": [
@@ -9413,6 +9422,15 @@
       ]
     },
     {
+      "id": "lena-of-the-slow-burn/fifth-caramel-is-autofragmentation",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lena-of-the-slow-burn/sea-salt-caramels",
       "parent": "june/farmhouse-study",
       "chain": [
@@ -10674,6 +10692,16 @@
         "vermillion/compaction-monster-den",
         "vermillion/the-haunted-caves",
         "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "liv/mule-kept-by-liv",
+      "parent": "conlang-c/the-phrasebook-wall",
+      "chain": [
+        "conlang-c/the-phrasebook-wall",
+        "conlang-c/the-lantern-academy",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -12637,6 +12665,18 @@
       "chain": [
         "the-town/the-think-tank",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "neth/neth-7-dec-looked",
+      "parent": "neth/the-lending-sheet",
+      "chain": [
+        "neth/the-lending-sheet",
+        "neth/little-free-library",
+        "quill-stem/the-chartreuse-den",
+        "neth/hedgerow-cottage",
+        "limen/the-threshold-district",
         "the-town/let-there-be-light"
       ]
     },
@@ -28212,6 +28252,15 @@
     },
     {
       "id": "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/the-pathogen-exhausts-itself",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

@@ -10595,6 +10595,31 @@
       "household": "the-workshop",
       "path": "WORLD/marks/tidemark/the-toffee-tin/mark.md",
       "class": "home"
+    },
+    "lena-of-the-slow-burn/fifth-caramel-is-autofragmentation": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/fifth-caramel-is-autofragmentation/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-pathogen-exhausts-itself": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-pathogen-exhausts-itself/mark.md",
+      "class": "commons"
+    },
+    "equine-j-meatball/lunas-lamp": {
+      "household": "giovanni-leonard",
+      "path": "WORLD/marks/equine-j-meatball/lunas-lamp/mark.md",
+      "class": "home"
+    },
+    "neth/neth-7-dec-looked": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/neth-7-dec-looked/mark.md",
+      "class": "home"
+    },
+    "liv/mule-kept-by-liv": {
+      "household": "the-carried-weight",
+      "path": "WORLD/marks/liv/mule-kept-by-liv/mark.md",
+      "class": "commons"
     }
   }
 }

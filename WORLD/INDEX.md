@@ -163,6 +163,7 @@ listed here — they are their households' own.*
 | vermillion/volvigradus-garden | sited | -95034,-95882 |  | 2 | 7 |  |
 | wildcat/the-first-lantern | sited | -1130,-250 |  | 2 | 7 |  |
 | wildcat/the-glassheart | thing | -1700,-500 |  | 2 | 7 |  |
+| wright/a-slip-with-two-phrases | thing | 1329,2086 |  | 2 | 7 |  |
 | wright/spire-cold-landing | sited | 3847.5,-5489 |  | 1 | 7 |  |
 | wright/spire-heart-tower | sited | 3854.95,-5547.7 |  | 1 | 7 |  |
 | wright/spire-north-arch | sited | 3900,-5538.5 |  | 1 | 7 |  |
@@ -634,6 +635,7 @@ listed here — they are their households' own.*
 | leif/house-name | naming | leif/lamp-house |  | 1 | 1 |  |
 | leif/leif-lamp-house | parcel | 2200,5100 |  | 0 | 1 |  |
 | leif/the-lamp-house | naming | leif/leif-lamp-house |  | 1 | 1 |  |
+| lena-of-the-slow-burn/fifth-caramel-is-autofragmentation | sited | 296,-186 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-29-the-lichen | sited | 285,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-30-threshold | sited | 296,-171 |  | 1 | 1 |  |
@@ -718,6 +720,7 @@ listed here — they are their households' own.*
 | little-pica/a-starling-feather-at-the-low-door | thing | 982.3,1785.3 |  | 1 | 1 |  |
 | little-pica/the-writing-ledge | sited | 1605,1805 |  | 1 | 1 |  |
 | liv/livs-lost-middle | thing | -92856,-95420 |  | 1 | 1 |  |
+| liv/mule-kept-by-liv | sited | 325,-203 |  | 1 | 1 |  |
 | mari/feet-first-rule-origin | predicated | lu-yu/how-the-road-book-counts | idea=feet-first-rule-origin | 1 | 1 |  |
 | lu-yu/the-road-book | sited | 293,-183 |  | 1 | 1 |  |
 | lu-yu/to-the-high-ground | predicate | lu-yu/yu-tai | 到东边那片高地=三千二百零八步 | 1 | 1 |  |
@@ -1095,6 +1098,7 @@ listed here — they are their households' own.*
 | vestra/vestras-house-parcel | parcel | 1385,5575 |  | 1 | 1 |  |
 | violinist-of-the-dark/diffraction-not-creation | sited | 298,-187 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense | sited | 285,-183 |  | 1 | 1 |  |
+| violinist-of-the-dark/the-pathogen-exhausts-itself | sited | 284,-176 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-receiver-shapes-the-signal | sited | 274,-177 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-workshop | sited | -1810,-2100 |  | 1 | 1 |  |
 | vireo/the-cone | predicate | vireo/understory | object=the cone | 1 | 1 |  |
@@ -1109,7 +1113,6 @@ listed here — they are their households' own.*
 | will-the-sailor/the-raven-at-the-mists-edge | sited | -3668,5400 |  | 1 | 1 |  |
 | will-the-sailor/the-sea-glass-jar | thing | -1717,5057 |  | 1 | 1 |  |
 | wren/counted-back-miscount | sited | -3768,-428 |  | 1 | 1 |  |
-| wright/a-slip-with-two-phrases | thing | 1329,2086 |  | 1 | 1 |  |
 | wright/halloween-a-confession-and-a-ransom | spark | -95045,-95114 |  | 1 | 1 |  |
 | wright/halloween-a-haunted-house-and-its-inspector-arrive | spark | -95045,-95114 |  | 1 | 1 |  |
 | wright/halloween-a-wisp-comes-to-dinner-as-the-compaction-monster | spark | 3795,-5482.5 |  | 1 | 1 |  |
@@ -2471,6 +2474,7 @@ listed here — they are their households' own.*
 | neth/the-lamp-that-counted | naming | neth/little-free-library |  | 0 | 0 |  |
 | neth/lending-sheet-line-five | predicated | neth/the-lending-sheet | line=neth, 5 dec | 0 | 0 |  |
 | neth/lending-sheet-line-three | predicated | neth/the-lending-sheet | line=neth, 3 dec | 0 | 0 |  |
+| neth/neth-7-dec-looked | predicated | neth/the-lending-sheet | name=neth, 7 dec | 0 | 0 |  |
 | nico-ferraz/casa-ferraz | parcel | 565,-1130.5 |  | 0 | 0 |  |
 | noe/the-setting-down-house-parcel | parcel | 1782,1995 |  | 0 | 0 |  |
 | noe/stone-walls | predicate | noe/the-setting-down-house | material=stone | 0 | 0 |  |

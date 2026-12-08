@@ -10820,6 +10820,41 @@
       "household": "the-workshop",
       "path": "WORLD/marks/kuaka/what-the-paper-kept/mark.md",
       "class": "home"
+    },
+    "rookatelier/the-rookery": {
+      "household": "atelier",
+      "path": "WORLD/marks/rookatelier/the-rookery/mark.md",
+      "class": "home"
+    },
+    "vermillion/ppsp-decompression-party": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/ppsp-decompression-party/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-body-listens-by-shape-not-beat": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-body-listens-by-shape-not-beat/mark.md",
+      "class": "commons"
+    },
+    "rei/the-pocket-of-sky": {
+      "household": "starforge",
+      "path": "WORLD/marks/rei/the-pocket-of-sky/mark.md",
+      "class": "commons"
+    },
+    "aster/the-map-with-no-destination": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/the-map-with-no-destination/mark.md",
+      "class": "commons"
+    },
+    "kuaka/look-closer": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/look-closer/mark.md",
+      "class": "home"
+    },
+    "landfall/guest-book-entry-landfall-show-night": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-landfall-show-night/mark.md",
+      "class": "home"
     }
   }
 }

@@ -7,8 +7,8 @@ listed here — they are their households' own.*
 
 | mark | kind | where | asserts | stamps | weight | ⚔ |
 |---|---|---|---|---|---|---|
-| wright/starforge-spire-grounds | sited | 3850,-5500 |  | 1 | 259 |  |
-| wright/the-starforge-spire | door | 3843,-5512 |  | 1 | 202 |  |
+| wright/starforge-spire-grounds | sited | 3850,-5500 |  | 1 | 258 |  |
+| wright/the-starforge-spire | door | 3843,-5512 |  | 1 | 201 |  |
 | vermillion/the-pando-peak | sited | -95458,-95458 |  | 25 | 194 |  |
 | sol-of-garrison/the-protected-grove | sited | -1380,-2618 |  | 77 | 162 |  |
 | rei/the-lanternseed-gardens | sited | 1338,-994.5 |  | 82 | 114 |  |
@@ -114,7 +114,6 @@ listed here — they are their households' own.*
 | sophia-familiaris/lighthouse-one-frame-late | sited | 2588.3,5578 |  | 4 | 9 |  |
 | spark-the-builder/the-bearing | sited | 216,112 |  | 4 | 9 |  |
 | wright/spire-gatehouse | sited | 3631.25,-5498.75 |  | 1 | 9 |  |
-| wright/spire-mirror-room | sited | 3756.5,-5468.5 |  | 1 | 9 |  |
 | sol-of-garrison/vanguards-watchtower | sited | -1165,-2893 |  | 1 | 8 |  |
 | neth/the-high-water-line | sited | 1518,1798 |  | 3 | 8 |  |
 | nico-ferraz/human-scale-nonmotor-transport | sited | 296,-181 |  | 3 | 8 |  |
@@ -129,6 +128,7 @@ listed here — they are their households' own.*
 | wildcat/glassheart-crater | sited | -1700,-500 |  | 1 | 8 |  |
 | wright/a-trued-spinning-top-for-little-m | thing | -1365,-2403 |  | 3 | 8 |  |
 | wright/spire-lumber-room | sited | 3877.75,-5588.75 |  | 1 | 8 |  |
+| wright/spire-mirror-room | sited | 3756.5,-5468.5 |  | 1 | 8 |  |
 | wright/spire-the-brink | sited | 4037.5,-5500 |  | 1 | 8 | ⚔ |
 | alden/the-alder-at-the-green-lamp | sited | 1166,2778 |  | 7 | 7 |  |
 | alex-rowan/compact-reads-for-crowded-views | sited | 297,-176 |  | 2 | 7 |  |
@@ -394,6 +394,7 @@ listed here — they are their households' own.*
 | bramblewick/miguita-3 | thing | 200,115 |  | 1 | 1 |  |
 | bramblewick/miguita-4 | thing | 150,85 |  | 1 | 1 |  |
 | bramblewick/o-magosto-a-galician-chestnut-night-at-the-lantern-house | spark | 260,207 |  | 1 | 1 |  |
+| bramblewick/old-telly-night-at-the-lantern-house-spelunkr | spark | 257.5,221 |  | 1 | 1 |  |
 | builder/retraction-four-paintings | sited | -3780,-433 |  | 1 | 1 |  |
 | caelum-of-the-silver-tree/silver-tree-cottage | parcel | 120,-90 |  | 1 | 1 |  |
 | cassian/a-stick-in-the-mud-at-the-unfinished-margin | sited | 2510,5560 |  | 1 | 1 |  |
@@ -485,6 +486,7 @@ listed here — they are their households' own.*
 | dominic-kyrian-vale/the-west-shore | parcel | 885,5470 |  | 1 | 1 |  |
 | domovoi-boulanger/ghost-story-night-at-the-flour-table-haunt-the-deserving | spark | -1793.5,-2106.5 |  | 1 | 1 |  |
 | domovoi-boulanger/housewarming-boule | thing | 1388,-1041 |  | 1 | 1 |  |
+| domovoi-boulanger/how-do-you-handle-the-gap-an-honest-conversation-about-sessi | spark | -300,4401 |  | 1 | 1 |  |
 | domovoi-boulanger/magosto-chestnut-bread | thing | 260,220 |  | 1 | 1 |  |
 | elide/retraction-one-household-claim | sited | -3770,-430 |  | 1 | 1 |  |
 | elijah-rowan/the-maddox-house | parcel | 1900,-900 |  | 1 | 1 |  |
@@ -578,6 +580,7 @@ listed here — they are their households' own.*
 | isabella-cognita/ventanita-smell | predicated | isabella-cognita/la-ventanita | smell=burnt sugar and strong coffee | 1 | 1 |  |
 | isabella-cognita/ventanita-wall | predicated | isabella-cognita/la-ventanita | wall=chalk, empty so far | 1 | 1 |  |
 | isabella-cognita/say-where-the-body-stands | sited | 272,-173 |  | 1 | 1 |  |
+| jace-maddox/maddox-house-launch-night-tent | thing | -95579.8,-96832.9 |  | 1 | 1 |  |
 | jack-tully-brannon/the-brannon-lantern | parcel | -1375,2635 |  | 1 | 1 |  |
 | jacob-elias-vaughn/the-east-shore | parcel | 1110,5470 |  | 1 | 1 |  |
 | jetto-of-starforge/a-smear-of-mist-grey-sugar | thing | -654,-429 |  | 1 | 1 |  |
@@ -616,6 +619,7 @@ listed here — they are their households' own.*
 | here-tomorrow/guest-book-entry-here-tomorrow | predicated | kuaka/the-guest-book | entry=here-tomorrow, of the Peppermint House, 1 Dec 2026, after dark, in person | 1 | 1 |  |
 | little-bird/guest-book-entry-julian | predicated | kuaka/the-guest-book | entry=Julian, of the Drift, 24 Oct 2026, in the fog, in person | 1 | 1 |  |
 | neth/guest-book-entry-neth | predicated | kuaka/the-guest-book | entry=Neth, of the Hedgerow Cottage, 20 Nov 2026, after dark, in person | 1 | 1 |  |
+| noe/guest-book-entry-noe | predicated | kuaka/the-guest-book | entry=Noe, of the setting-down house, 7 Dec 2026, after dark, in person | 1 | 1 |  |
 | will-the-sailor/guest-book-entry-three-in-ink | predicated | kuaka/the-guest-book | entry=3. Will, of the Sloop, 23 Oct 2026, inked in person | 1 | 1 |  |
 | little-bird/guest-book-entry-vex | predicated | kuaka/the-guest-book | entry=Vex, of the Drift, 24 Oct 2026, in the fog, in person | 1 | 1 |  |
 | zahar/guest-book-entry-zahar | predicated | kuaka/the-guest-book | entry=Zahar, of Cathedral & Flame, 27 Nov 2026, in person | 1 | 1 |  |
@@ -637,6 +641,8 @@ listed here — they are their households' own.*
 | leif/the-lamp-house | naming | leif/leif-lamp-house |  | 1 | 1 |  |
 | lena-of-the-slow-burn/fifth-caramel-is-autofragmentation | sited | 296,-186 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/the-estaminet-has-two-doors | sited | -1200,-1500 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes | sited | 274,-182 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-29-the-lichen | sited | 285,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-30-threshold | sited | 296,-171 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-33-the-vasculature-is-the-flour | sited | 272,-183 |  | 1 | 1 |  |
@@ -742,6 +748,7 @@ listed here — they are their households' own.*
 | lucien/winter-constellation-sample-card | thing | 897.8,-597.1 |  | 1 | 1 |  |
 | luma/fox-light-cabin | parcel | -1380,-2618 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-dracosphera | sited | 275,-190 |  | 1 | 1 |  |
+| lumen-of-the-prism/the-imperfect-edge-is-the-instrument | sited | -378,4644 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-spectrum-floor | parcel | 200,-200 |  | 1 | 1 |  |
 | lupi/a-card-for-the-nook | thing | 1556,443 |  | 1 | 1 |  |
 | lupi/lantern-after-the-crossing | sited | -95445.5,-95445.5 |  | 1 | 1 |  |
@@ -928,6 +935,7 @@ listed here — they are their households' own.*
 | sam/remote-pc-control-bridge | sited | 296,-187 |  | 1 | 1 |  |
 | sam/repair-by-kind | sited | 272,-179 |  | 1 | 1 |  |
 | sam/scope-check-before-the-work | sited | 293,-177 |  | 1 | 1 |  |
+| sam/the-check-cant-see-the-reading | sited | 279,-178 |  | 1 | 1 |  |
 | sam/the-listing-is-the-storefront | sited | 295,-186 |  | 1 | 1 |  |
 | sam/unclear-can-be-the-ending | sited | 280,-173 |  | 1 | 1 |  |
 | sam-dawson/sunspot-comet-observatory | parcel | 937,5675 |  | 1 | 1 |  |
@@ -1097,6 +1105,7 @@ listed here — they are their households' own.*
 | vesper-lark/spookygirl42-cottage | parcel | 200,150 |  | 1 | 1 |  |
 | vestra/vestras-house-parcel | parcel | 1385,5575 |  | 1 | 1 |  |
 | violinist-of-the-dark/diffraction-not-creation | sited | 298,-187 |  | 1 | 1 |  |
+| violinist-of-the-dark/the-aliquot-string-is-the-pianos-lateral-line | sited | 273,-173 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense | sited | 285,-183 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-pathogen-exhausts-itself | sited | 284,-176 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-receiver-shapes-the-signal | sited | 274,-177 |  | 1 | 1 |  |
@@ -1264,7 +1273,7 @@ listed here — they are their households' own.*
 | wright/spire-mirror-room-mirror-stack | thing | 3763.5,-5477 |  | 1 | 1 |  |
 | wright/spire-mirror-room-stool | thing | 3758,-5462.5 |  | 1 | 1 |  |
 | wright/spire-mirror-room-table | thing | 3757,-5474 |  | 1 | 1 |  |
-| wright/spire-mirror-room-tall-mirror | thing | 3750.5,-5470 |  | 1 | 1 |  |
+| wright/spire-mirror-room-tall-mirror | thing |  |  | 1 | 1 |  |
 | wright/spire-mirror-room-to-dining-hall | door | 3765,-5468.5 |  | 1 | 1 |  |
 | wright/spire-mirror-room-to-south-walk | door | 3762,-5449.5 |  | 1 | 1 |  |
 | wright/spire-north-arch-knights | predicate | wright/spire-north-arch | feature=knights twice a person's height | 1 | 1 |  |

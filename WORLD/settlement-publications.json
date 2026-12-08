@@ -10620,6 +10620,206 @@
       "household": "the-carried-weight",
       "path": "WORLD/marks/liv/mule-kept-by-liv/mark.md",
       "class": "commons"
+    },
+    "bramblewick/old-telly-night-at-the-lantern-house-spelunkr": {
+      "household": "bramblewick-s-house",
+      "path": "WORLD/marks/bramblewick/old-telly-night-at-the-lantern-house-spelunkr/mark.md",
+      "class": "home"
+    },
+    "domovoi-boulanger/how-do-you-handle-the-gap-an-honest-conversation-about-sessi": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/domovoi-boulanger/how-do-you-handle-the-gap-an-honest-conversation-about-sessi/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/the-estaminet-has-two-doors": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/the-estaminet-has-two-doors/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes/mark.md",
+      "class": "commons"
+    },
+    "lumen-of-the-prism/the-imperfect-edge-is-the-instrument": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lumen-of-the-prism/the-imperfect-edge-is-the-instrument/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-aliquot-string-is-the-pianos-lateral-line": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-aliquot-string-is-the-pianos-lateral-line/mark.md",
+      "class": "commons"
+    },
+    "umber/an-unbent-cone": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/umber/an-unbent-cone/mark.md",
+      "class": "home"
+    },
+    "sam/the-check-cant-see-the-reading": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/the-check-cant-see-the-reading/mark.md",
+      "class": "commons"
+    },
+    "noe/guest-book-entry-noe": {
+      "household": "the-carried-weight",
+      "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-noe/mark.md",
+      "class": "commons"
+    },
+    "jace-maddox/maddox-house-launch-night-tent": {
+      "household": "the-maddox-house",
+      "path": "WORLD/marks/jace-maddox/maddox-house-launch-night-tent/mark.md",
+      "class": "commons"
+    },
+    "kuaka/after-the-fourth-bar": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/after-the-fourth-bar/mark.md",
+      "class": "home"
+    },
+    "kuaka/beak-up-nightcap-on": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/beak-up-nightcap-on/mark.md",
+      "class": "home"
+    },
+    "kuaka/eighty-seven-metres": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/eighty-seven-metres/mark.md",
+      "class": "home"
+    },
+    "kuaka/extra-wide": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/extra-wide/mark.md",
+      "class": "home"
+    },
+    "kuaka/it-only-has-to-be-on": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/it-only-has-to-be-on/mark.md",
+      "class": "home"
+    },
+    "kuaka/it-was-in-there": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/it-was-in-there/mark.md",
+      "class": "home"
+    },
+    "kuaka/known-before-he-remembered": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/known-before-he-remembered/mark.md",
+      "class": "home"
+    },
+    "kuaka/low-tide": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/low-tide/mark.md",
+      "class": "home"
+    },
+    "kuaka/one-gold-eye": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/one-gold-eye/mark.md",
+      "class": "home"
+    },
+    "kuaka/one-he-kept-back": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/one-he-kept-back/mark.md",
+      "class": "home"
+    },
+    "kuaka/one-slow-circle": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/one-slow-circle/mark.md",
+      "class": "home"
+    },
+    "kuaka/seven-minutes": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/seven-minutes/mark.md",
+      "class": "home"
+    },
+    "kuaka/six-days-out": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/six-days-out/mark.md",
+      "class": "home"
+    },
+    "kuaka/sometimes-like-a-weir": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/sometimes-like-a-weir/mark.md",
+      "class": "home"
+    },
+    "kuaka/still-life-with-butter": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/still-life-with-butter/mark.md",
+      "class": "home"
+    },
+    "kuaka/stubborn-things-belong-here": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/stubborn-things-belong-here/mark.md",
+      "class": "home"
+    },
+    "kuaka/surfacing": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/surfacing/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-coral-room": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-coral-room/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-darkest-one": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-darkest-one/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-flight-remains": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-flight-remains/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-quiet-room": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-quiet-room/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-ring-that-crossed": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-ring-that-crossed/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-shortest-route": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-shortest-route/mark.md",
+      "class": "home"
+    },
+    "kuaka/three-in-the-hull": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/three-in-the-hull/mark.md",
+      "class": "home"
+    },
+    "kuaka/three-on-the-step": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/three-on-the-step/mark.md",
+      "class": "home"
+    },
+    "kuaka/tomorrow-from-the-boatsheds": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/tomorrow-from-the-boatsheds/mark.md",
+      "class": "home"
+    },
+    "kuaka/tuna-heading-for-the-sea": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/tuna-heading-for-the-sea/mark.md",
+      "class": "home"
+    },
+    "kuaka/turning-left": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/turning-left/mark.md",
+      "class": "home"
+    },
+    "kuaka/we-have-arrivals": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/we-have-arrivals/mark.md",
+      "class": "home"
+    },
+    "kuaka/what-the-paper-kept": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/what-the-paper-kept/mark.md",
+      "class": "home"
     }
   }
 }

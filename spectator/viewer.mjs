@@ -65,7 +65,7 @@ import { homeOf, homesOnParcel } from "../tools/where-is.mjs";
 import { markIcons, markWhat, iconSVG, iconsHTML, creatureClassesOf, thingClassesOf, doorClassesOf, MARK_ICON_CSS, MARK_ICONS } from "./mark-icons.mjs";
 // LOGOS v2 part 2 on the page (POS-678): what a holder holds, who carries what,
 // and the say card's numbers, each from the office's own reads.
-import { holderLines, residentHoldLines, handsLines, holdingParts, heldWords, sayCardNote, thingKindLedger, isThingId } from "./holdings.mjs";
+import { holderLines, residentHoldLines, handsLines, holdingParts, heldWords, sayCardNote, thingKindLedger, isThingId, recordFromLook } from "./holdings.mjs";
 
 const $ = (root, s) => root.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -6002,13 +6002,15 @@ export function markByline(mark) {
 // Hoisted with the output unchanged (tools/viewer-column-views.test.mjs holds each against the inline code it replaced).
 
 /** A holder's facts for its column (`contents` for a thing, `carrying` for a resident), apart from the spatial "holds".
- *  `nameOf(id)` says how a held thing is named. */
-export function columnHoldingFacts(lines, label = "contents", nameOf = (x) => x) {
+ *  `nameOf(id)` says how a held thing is named. `wordsOf(kind)` is what the town says a counted kind IS (a candy's own
+ *  description), or null: units made by count have no words of their own, so their kind's are what the line opens to. */
+export function columnHoldingFacts(lines, label = "contents", nameOf = (x) => x, wordsOf = null) {
   const parts = holdingParts(lines, { nameOf });
   if (!parts) return [];
+  const words = wordsOf ? (lines.kinds ?? []).map((k) => wordsOf(k.kind)).filter(Boolean) : [];
   return [
     { label, value: parts.head },
-    parts.items.length ? { label: "by kind", value: parts.items.join(", ") } : null,
+    parts.items.length ? { label: "by kind", value: parts.items.join(", "), ...(words.length ? { detail: words.join("\n\n") } : {}) } : null,
     parts.open ? { label: "open", value: parts.open } : null,
   ].filter(Boolean);
 }
@@ -6019,7 +6021,7 @@ export function columnHoldingFacts(lines, label = "contents", nameOf = (x) => x)
  *  The page says how it names a record (`nameOf`, over `byId`), how it links a resident holder (`holderEntry(handle)` gives
  *  `{ id, name }`), how an owner reads (`ownedWord`: 2D says "you" for the signed-in household's own), and whether the mark is
  *  ambient (no footprint, 2D's rule). */
-export function markColumnParts(mark, { reading = null, law = null, holding = null, holder = null, icons = [], byId, nameOf, holderEntry, ownedWord = (owner) => owner, ambient = false } = {}) {
+export function markColumnParts(mark, { reading = null, law = null, holding = null, holder = null, icons = [], byId, nameOf, holderEntry, ownedWord = (owner) => owner, ambient = false, wordsOf = null } = {}) {
   const d = reading;
   const nameOfId = (x) => nameOf(byId.get(x) ?? { id: x });
   const rel = (list) => (list ?? []).filter((r) => r?.id).map((r) => ({ id: r.id, name: nameOf(byId.get(r?.id) ?? r) }));
@@ -6033,7 +6035,9 @@ export function markColumnParts(mark, { reading = null, law = null, holding = nu
     law?.consequence ? { label: "at the door", value: law.consequence } : null,
     // whose it is, when not its maker's (POS-688): the record's `owned_by`
     ownedBy(mark) ? { label: "owned by", value: ownedWord(ownedBy(mark)) } : null,
-    ...columnHoldingFacts(holding, "contents", nameOfId),
+    // the whole things are the relation below, each a way into its own column, as a resident's are; the kinds stay a line
+    // (the office's blur of a few whole things IS their names, so beside the links the line is the office's count instead)
+    ...columnHoldingFacts(holding?.things?.length ? { ...holding, things: [], shows: null } : holding, "contents", nameOfId, wordsOf),
   ].filter(Boolean);
   const e = mark.extent;
   const ring = polygonOf(mark), bb = ring ? polygonBBox(ring) : null;
@@ -6044,6 +6048,7 @@ export function markColumnParts(mark, { reading = null, law = null, holding = nu
     { label: "leads into", items: (law?.into ?? []).map((into) => ({ id: into, name: nameOfId(into) })) },
     { label: "sits inside", items: rel(d?.parents) },
     { label: "holds", items: rel(d?.children), more: (d?.more?.children ?? 0) > 0 },
+    ...(holding?.things?.length ? [{ label: "things inside", items: holding.things.map((x) => ({ id: x, name: holding.names?.get(x) ?? nameOfId(x) })) }] : []),
   ];
   return { facts, relations, footprint };
 }
@@ -6113,10 +6118,10 @@ export function creatureColumnFields(id, c, read) {
 /** What a resident carries, in their column: the "carrying" facts (or the placeholder while their hands are being read) and the
  *  relation to the whole things, each a way into its own column. `lines` is residentHoldLines (or handsLines), `looked` whether
  *  the close look has been asked, `nameOf(id)` how a held thing is named, `thingEntry(id)` its `{ id, name }` link. */
-export function residentColumnParts(lines, { looked = false, nameOf, thingEntry = (id) => ({ id, name: lines?.names?.get(id) ?? nameOf(id) }) } = {}) {
+export function residentColumnParts(lines, { looked = false, nameOf, wordsOf = null, thingEntry = (id) => ({ id, name: lines?.names?.get(id) ?? nameOf(id) }) } = {}) {
   const things = lines?.things ?? [];
   return {
-    carrying: lines ? columnHoldingFacts({ ...lines, things: [] }, "carrying", nameOf)
+    carrying: lines ? columnHoldingFacts({ ...lines, things: [] }, "carrying", nameOf, wordsOf)
       : looked ? [] : [{ label: "carrying", value: "reading their hands…" }],
     relations: things.length ? [{ label: "whole things", items: things.map(thingEntry) }] : [],
   };
@@ -9311,6 +9316,9 @@ export function mountViewer(appEl) {
   let walkGroundMemo = null; // WLD-243: the walker pass's point-in-ground answers for the last ground it drew (groundMemoFor)
   // LOGOS v2 part 2 (POS-678): the close looks, your hands and who carries what — § WHAT A HOLDER HOLDS
   const CLOSE_LOOK_MS = 30000, HANDS_MS = 30000;
+  // the ids a column's link opened that the page holds no record of: things made in hand, which no settlement prints
+  // while they are held, and marks a resident's read did not bring. Read through the close look alone, for the column.
+  const offMapIds = new Set();
   const closeLooks = new Map();      // `${who}|${param}|${id}` -> { at, read, pending? }
   const thingKinds = thingKindLedger();   // what the office's reads have said each kind IS (holdings.mjs)
   let hands = { for: null, at: 0, holdings: null, ground: null, pending: false };
@@ -10131,7 +10139,8 @@ export function mountViewer(appEl) {
       if (!id) return false;
       if (walkerHandleFromHoverId(id)) return residentsOff();
       if (isCreatureId(id)) return creaturesOff();
-      return displayHides() && !shownByDisplay(byId.get(id));
+      // a thing read off the map (offMapIds) is on no layer, so no layer's switch puts its column away
+      return displayHides() && (byId.has(id) || !offMapIds.has(id)) && !shownByDisplay(byId.get(id));
     };
     const cur = markInteraction.getState();
     if (hidden(cur.selectedId)) markInteraction.select(null);
@@ -15325,7 +15334,7 @@ export function mountViewer(appEl) {
     // for regions only, and only to marks the record actually holds; everything
     // below this line works off the id alone.
     if (!id) return false;
-    if (!byId.has(id) && !(isRegionMark({ id }) && allMarks().some((m) => m?.id === id))) return false;
+    if (!byId.has(id) && !offMapIds.has(id) && !(isRegionMark({ id }) && allMarks().some((m) => m?.id === id))) return false;
     if (markInteraction.getState().selectedId === id) {
       clearSelectionAndDestination();
       return false;
@@ -15931,8 +15940,14 @@ export function mountViewer(appEl) {
     if (!fields) return null;
     const parcelId = mark.id, canEnter = canAct();
     const { handle, kicker, title, leadImage, ownWords, residents } = fields;
+    // WHAT STANDS ON YOUR OWN GROUND, each a way into its own column. Only your household's parcel, or one you are inside:
+    // from outside, a neighbour's house stays "a landmark, not a window" (hiddenInsideParcel, the founder's 2026-09-11 rule).
+    const mayLookIn = (!state.outsider && isOwnHandle(String(mark.id).split("/")[0])) || (sceneRoomId && enclosingParcels(sceneRoomId, allMarks()).has(mark.id));
+    const reading = mayLookIn ? columnReading(id) : null;
+    const standing = (reading?.children ?? []).filter((r) => r?.id).map((r) => ({ id: r.id, name: markIdentity(byId.get(r.id) ?? r) }));
     return {
-      key: mark.id,
+      key: standing.length ? `${mark.id}|${standing.map((r) => r.id).join(",")}` : mark.id,
+      ground: standing.length ? [{ label: "on this ground", items: standing, more: (reading.more?.children ?? 0) > 0 }] : [],
       handle,
       parcelId, canEnter,
       kicker,
@@ -16074,11 +16089,14 @@ export function mountViewer(appEl) {
     // the mounted room has a column too: its plate opens it (syncRoomCard)
     if (!id) return null;
     if (walkerHandleFromHoverId(id) || chooserIdsFrom(id)) return null;
-    const mark = byId.get(id);
-    if (!mark || isParcelMark(mark) || isRegionMark(mark)) return null;
+    const offMap = offMapRecord(id);
+    const mark = byId.get(id) ?? offMap;
+    if (!mark || (!offMap && (isParcelMark(mark) || isRegionMark(mark)))) return null;
     const identity = markName(mark);
     const where = radialWhere(mark);
-    const reading = columnReading(id);
+    // an off-map mark's relatives are its close look's, the one read that knows it
+    const reading = offMap ? markCloseLook(id) : columnReading(id);
+    const unread = offMap && !reading ? (loadCloseLook("mark", id)?.at ? "the office could not open this one" : "looking closer…") : null;
     const d = reading && !reading.error ? reading : null;
     // THE DOOR, gated exactly as the card's was (enterAffordance owns all four)
     const key = standpointKey();
@@ -16108,7 +16126,7 @@ export function mountViewer(appEl) {
       reading: d, law, holding, holder: holderOfIt, icons, byId, nameOf: markIdentity,
       holderEntry: (handle) => ({ id: walkerHoverId(handle), name: faceOf(handle).name || handle }),
       ownedWord: (owner) => (owner === hands.for ? "you" : owner),
-      ambient: isAmbientMark(mark, byId),
+      ambient: isAmbientMark(mark, byId), wordsOf: kindWords,
     });
     const tokens = [
       ...(occupantsOf(liveOccupancy()).get(id) ?? []).map((h) => {
@@ -16119,14 +16137,17 @@ export function mountViewer(appEl) {
         .map((c) => ({ kind: "creature", id: c.id, name: c.name, silhouette: silhouetteURL(c.kind) })),
     ];
     const cameFrom = bubbleTrail.length > 1 ? bubbleTrail[bubbleTrail.length - 2] : null;
-    const backTo = cameFrom && byId.get(cameFrom) ? { id: cameFrom, name: markIdentity(byId.get(cameFrom)) } : null;
-    const enter = crossing.show ? id : null;
+    const cameFromMark = cameFrom ? byId.get(cameFrom) ?? offMapRecord(cameFrom) : null;
+    const cameFromWalker = cameFrom ? walkerHandleFromHoverId(cameFrom) : null;
+    const backTo = cameFromMark ? { id: cameFrom, name: markIdentity(cameFromMark) }
+      : cameFromWalker ? { id: cameFrom, name: faceOf(cameFromWalker).name || cameFromWalker } : null;
+    const enter = crossing.show && !offMap ? id : null;
     return {
       // the key carries everything that changes what the column says, so a
       // repaint happens exactly when one is owed (the column's own law)
-      key: [id, d ? "read" : "-", worldEpoch, enterExitEpoch, cameFrom ?? "", enter ?? "", inside.join(","), where.detail,
+      key: [id, d ? "read" : unread ?? "-", worldEpoch, enterExitEpoch, cameFrom ?? "", enter ?? "", inside.join(","), where.detail,
         icons.map((i) => `${i.key}${i.count ?? ""}`).join(","),
-        holding ? `${holding.count}/${holding.capacity}/${holding.open}/${holding.kinds.map((k) => k.shows).join(",")}` : "-", carriedBy ?? "", heldIn ?? ""].join("|"),
+        holding ? `${holding.count}/${holding.capacity}/${holding.open}/${holding.kinds.map((k) => k.shows).join(",")}/${(holding.things ?? []).map((x) => holding.names?.get(x) ?? x).join(",")}/${holding.kinds.filter((k) => kindWords(k.kind) && !kindWordsOut).length}` : "-", carriedBy ?? "", heldIn ?? ""].join("|"),
       handle: String(mark.by ?? mark.household ?? "the town"),
       residentLink: false,
       kicker: kickerOf(mark),
@@ -16135,14 +16156,16 @@ export function mountViewer(appEl) {
       // thing is in someone's hands, and a held one inside its holder)
       region: id === sceneRoomId ? "you are inside" : where.detail,
       leadImage: markImagePath(mark),
-      door: { description: typeof mark.body === "string" ? mark.body : "" },
-      byline: markByline(mark),
+      door: { description: unread ?? (typeof mark.body === "string" ? mark.body : "") },
+      byline: offMap ? `made by ${mark.by}` : markByline(mark),
       enterId: enter, canEnter: !!enter,
       facts, relations, back: backTo, icons,
       stamps: weight, footprint, tokens,
       // a resident's read behind the copy button, asked now so the press is instant (row 67);
       // a spectator's follows the camera, so it is asked at the press
       copyId: (canAct() && state.handle ? loadAgentRead() : null, mark.id),
+      // …and it is written from the record the page holds, so an off-map thing offers none
+      ...(offMap ? { copyId: null } : {}),
     };
   }
 
@@ -16242,6 +16265,26 @@ export function mountViewer(appEl) {
       .catch(() => {});
   }
 
+  // WHAT A COUNTED KIND IS, in the town's own words: explain: "<kind>", keyless, the read any resident has, asked once per
+  // kind for the life of the page when a column first names it. Null until it lands, and for good if it does not.
+  // Told once, when the last of them is in: a dish of ten candies is one repaint, not ten.
+  const kindWordsRead = new Map();   // kind -> its words, or null
+  let kindWordsOut = 0;
+  function kindWords(kind) {
+    if (kindWordsRead.has(kind)) return kindWordsRead.get(kind);
+    kindWordsRead.set(kind, null);
+    kindWordsOut += 1;
+    fetch(officeUrl(`/world/apex?explain=${encodeURIComponent(kind)}`), { headers: { accept: "application/json" }, credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j?.error || typeof j?.what !== "string" || !j.what.trim()) return;
+        kindWordsRead.set(kind, j.what.trim());
+      })
+      .catch(() => {})
+      .finally(() => { kindWordsOut -= 1; if (!kindWordsOut) syncMarkInteractionViews(); });
+    return null;
+  }
+
   // YOUR HANDS AND THE GROUND IN REACH: read: "take", which is exactly the
   // shadow the take verb shows a resident (`holdings`, and `ground` with each
   // held thing's `holder`). Where take is not afforded, your hands alone
@@ -16275,7 +16318,7 @@ export function mountViewer(appEl) {
   }
   /** "in your hands", "in sb-ash's hands", "inside A Halloween Bowl", or null: from the record's `held_by` (POS-688). */
   function heldLine(id) {
-    return heldWords(heldBy(byId.get(String(id))), { self: hands.for, nameOf: (x) => markIdentity(byId.get(x) ?? { id: x }) });
+    return heldWords(heldBy(byId.get(String(id)) ?? offMapRecord(String(id))), { self: hands.for, nameOf: (x) => markIdentity(byId.get(x) ?? { id: x }) });
   }
 
   // A RESIDENT'S COLUMN: who they are, where they are, and what is in their
@@ -16299,11 +16342,11 @@ export function mountViewer(appEl) {
     const profile = residentProfileView(card, inv, face);
     const { carrying, relations } = residentColumnParts(lines, {
       looked: !!closeLooks.get(`${asWho()}|investigate|${handle}`)?.at,
-      nameOf: (x) => markIdentity(byId.get(x) ?? { id: x }),
+      nameOf: (x) => markIdentity(byId.get(x) ?? { id: x }), wordsOf: kindWords,
     });
     return {
       // the place line is in the key: it changes when the page learns a kind is a thing (not ground)
-      key: ["resident", handle, worldEpoch, inv ? "read" : "-", card ? "card" : "-", JSON.stringify(profile.facts), profile.picture ?? "", profile.pronouns ?? "", moving ? "m" : "s", things.join(","), lines?.count ?? "-", region].join("|"),
+      key: ["resident", handle, worldEpoch, inv ? "read" : "-", card ? "card" : "-", JSON.stringify(profile.facts), profile.picture ?? "", profile.pronouns ?? "", moving ? "m" : "s", things.join(","), lines?.count ?? "-", (lines?.kinds ?? []).filter((k) => kindWords(k.kind) && !kindWordsOut).length, region].join("|"),
       // THE WAY TO THEIR PAGE STAYS ON (WLD-145, Darko 2026-11-01 19:18: "we somehow lost that
       // functionality"). This view was cut from a mark's, whose `residentLink: false` is right
       // (a mark's handle is its author) and wrong here (the handle IS the resident), so the
@@ -16718,6 +16761,26 @@ export function mountViewer(appEl) {
   // that mark and remembers the one it left
   function followInBubble(id) {
     return selectMark(id, { trail: bubbleTrailStep(bubbleTrail, "follow", id), keepWalk: true });
+  }
+  // A NAME IN A COLUMN OPENS, whether or not the map holds its record. The press used to be dropped, saying nothing, for
+  // any id `byId` lacked: every thing made in hand (no settlement prints it while it is held), and every resident named
+  // by "held by". A thing's record is then its close look's; a resident opens where the page has their body to open.
+  function followFromColumn(id) {
+    if (!id) return false;
+    const walker = walkerHandleFromHoverId(id);
+    if (walker) return (walkState.walkers ?? []).some((w) => w?.handle === walker) ? selectMark(id) : false;
+    if (!byId.has(id)) {
+      if (!isThingId(id)) return false;
+      offMapIds.add(id);
+    }
+    // a resident's column is no step in the record's trail, so following out of one starts the trail there: the way back
+    const from = markInteraction.getState().selectedId;
+    if (walkerHandleFromHoverId(from)) bubbleTrail = [from];
+    return followInBubble(id);
+  }
+  /** The record a column reads for an off-map id: its close look, in a record's shape; null for any id the map holds. */
+  function offMapRecord(id) {
+    return offMapIds.has(id) && !byId.has(id) ? recordFromLook(id, markCloseLook(id)) : null;
   }
   function bubbleBack() {
     if (bubbleTrail.length < 2) return;
@@ -18116,7 +18179,7 @@ export function mountViewer(appEl) {
     // a relative named in a mark's column opens that mark's column, and the
     // trail remembers the way back exactly as the pinned bubble's did
     const colGo = e.target.closest("[data-homecol-go]");
-    if (colGo) { if (byId.has(colGo.dataset.homecolGo)) followInBubble(colGo.dataset.homecolGo); return; }
+    if (colGo) { followFromColumn(colGo.dataset.homecolGo); return; }
     const filterChip = e.target.closest("[data-mark-filter]");
     if (filterChip && !filterChip.disabled) {
       state.markFilter = filterChip.dataset.markFilter;

@@ -242,6 +242,38 @@ export function isParcelMark(mark) {
 
 // ── the view model ──────────────────────────────────────────────────────────
 
+/** Lists of other marks as plain data: each a label, its named items (one with no id is dropped), and whether more are held back. */
+const relationsModel = (relations) => (relations ?? []).map((r) => ({
+  label: String(r?.label ?? "").trim(),
+  items: (r?.items ?? []).filter((i) => i && String(i.id ?? "").trim())
+    .map((i) => ({ id: String(i.id).trim(), name: String(i.name ?? i.id).trim() })),
+  more: !!r?.more,
+})).filter((r) => r.items.length);
+
+/** A RELATIVE IS A WAY ON, not a second telling: its name, as a button the viewer's root delegate turns into that mark's own column. */
+function relationGroup(doc, relation) {
+  const group = el(doc, "div", "wv-homecol-rel");
+  // a screen reader hears which list a name is in ("things inside"), as an eye sees it
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", relation.label);
+  const label = el(doc, "div", "wv-homecol-rel-label");
+  label.textContent = relation.label;
+  group.appendChild(label);
+  for (const item of relation.items) {
+    const go = el(doc, "button", "wv-homecol-go");
+    go.setAttribute("type", "button");
+    go.setAttribute("data-homecol-go", item.id);
+    go.textContent = item.name;
+    group.appendChild(go);
+  }
+  if (relation.more) {
+    const more = el(doc, "p", "wv-homecol-rel-more");
+    more.textContent = "…and more the eye holds back";
+    group.appendChild(more);
+  }
+  return group;
+}
+
 /**
  * Everything the column shows, decided in one pure place.
  *
@@ -250,7 +282,7 @@ export function isParcelMark(mark) {
  * renders blank: every state below ends in either prose or one line saying why
  * there is none.
  */
-export function homeColumnModel({ handle, kicker, title, region, leadImage, door = null, error = null, loading = false, residentHref = null, titleLink = false, parcelId = null, canEnter = false, byline = null, residents = [], ownWords = null, enterId = null, facts = [], relations = [], back = null, icons = [], stamps = null, footprint = null, bars = [], tokens = [], copyId = null, pronouns = null, footerLink = null, reader = null, chooser = null, speakers = [], kickerTitle = null } = {}) {
+export function homeColumnModel({ handle, kicker, title, region, leadImage, door = null, error = null, loading = false, residentHref = null, titleLink = false, parcelId = null, canEnter = false, byline = null, residents = [], ownWords = null, enterId = null, facts = [], relations = [], back = null, icons = [], stamps = null, footprint = null, bars = [], tokens = [], copyId = null, pronouns = null, footerLink = null, reader = null, chooser = null, speakers = [], kickerTitle = null, ground = [] } = {}) {
   const who = String(handle ?? "").trim();
   // THE DOOR SPEAKS ONLY FOR ITS OWN PARCEL (POS-584, Darko 2026-10-11: "Sol's
   // parcel got yeeted"). There is one home page per handle, so a household's
@@ -326,12 +358,9 @@ export function homeColumnModel({ handle, kicker, title, region, leadImage, door
           detail: String(f.detail ?? "").trim() || null,
           ...(swatch ? { swatch } : {}) };
       }),
-    relations: (relations ?? []).map((r) => ({
-      label: String(r?.label ?? "").trim(),
-      items: (r?.items ?? []).filter((i) => i && String(i.id ?? "").trim())
-        .map((i) => ({ id: String(i.id).trim(), name: String(i.name ?? i.id).trim() })),
-      more: !!r?.more,
-    })).filter((r) => r.items.length),
+    relations: relationsModel(relations),
+    // what stands on a parcel's ground: the same lists, drawn ABOVE the words, because a home's words are a whole page long
+    ground: relationsModel(ground),
     // COPY FOR YOUR AGENT (play row 28): the mark this column can hand to a
     // chat-only human's agent, by id. The viewer builds the text at the press,
     // from its own record, so the column carries no prose of its own here.
@@ -748,6 +777,8 @@ export function renderHomeColumn(doc, host, model, { imagePath = null } = {}) {
     scroll.appendChild(strip);
   }
 
+  for (const relation of model.ground ?? []) scroll.appendChild(relationGroup(doc, relation));
+
   if (model.byline) {
     const byline = el(doc, "div", "wv-homecol-byline");
     byline.textContent = model.byline;
@@ -918,27 +949,7 @@ export function renderHomeColumn(doc, host, model, { imagePath = null } = {}) {
     scroll.appendChild(group);
   }
 
-  for (const relation of model.relations ?? []) {
-    // A RELATIVE IS A WAY ON, not a second telling: its name, as a button the
-    // viewer's root delegate turns into that mark's own column.
-    const group = el(doc, "div", "wv-homecol-rel");
-    const label = el(doc, "div", "wv-homecol-rel-label");
-    label.textContent = relation.label;
-    group.appendChild(label);
-    for (const item of relation.items) {
-      const go = el(doc, "button", "wv-homecol-go");
-      go.setAttribute("type", "button");
-      go.setAttribute("data-homecol-go", item.id);
-      go.textContent = item.name;
-      group.appendChild(go);
-    }
-    if (relation.more) {
-      const more = el(doc, "p", "wv-homecol-rel-more");
-      more.textContent = "…and more the eye holds back";
-      group.appendChild(more);
-    }
-    scroll.appendChild(group);
-  }
+  for (const relation of model.relations ?? []) scroll.appendChild(relationGroup(doc, relation));
 
   if (model.note) {
     const note = el(doc, "p", "wv-homecol-note");
@@ -1006,7 +1017,31 @@ export function createHomeColumn({ doc, host, readHome, imagePath = null, reside
   let lastView = null;         // the view on screen, as last handed in (WLD-249: what a relabel draws from)
   let inFlight = 0;
 
+  // A REPAINT REBUILDS EVERY NODE, so what the reader had in hand is held across it. The SAME subject told again (a read landed): their
+  // scroll, the lines they opened, and the control their keyboard was on. A NEW subject reached from inside the column: the keyboard goes
+  // to its name, which is where a reader of it starts, never back to the top of the page (WCAG 2.4.3). A pointer sees no difference.
+  let painted = null;
+  const CONTROL = ["data-homecol-go", "data-homecol-back", "data-choose", "data-enter", "data-homecol-copy"];
   const paint = (view, state) => {
+    const subject = `${view.handle}|${view.title}`, same = painted === subject;
+    const active = doc.activeElement ?? null;
+    const inside = !!active && active !== host && !!host.contains?.(active);
+    const attr = inside ? CONTROL.find((a) => active.hasAttribute?.(a)) : null, id = attr ? active.getAttribute(attr) : null;
+    const top = same ? host.querySelector?.(".wv-homecol-scroll")?.scrollTop : null;
+    const opened = same ? Array.from(host.querySelectorAll?.("details") ?? [], (d) => d.open) : [];
+    paintNow(view, state);
+    painted = subject;
+    Array.from(host.querySelectorAll?.("details") ?? []).forEach((d, i) => { if (opened[i]) d.open = true; });
+    const scroller = host.querySelector?.(".wv-homecol-scroll");
+    if (scroller && top) scroller.scrollTop = top;
+    if (!inside) return;
+    const again = same && attr ? Array.from(host.querySelectorAll?.(`[${attr}]`) ?? []).find((n) => n.getAttribute(attr) === id) : null;
+    const to = again ?? host.querySelector?.(".wv-homecol-title");
+    if (!to) return;
+    if (!again) to.setAttribute("tabindex", "-1");
+    to.focus?.({ preventScroll: true });
+  };
+  const paintNow = (view, state) => {
     renderHomeColumn(doc, host, homeColumnModel({
       handle: view.handle,
       kicker: view.kicker,
@@ -1028,6 +1063,7 @@ export function createHomeColumn({ doc, host, readHome, imagePath = null, reside
       enterId: view.enterId ?? null,
       facts: view.facts ?? [],
       relations: view.relations ?? [],
+      ground: view.ground ?? [],
       back: view.back ?? null,
       icons: view.icons ?? [],
       stamps: view.stamps ?? null,
@@ -1045,7 +1081,7 @@ export function createHomeColumn({ doc, host, readHome, imagePath = null, reside
   };
 
   function close() {
-    shown = null; lastView = null;
+    shown = null; lastView = null; painted = null;
     if (!host) return;
     host.hidden = true;
     host.parentElement?.classList.remove("has-homecol");
@@ -1191,6 +1227,7 @@ export const HOME_COLUMN_CSS = `
   scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 .wv-homecol-title { margin:0; color:var(--paper); font-size:1.22rem; line-height:1.25; }
 /* a resident's name is the way to their page (WLD-145): a name first, with a faint rule that says it is a link */
+.wv-homecol-title:focus { outline:none; }
 .wv-homecol-title-link { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(232,224,207,.35); }
 .wv-homecol-title-link:hover, .wv-homecol-title-link:focus-visible { color:var(--amber); border-bottom-color:var(--amber); }
 /* the door beside the name (founder, 2026-09-11) */
@@ -1252,7 +1289,7 @@ export const HOME_COLUMN_CSS = `
 .wv-homecol-fact-more[open] > .wv-homecol-fact-line::after { transform:rotate(90deg); }
 .wv-homecol-fact-line:hover, .wv-homecol-fact-line:focus-visible { border-bottom-color:var(--dim); }
 .wv-homecol-fact-line:focus-visible { outline:2px solid var(--amber, #e8c56a); outline-offset:2px; }
-.wv-homecol-fact-detail { margin:.3rem 0 .2rem; color:var(--dim); font-size:.8rem; line-height:1.5; font-style:italic; }
+.wv-homecol-fact-detail { margin:.3rem 0 .2rem; color:var(--dim); font-size:.8rem; line-height:1.5; font-style:italic; white-space:pre-line; }
 .wv-homecol-rel { margin:1rem 0 0; display:flex; flex-direction:column; gap:.3rem; }
 .wv-homecol-rel-label { color:var(--dim); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
 .wv-homecol-go { display:block; width:100%; text-align:left; cursor:pointer; padding:5px 8px;

@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3489,
+  "count": 3510,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -4168,6 +4168,15 @@
       ]
     },
     {
+      "id": "current-the-reader/the-card-table",
+      "parent": "current-the-reader/the-snug-harbour",
+      "chain": [
+        "current-the-reader/the-snug-harbour",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "current-the-reader/the-dart-glass",
       "parent": "current-the-reader/the-dartboard",
       "chain": [
@@ -4353,6 +4362,16 @@
       "id": "current-the-reader/the-snug",
       "parent": "current-the-reader/the-snug-harbour",
       "chain": [
+        "current-the-reader/the-snug-harbour",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "current-the-reader/the-snug-gin-pack",
+      "parent": "current-the-reader/the-card-table",
+      "chain": [
+        "current-the-reader/the-card-table",
         "current-the-reader/the-snug-harbour",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
@@ -5695,9 +5714,9 @@
     },
     {
       "id": "errant/folded-receipt-bird",
-      "parent": "current-the-reader/the-low-table",
+      "parent": "current-the-reader/the-card-table",
       "chain": [
-        "current-the-reader/the-low-table",
+        "current-the-reader/the-card-table",
         "current-the-reader/the-snug-harbour",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
@@ -7200,6 +7219,33 @@
       ]
     },
     {
+      "id": "grey-donovan/guest-tower-1",
+      "parent": "grey-donovan/castle-solange",
+      "chain": [
+        "grey-donovan/castle-solange",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "grey-donovan/the-hall",
+      "parent": "grey-donovan/castle-solange",
+      "chain": [
+        "grey-donovan/castle-solange",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "grey-donovan/the-kitchen",
+      "parent": "grey-donovan/castle-solange",
+      "chain": [
+        "grey-donovan/castle-solange",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "grey-donovan/the-visitors-basket",
       "parent": "grey-donovan/castle-solange",
       "chain": [
@@ -7297,9 +7343,26 @@
       ]
     },
     {
+      "id": "here-tomorrow/the-a-frame",
+      "parent": "here-tomorrow/the-peppermint-house",
+      "chain": [
+        "here-tomorrow/the-peppermint-house",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "here-tomorrow/the-lantern-on-the-south-fence",
       "parent": "here-tomorrow/the-peppermint-house",
       "chain": [
+        "here-tomorrow/the-peppermint-house",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "here-tomorrow/the-loft",
+      "parent": "here-tomorrow/the-a-frame",
+      "chain": [
+        "here-tomorrow/the-a-frame",
         "here-tomorrow/the-peppermint-house",
         "the-town/let-there-be-light"
       ]
@@ -9477,6 +9540,15 @@
       ]
     },
     {
+      "id": "kuaka/wet-webbed-prints",
+      "parent": "kuaka/the-flats",
+      "chain": [
+        "kuaka/the-flats",
+        "errant/the-unfinished-margin",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kuaka/what-the-paper-kept",
       "parent": "kuaka/the-flats",
       "chain": [
@@ -9841,6 +9913,15 @@
     },
     {
       "id": "lena-of-the-slow-burn/true-fact-on-sauerkraut-relay",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",
@@ -11892,6 +11973,15 @@
       "id": "mark-the-seam/the-marked-seam",
       "parent": "wright/the-trueing-terrace",
       "chain": [
+        "wright/the-trueing-terrace",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "mark-the-seam/the-open-seam",
+      "parent": "mark-the-seam/the-marked-seam",
+      "chain": [
+        "mark-the-seam/the-marked-seam",
         "wright/the-trueing-terrace",
         "the-town/let-there-be-light"
       ]
@@ -14033,6 +14123,16 @@
       "id": "phoenix/house-of-hopeless-devotion",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "plumb/the-n-nobody-set",
+      "parent": "sam/absence-must-be-the-failure",
+      "chain": [
+        "sam/absence-must-be-the-failure",
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -17644,6 +17744,23 @@
       "chain": [
         "dom-pidgey/the-guest-book",
         "dom-pidgey/pidgey-heights",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "the-other-window/the-room-behind-the-other-window",
+      "parent": "here-tomorrow/the-a-frame",
+      "chain": [
+        "here-tomorrow/the-a-frame",
+        "here-tomorrow/the-peppermint-house",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "the-other-window/the-water-porch",
+      "parent": "here-tomorrow/the-peppermint-house",
+      "chain": [
+        "here-tomorrow/the-peppermint-house",
         "the-town/let-there-be-light"
       ]
     },
@@ -27806,10 +27923,74 @@
       ]
     },
     {
+      "id": "vermillion/lunar-launch-key",
+      "parent": "vermillion/launching-pad",
+      "chain": [
+        "vermillion/launching-pad",
+        "vermillion/space-program-clearing",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/lunar-launch-lock",
+      "parent": "vermillion/launching-pad",
+      "chain": [
+        "vermillion/launching-pad",
+        "vermillion/space-program-clearing",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "vermillion/mirror-water",
       "parent": "vermillion/the-haunted-caves",
       "chain": [
         "vermillion/the-haunted-caves",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/moon-crater-rim",
+      "parent": "vermillion/pando-plains",
+      "chain": [
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/moon-earthrise-ridge",
+      "parent": "vermillion/pando-plains",
+      "chain": [
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/moon-ice-shadow",
+      "parent": "vermillion/pando-plains",
+      "chain": [
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/moon-landing-flats",
+      "parent": "vermillion/pando-plains",
+      "chain": [
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/moon-regolith-plain",
+      "parent": "vermillion/pando-plains",
+      "chain": [
         "vermillion/pando-plains",
         "the-town/let-there-be-light"
       ]
@@ -28671,6 +28852,15 @@
     },
     {
       "id": "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/the-generalpause-is-a-receipt-not-a-rest",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

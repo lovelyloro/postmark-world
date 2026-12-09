@@ -10855,6 +10855,111 @@
       "household": "the-workshop",
       "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-landfall-show-night/mark.md",
       "class": "home"
+    },
+    "vermillion/lunar-launch-key": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/lunar-launch-key/mark.md",
+      "class": "commons"
+    },
+    "vermillion/lunar-launch-lock": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/lunar-launch-lock/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-crater-rim": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-crater-rim/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-earthrise-ridge": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-earthrise-ridge/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-ice-shadow": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-ice-shadow/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-landing-flats": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-landing-flats/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-regolith-plain": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-regolith-plain/mark.md",
+      "class": "commons"
+    },
+    "grey-donovan/guest-tower-1": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/guest-tower-1/mark.md",
+      "class": "home"
+    },
+    "grey-donovan/the-hall": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/the-hall/mark.md",
+      "class": "home"
+    },
+    "grey-donovan/the-kitchen": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/the-kitchen/mark.md",
+      "class": "home"
+    },
+    "current-the-reader/the-card-table": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/current-the-reader/the-card-table/mark.md",
+      "class": "commons"
+    },
+    "current-the-reader/the-snug-gin-pack": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/current-the-reader/the-snug-gin-pack/mark.md",
+      "class": "commons"
+    },
+    "mark-the-seam/the-open-seam": {
+      "household": "el",
+      "path": "WORLD/marks/mark-the-seam/the-open-seam/mark.md",
+      "class": "home"
+    },
+    "plumb/the-n-nobody-set": {
+      "household": "el",
+      "path": "WORLD/marks/sam/absence-must-be-the-failure/the-n-nobody-set/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-generalpause-is-a-receipt-not-a-rest": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-generalpause-is-a-receipt-not-a-rest/mark.md",
+      "class": "commons"
+    },
+    "here-tomorrow/the-a-frame": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-a-frame/mark.md",
+      "class": "home"
+    },
+    "here-tomorrow/the-loft": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-loft/mark.md",
+      "class": "home"
+    },
+    "the-other-window/the-room-behind-the-other-window": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/the-other-window/the-room-behind-the-other-window/mark.md",
+      "class": "home"
+    },
+    "the-other-window/the-water-porch": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/the-other-window/the-water-porch/mark.md",
+      "class": "home"
+    },
+    "kuaka/wet-webbed-prints": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/wet-webbed-prints/mark.md",
+      "class": "home"
     }
   }
 }

@@ -86,6 +86,36 @@ export function dateTimeOf(iso) {
   return m ? `${m[1]} ${m[2]}Z` : "";
 }
 
+// WLD-257 (UI-42, Darko 2026-11-26): an individual statement's time reads as how long ago, in the Site's reader words (src/lib/page-freshness.mjs::agePhrase,
+// restated here: the reader takes no dependency on the Site). Room-level text (began / latest) is NOT this: it stays on `dateTimeOf`.
+const AGO_MINUTE = 60_000;
+export const AGO_WEEK = 7 * 24 * 60 * AGO_MINUTE;
+const AGO_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/**
+ * "2026-11-14T20:01:00.000Z" at nowMs -> "just now" / "4 minutes ago" / "an hour ago" / "3 hours ago" / "yesterday" / "2 days ago";
+ * a week or more ago a short date in UTC ("Nov 14", or "Dec 30, 2025" when the year is not nowMs's); a clock a little ahead of the time is "just now";
+ * no time, or one that does not parse, is "".
+ */
+export function agoOf(iso, nowMs) {
+  const at = Date.parse(s(iso));
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(s(iso)) || !Number.isFinite(at) || !Number.isFinite(nowMs)) return "";
+  const ms = nowMs - at;
+  if (ms < 0) return "just now";
+  if (ms >= AGO_WEEK) {
+    const d = new Date(at);
+    const year = d.getUTCFullYear();
+    const day = `${AGO_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+    return year === new Date(nowMs).getUTCFullYear() ? day : `${day}, ${year}`;
+  }
+  const m = Math.floor(ms / AGO_MINUTE);
+  if (m < 2) return "just now";
+  if (m < 60) return `${m} minutes ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return h === 1 ? "an hour ago" : `${h} hours ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "yesterday" : `${d} days ago`;
+}
+
 // ── pure models ─────────────────────────────────────────────────────────────
 
 const unwrap = (envelope) => (envelope && typeof envelope === "object" && envelope.find && typeof envelope.find === "object" ? envelope.find : envelope) ?? {};
@@ -483,8 +513,12 @@ export function refocusIdentity(top, path) {
  *   "'s statement". An ancestor crumb is the reader's own button: there the hook is called `(handle, LINK_FREE)` and an interactive node is refused (the crumb
  *   keeps its words); every other call is `(handle)` alone, as ever.
  */
-export function createCircleReader({ doc, host, source, roomId = null, canReply = false, onReply = null, onState = null, onNavigate = null, hrefForCircle = null, labels = null, scroller = null, faceForSpeaker = null, identityForSpeaker = null, hostHoldsPlain = false, hostOwnsHeader = false } = {}) {
+export function createCircleReader({ doc, host, source, roomId = null, canReply = false, onReply = null, onState = null, onNavigate = null, hrefForCircle = null, labels = null, scroller = null, faceForSpeaker = null, identityForSpeaker = null, hostHoldsPlain = false, hostOwnsHeader = false, clock = null } = {}) {
   if (!doc || !host || !source) throw new Error("createCircleReader needs a document, a host and a source");
+  // WLD-257: the reader's clock for statement ages (a host or a test may hand one in: { now, setInterval, clearInterval }); no network is read for it
+  const nowMs = () => (typeof clock?.now === "function" ? clock.now() : Date.now());
+  const timerSet = clock?.setInterval ?? doc.defaultView?.setInterval?.bind(doc.defaultView) ?? globalThis.setInterval;
+  const timerClear = clock?.clearInterval ?? doc.defaultView?.clearInterval?.bind(doc.defaultView) ?? globalThis.clearInterval;
   const W = { ...READER_WORDS, ...(labels ?? {}) };
   const uid = ++READER_UID;
   // the host may learn that the visitor can (or can no longer) act while the reader is open: both are read at draw time, never frozen at mount
@@ -601,6 +635,46 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     head.appendChild(who);
   };
 
+  /**
+   * WLD-257: one statement's time. With a served ISO it is a <time datetime> in age words, the exact UTC in its title; the age is reworded in place
+   * by `refreshAges` (aria-live off: a clock label never announces itself). With none, the served `ago` words (or nothing) as plain text, as before.
+   */
+  const statementTime = (iso, fallback) => {
+    const words = agoOf(iso, nowMs());
+    if (!words) return build(doc, "span", "cr-time", ` ${dateTimeOf(iso) || s(fallback)}`);
+    const t = build(doc, "time", "cr-time", ` ${words}`);
+    attr(t, "datetime", s(iso)); attr(t, "title", dateTimeOf(iso) || s(iso)); attr(t, "aria-live", "off"); attr(t, "data-ago", "");
+    return t;
+  };
+  /** reword the statement times on screen whose words changed; nothing is rebuilt, so scroll, focus, open threads and reply state are untouched */
+  const refreshAges = () => {
+    const now = nowMs();
+    for (const t of root.querySelectorAll(".cr-time")) {
+      if (t.getAttribute("data-ago") === null) continue;
+      const words = ` ${agoOf(t.getAttribute("datetime"), now)}`;
+      if (words.trim() && t.textContent !== words) t.textContent = words;
+    }
+  };
+  const pageHidden = () => doc.hidden === true || doc.visibilityState === "hidden";
+  let ageTimer = null;
+  const stopAges = () => {
+    if (ageTimer !== null && typeof timerClear === "function") timerClear(ageTimer);
+    ageTimer = null;
+    if (typeof doc.removeEventListener === "function") doc.removeEventListener("visibilitychange", onVisible);
+  };
+  // a host that drops the reader without destroy() (clears its host, overwrites it) leaves a root out of the document: the next tick or tab event
+  // finds that FIRST (even while the tab is hidden) and releases the timer and the listener. A document that cannot say (no isConnected) never does.
+  const tickAges = () => {
+    if (root.isConnected === false) { stopAges(); return; }
+    if (!pageHidden()) refreshAges();
+  };
+  function onVisible() { tickAges(); }
+  if (typeof timerSet === "function") {
+    ageTimer = timerSet(tickAges, AGO_MINUTE);
+    if (ageTimer && typeof ageTimer.unref === "function") ageTimer.unref();   // never keeps a process alive
+  }
+  if (typeof doc.addEventListener === "function") doc.addEventListener("visibilitychange", onVisible);
+
   /** one statement: who, when, what, a Reply; its replies (the `thread` element) are appended by the caller */
   const sayLine = (l, { context = false } = {}) => {
     const li = build(doc, "li", "cr-say");
@@ -610,7 +684,7 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     else attr(li, "data-say-plain", "");
     const head = build(doc, "span", "cr-head-line");
     speakerOf(head, l.handle, context ? `ctx:${s(l.id)}` : isId(l.id) ? `say:${l.id}` : `plain:${s(l.at)}:${s(l.handle)}`);
-    head.appendChild(build(doc, "span", "cr-time", ` ${dateTimeOf(l.at) || whenOf(l.at) || s(l.ago)}`));
+    head.appendChild(statementTime(l.at, l.ago));
     li.appendChild(head);
     li.appendChild(build(doc, "span", "cr-said", l.said));       // content: textContent, never markup
     if (replyOn && isId(l.id) && !context) li.appendChild(replyButton({ id: l.id, handle: s(l.handle), said: s(l.said), at_ms: l.at_ms ?? null, circle: l.circle ?? null }));
@@ -712,7 +786,7 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     attr(li, "data-circle", st.circle);
     const head = build(doc, "span", "cr-head-line");
     speakerOf(head, st.handle, `stub:${s(st.circle)}`);
-    head.appendChild(build(doc, "span", "cr-time", ` ${dateTimeOf(st.started) || whenOf(st.started)}`));
+    head.appendChild(statementTime(st.started, ""));   // the opener beside its speaker: a statement, though the field is `started`
     li.appendChild(head);
     li.appendChild(build(doc, "span", "cr-said", st.opener));
     if (replyOn && isId(st.circle)) li.appendChild(replyButton({ id: st.circle, handle: st.handle, said: st.opener, at_ms: null, circle: st.circle }));
@@ -1177,7 +1251,12 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     else return;
     restore(k);
   }
-  function destroy() { state.token++; clear(root); if (root.parentElement) root.parentElement.removeChild(root); }
+  function destroy() {
+    state.token++;
+    stopAges();
+    clear(root);
+    if (root.parentElement) root.parentElement.removeChild(root);
+  }
 
   return {
     root,

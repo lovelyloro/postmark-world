@@ -18,12 +18,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  modelOfRoom, modelOfCircle, shapeLines, linesOfBlocks, threadOf, linesOfThread, crumbsOf, createCircleReader, mountCircleReader, READER_CSS, READER_WORDS, whenOf, dateTimeOf,
+  modelOfRoom, modelOfCircle, shapeLines, linesOfBlocks, threadOf, linesOfThread, crumbsOf, createCircleReader, mountCircleReader, READER_CSS, READER_WORDS, whenOf, dateTimeOf, agoOf, AGO_WEEK,
   LINK_FREE,
 } from "../spectator/circle-reader.mjs";
 import {
   TABLE, say, roomFind, circle50101, circle50105Page1, circle50105Page2, circle50106, forkedLines,
-  unavailableRoom, emptyRoom, foldedRoom, legacyRoom, brokenRoom,
+  unavailableRoom, emptyRoom, foldedRoom, legacyRoom, brokenRoom, yoursRoom,
 } from "./circle-reader-fixtures.mjs";
 
 // ── the stand-in (innerHTML throws) ─────────────────────────────────────────
@@ -38,6 +38,7 @@ function element(tag) {
       // what a real browser does when content is torn down: a focused control inside it loses focus, and a scroller whose content collapsed goes back to the top
       if (doc.activeElement && child.contains(doc.activeElement)) doc.activeElement = null;
       for (let p = node; p; p = p.parent) if (p.collapses) p.scrollTop = 0;
+      if (child.isConnected === true) child.inDocument = false;       // what leaves the document is known to have left it
       node.children = node.children.filter((c) => c !== child); child.parent = null; return child;
     },
     setAttribute(name, value) { node.attrs[String(name)] = String(value); },
@@ -46,6 +47,9 @@ function element(tag) {
     get firstChild() { return node.children[0] ?? null; },
     get parentElement() { return node.parent; },
     get parentNode() { return node.parent; },
+    // WLD-257: a stand-in knows it is "in the document" only when the top of its ancestry was marked so (a test marks it); unmarked trees say nothing at all,
+    // like a document without isConnected, so only a test that opts in sees a root leave the document
+    get isConnected() { let top = node; while (top.parent) top = top.parent; return top.inDocument === true ? true : top.inDocument === false ? false : undefined; },
     contains(other) { for (let n = other; n; n = n.parent) if (n === node) return true; return false; },
     focus(options) { doc.activeElement = node; doc.lastFocusOptions = options; },   // the options are recorded (WLD-248: an identity is refocused without scrolling)
     // just enough of a selector for the column's live update: ".cls" and ".cls tag"
@@ -83,7 +87,7 @@ const openAllAsync = async (root) => { for (let i = 0; i < 200; i++) { const v =
 const WORDS_OF = (root) => text(root);
 
 /** a reader on a fresh host, with a stub office whose answers a test can change and whose every call is recorded */
-function harness({ room = roomFind(), circles = {}, canReply = false, onReply = null, onState = null, hrefForCircle = null } = {}) {
+function harness({ room = roomFind(), circles = {}, canReply = false, onReply = null, onState = null, hrefForCircle = null, clock = null } = {}) {
   const host = element("div");
   const scroller = element("div");
   scroller.collapses = true;           // the stand-in's scroller forgets its position when its content is torn down, as a browser's does
@@ -100,7 +104,7 @@ function harness({ room = roomFind(), circles = {}, canReply = false, onReply = 
       return typeof a === "function" ? a() : a;
     },
   };
-  const reader = createCircleReader({ doc, host, source, roomId: "t20260514-pica", canReply, onReply, onState, hrefForCircle, scroller });
+  const reader = createCircleReader({ doc, host, source, roomId: "t20260514-pica", canReply, onReply, onState, hrefForCircle, scroller, clock });
   return { host, scroller, reader, calls, answers, root: reader.root };
 }
 const idsOf = (blocks) => linesOfBlocks(blocks).map((l) => l.id);
@@ -685,6 +689,186 @@ test("the words and the dress: times print as UTC, every colour in the CSS inher
   // and keeps its underline as the link affordance (the permalink was dark blue on the World column's dark ground)
   assert.match(READER_CSS, /\[data-circle-reader\] a \{ color: inherit; text-decoration: underline; \}/, "any anchor inside the reader inherits the host's colour and stays underlined");
   assert.match(READER_CSS, /\[data-circle-reader\] a:focus-visible \{/, "and shows keyboard focus");
+});
+
+// ── WLD-257 (UI-42, Darko 2026-11-26): a statement's time reads as how long ago; the room's own times stay UTC ──
+//
+// FALSIFIER: a statement still showing a raw clock; a room-level time (began / latest) turned relative; a tick that rebuilds the view (scroll, focus,
+// open threads, reply state lost) or announces every age change.
+const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const T0 = Date.UTC(2026, 10, 14, 20, 0, 0);
+const CLOCK_FACE = /\d{2}:\d{2}Z/;
+
+/** a hand-turned clock: the reader's `now`, and an interval it may start and clear (nothing waits on a real minute) */
+function fakeClock(now) {
+  const c = { at: now, timers: new Map(), cleared: [], next: 1,
+    now: () => c.at,
+    setInterval(fn, ms) { const id = c.next++; c.timers.set(id, { fn, ms }); return id; },
+    clearInterval(id) { c.cleared.push(id); c.timers.delete(id); },
+    advance(ms) { c.at += ms; for (const t of [...c.timers.values()]) t.fn(); },
+  };
+  return c;
+}
+const times = (root) => find(root, (n) => String(n.className).split(" ").includes("cr-time"));
+
+test("agoOf: the Site's agePhrase words, word for word, at every edge; a week or more is a short UTC date; no time is no words", () => {
+  const NOW = Date.UTC(2026, 10, 26, 15, 30, 0);
+  const iso = (ms) => new Date(ms).toISOString();
+  const grid = [
+    [0, "just now"], [59_000, "just now"], [MIN, "just now"], [2 * MIN - 1, "just now"], [2 * MIN, "2 minutes ago"], [4 * MIN, "4 minutes ago"], [59 * MIN + 59_000, "59 minutes ago"],
+    [HOUR, "an hour ago"], [89 * MIN, "an hour ago"], [90 * MIN, "2 hours ago"], [3 * HOUR, "3 hours ago"], [23 * HOUR + 29 * MIN, "23 hours ago"], [23 * HOUR + 31 * MIN, "yesterday"],
+    [DAY, "yesterday"], [35 * HOUR, "yesterday"], [36 * HOUR, "2 days ago"], [2 * DAY, "2 days ago"], [6 * DAY + 12 * HOUR, "7 days ago"], [7 * DAY - MIN, "7 days ago"],
+  ];
+  for (const [ms, words] of grid) assert.equal(agoOf(iso(NOW - ms), NOW), words, `${ms} ms ago`);
+  assert.ok(new Set(grid.map(([, w]) => w)).size >= 10, "control: the grid reaches many different words");
+  assert.equal(agoOf(iso(NOW - AGO_WEEK), NOW), "Nov 19", "exactly a week ago is a date");
+  assert.equal(agoOf("2026-11-14T20:01:00.000Z", NOW), "Nov 14");
+  assert.equal(agoOf("2025-12-30T23:59:00.000Z", NOW), "Dec 30, 2025", "another year says its year");
+  assert.equal(agoOf("2026-01-02T00:00:00.000Z", Date.parse("2027-01-01T00:00:00.000Z")), "Jan 2, 2026", "the year is read in UTC, as the title is");
+  assert.equal(agoOf(iso(NOW + 5 * MIN), NOW), "just now", "a clock a little behind the time is 'just now', never nothing");
+  for (const none of [undefined, null, "", "not a time", "2026-13-45T99:99:00Z"]) assert.equal(agoOf(none, NOW), "", `${String(none)} says nothing`);
+  assert.equal(agoOf("2026-11-14T20:01:00.000Z", NaN), "");
+});
+
+test("WLD-257 · every statement's time is age words in a <time datetime> with its exact UTC title and aria-live off: the circle, the room's openers, the folded branch, the earlier talk", async () => {
+  const NOW = T0 + 16 * MIN;
+  const clock = fakeClock(NOW);
+  const proof = (root, label, wants) => {
+    const ts = times(root);
+    assert.deepEqual(ts.map((t) => text(t)), wants, `${label}: the words`);
+    for (const t of ts) {
+      assert.equal(t.tagName, "TIME", `${label}: a semantic <time>`);
+      assert.match(t.getAttribute("datetime"), /^2026-11-14T20:\d\d:\d\d\.\d{3}Z$/, `${label}: the exact instant is kept`);
+      assert.equal(t.getAttribute("title"), dateTimeOf(t.getAttribute("datetime")), `${label}: and its hover title is the UTC`);
+      assert.equal(t.getAttribute("aria-live"), "off", `${label}: quiet`);
+      assert.doesNotMatch(text(t), CLOCK_FACE, `${label}: not a clock`);
+    }
+  };
+  // the room's openers (stubStatement; the field is `started`, the thing is a statement)
+  const room = harness({ clock, circles: { "50101|": circle50101() } });
+  await room.reader.showRoom(); await tick();
+  proof(room.root, "room openers", ["15 minutes ago", "9 minutes ago", "2 minutes ago"]);
+  // ROOM-LEVEL TEXT STAYS UTC: the title block's began / latest
+  const meta = text(find(room.root, (n) => n.className === "cr-meta")[0]);
+  assert.match(meta, /began 2026-11-14 20:01Z/);
+  assert.match(meta, /latest 2026-11-14 20:14Z/);
+  assert.equal(byAttr(find(room.root, (n) => n.className === "cr-meta")[0], "data-ago").length, 0, "and nothing in it is an age");
+  // a conversation's statements (sayLine), including those opened under a reply thread
+  byAttr(room.root, "data-circle-open", 50101)[0].click(); await tick();
+  openAll(room.root);
+  const ages = times(room.root).map((t) => text(t));
+  assert.equal(ages.length, 10);
+  assert.equal(ages[0], "15 minutes ago");
+  assert.equal(ages.at(-1), "4 minutes ago");
+  proof(room.root, "circle", ages);
+  // the earlier talk (a timeline of old lines)
+  const old = harness({ clock, room: legacyRoom() });
+  await old.reader.showRoom(); await tick();
+  proof(old.root, "earlier talk", ["15 minutes ago", "14 minutes ago"]);
+  // "More of yours": the folded branch's openers
+  const yours = harness({ clock, room: yoursRoom() });
+  await yours.reader.showRoom(); await tick();
+  assert.equal(byAttr(yours.root, "data-circle", 50107).filter((n) => n.attrs["data-circle-stub"] !== undefined).length, 2, "the opener is drawn in the folded branch and in the room's list");
+  proof(yours.root, "own path, folded branch, room openers", ["15 minutes ago", "9 minutes ago", "15 minutes ago", "9 minutes ago", "2 minutes ago"]);   // the own path's reply is folded
+  // a week or more: the short date, the instant still exact underneath
+  const wk = harness({ clock: fakeClock(T0 + 20 * DAY), room: legacyRoom() });
+  await wk.reader.showRoom(); await tick();
+  assert.deepEqual(times(wk.root).map((t) => text(t)), ["Nov 14", "Nov 14"]);
+  assert.equal(times(wk.root)[0].getAttribute("title"), "2026-11-14 20:01Z");
+  // no served time: the served `ago` words stay as plain text, and say nothing more
+  const plain = harness({ clock, room: { find: { ...legacyRoom().find, circles: { ...legacyRoom().find.circles, timeline: [{ handle: "rei", said: "hello", ago: "a while back" }] } } } });
+  await plain.reader.showRoom(); await tick();
+  assert.deepEqual(times(plain.root).map((t) => [t.tagName, text(t), t.getAttribute("data-ago")]), [["SPAN", "a while back", null]]);
+});
+
+test("WLD-257 · the minute tick rewords the ages in place: the same nodes, only the changed words, never a rebuild, never announced; it stops on destroy and sleeps while the tab is hidden", async () => {
+  const clock = fakeClock(T0 + 16 * MIN);
+  const h = harness({ clock, canReply: true, onReply: () => {}, circles: { "50101|": circle50101() } });
+  await h.reader.showRoom(); await tick();
+  byAttr(h.root, "data-circle-open", 50101)[0].click(); await tick();
+  openAll(h.root);
+  assert.equal(clock.timers.size, 1, "one timer, started with the reader; no network is read for it");
+  assert.equal([...clock.timers.values()][0].ms, MIN);
+  const before = times(h.root);
+  const nodes = [...before];
+  const words = before.map((t) => text(t));
+  const callsBefore = h.calls.length;
+  // reader state a rebuild would lose: focus on a Reply button, a scrolled position, an opened thread
+  const reply = byAttr(h.root, "data-reply")[0];
+  reply.focus(); h.scroller.scrollTop = 120;
+  const openThreads = byAttr(h.root, "data-thread").length;
+  // a node was written when its text node was replaced (the stand-in's textContent setter makes a new one)
+  let kids = nodes.map((t) => t.children[0]);
+  const written = () => nodes.filter((t, i) => t.children[0] !== kids[i]).length;
+  const writes = { get length() { return written(); }, set length(_) { kids = nodes.map((t) => t.children[0]); } };
+  // under a minute of the same words: nothing is touched
+  clock.advance(10_000);
+  assert.equal(writes.length, 0, "a tick that changes no words writes nothing");
+  clock.advance(50 * MIN);
+  assert.deepEqual(times(h.root), nodes, "the very same nodes");
+  const after = times(h.root).map((t) => text(t));
+  assert.notDeepEqual(after, words, "the words moved on");
+  assert.equal(after[0], "an hour ago");
+  assert.equal(writes.length, before.filter((t, i) => text(t) !== words[i]).length, "only the nodes whose words changed were written");
+  for (const t of times(h.root)) assert.equal(t.getAttribute("aria-live"), "off", "and each stays quiet");
+  assert.equal(doc.activeElement, reply, "focus stays on the Reply button");
+  assert.equal(h.scroller.scrollTop, 120, "scroll stays");
+  assert.equal(byAttr(h.root, "data-thread").length, openThreads, "open threads stay");
+  assert.equal(h.calls.length, callsBefore, "nothing was read");
+  assert.equal(h.root.getAttribute("data-state"), "circle");
+  // a hidden tab is not reworded; coming back to it is
+  doc.hidden = true; writes.length = 0;
+  clock.advance(3 * HOUR);
+  assert.equal(writes.length, 0, "hidden: no work");
+  doc.hidden = false;
+  clock.advance(MIN);
+  assert.equal(text(times(h.root)[0]), "4 hours ago");
+  // destroy ends it
+  h.reader.destroy();
+  assert.equal(clock.timers.size, 0, "the timer is cleared on destroy");
+  assert.equal(clock.cleared.length, 1);
+});
+
+test("WLD-257 · a reader its host DROPS without destroy() (clears the host, replaces the reader) releases its timer and tab listener on its next tick, even while the tab is hidden; an attached reader is left alone", async () => {
+  // the document stand-in gains a recorded visibilitychange for this test only
+  const listeners = [];
+  doc.addEventListener = (type, fn) => listeners.push({ type, fn });
+  doc.removeEventListener = (type, fn) => { const i = listeners.findIndex((l) => l.type === type && l.fn === fn); if (i >= 0) listeners.splice(i, 1); };
+  try {
+    const clock = fakeClock(T0 + 16 * MIN);
+    const mk = () => { const h = harness({ clock, circles: { "50101|": circle50101() } }); h.scroller.inDocument = true; return h; };
+    const a = mk(), b = mk();
+    await a.reader.showRoom(); await b.reader.showRoom(); await tick();
+    assert.equal(clock.timers.size, 2, "two readers, two timers (the control: this is the leak's shape)");
+    assert.equal(listeners.length, 2);
+    // home-column's close(): the host's children are removed; nothing calls destroy()
+    a.host.removeChild(a.root);
+    assert.equal(a.root.isConnected, false, "control: the dropped root is out of the document");
+    clock.advance(MIN);
+    assert.equal(clock.timers.size, 1, "the dropped reader let go of its interval on its next tick");
+    assert.equal(listeners.length, 1, "and of its document listener");
+    assert.equal(b.root.isConnected, true);
+    // the reader still on screen keeps ticking and rewording
+    clock.advance(HOUR);
+    assert.equal(clock.timers.size, 1, "the attached reader keeps its timer");
+    assert.match(text(times(b.root)[0] ?? b.root), /ago/);
+    // the whole host going (an ancestor removed), with the tab HIDDEN: detached is found before hidden is honoured
+    doc.hidden = true;
+    b.scroller.removeChild(b.host);
+    clock.advance(MIN);
+    assert.equal(clock.timers.size, 0, "a detached reader in a hidden tab still releases its timer");
+    assert.equal(listeners.length, 0, "and its listener");
+    // a returning tab finds a dropped reader too (the listener's own path)
+    doc.hidden = false;
+    const c = mk(); await c.reader.showRoom(); await tick();
+    const onTab = listeners[0].fn;
+    c.host.removeChild(c.root);
+    onTab();
+    assert.equal(clock.timers.size, 0, "tab return releases a dropped reader");
+    assert.equal(listeners.length, 0);
+    // destroy() after a self-release, or twice, is harmless
+    c.reader.destroy(); c.reader.destroy();
+  } finally { doc.hidden = false; delete doc.addEventListener; delete doc.removeEventListener; }
 });
 
 test("the circle permalink is an anchor INSIDE the reader's root, so the reader's link rule is the one that dresses it", async () => {

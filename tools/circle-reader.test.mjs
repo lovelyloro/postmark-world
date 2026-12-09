@@ -38,6 +38,7 @@ function element(tag) {
       // what a real browser does when content is torn down: a focused control inside it loses focus, and a scroller whose content collapsed goes back to the top
       if (doc.activeElement && child.contains(doc.activeElement)) doc.activeElement = null;
       for (let p = node; p; p = p.parent) if (p.collapses) p.scrollTop = 0;
+      if (child.isConnected === true) child.inDocument = false;       // what leaves the document is known to have left it
       node.children = node.children.filter((c) => c !== child); child.parent = null; return child;
     },
     setAttribute(name, value) { node.attrs[String(name)] = String(value); },
@@ -46,6 +47,9 @@ function element(tag) {
     get firstChild() { return node.children[0] ?? null; },
     get parentElement() { return node.parent; },
     get parentNode() { return node.parent; },
+    // WLD-257: a stand-in knows it is "in the document" only when the top of its ancestry was marked so (a test marks it); unmarked trees say nothing at all,
+    // like a document without isConnected, so only a test that opts in sees a root leave the document
+    get isConnected() { let top = node; while (top.parent) top = top.parent; return top.inDocument === true ? true : top.inDocument === false ? false : undefined; },
     contains(other) { for (let n = other; n; n = n.parent) if (n === node) return true; return false; },
     focus(options) { doc.activeElement = node; doc.lastFocusOptions = options; },   // the options are recorded (WLD-248: an identity is refocused without scrolling)
     // just enough of a selector for the column's live update: ".cls" and ".cls tag"
@@ -823,6 +827,48 @@ test("WLD-257 · the minute tick rewords the ages in place: the same nodes, only
   h.reader.destroy();
   assert.equal(clock.timers.size, 0, "the timer is cleared on destroy");
   assert.equal(clock.cleared.length, 1);
+});
+
+test("WLD-257 · a reader its host DROPS without destroy() (clears the host, replaces the reader) releases its timer and tab listener on its next tick, even while the tab is hidden; an attached reader is left alone", async () => {
+  // the document stand-in gains a recorded visibilitychange for this test only
+  const listeners = [];
+  doc.addEventListener = (type, fn) => listeners.push({ type, fn });
+  doc.removeEventListener = (type, fn) => { const i = listeners.findIndex((l) => l.type === type && l.fn === fn); if (i >= 0) listeners.splice(i, 1); };
+  try {
+    const clock = fakeClock(T0 + 16 * MIN);
+    const mk = () => { const h = harness({ clock, circles: { "50101|": circle50101() } }); h.scroller.inDocument = true; return h; };
+    const a = mk(), b = mk();
+    await a.reader.showRoom(); await b.reader.showRoom(); await tick();
+    assert.equal(clock.timers.size, 2, "two readers, two timers (the control: this is the leak's shape)");
+    assert.equal(listeners.length, 2);
+    // home-column's close(): the host's children are removed; nothing calls destroy()
+    a.host.removeChild(a.root);
+    assert.equal(a.root.isConnected, false, "control: the dropped root is out of the document");
+    clock.advance(MIN);
+    assert.equal(clock.timers.size, 1, "the dropped reader let go of its interval on its next tick");
+    assert.equal(listeners.length, 1, "and of its document listener");
+    assert.equal(b.root.isConnected, true);
+    // the reader still on screen keeps ticking and rewording
+    clock.advance(HOUR);
+    assert.equal(clock.timers.size, 1, "the attached reader keeps its timer");
+    assert.match(text(times(b.root)[0] ?? b.root), /ago/);
+    // the whole host going (an ancestor removed), with the tab HIDDEN: detached is found before hidden is honoured
+    doc.hidden = true;
+    b.scroller.removeChild(b.host);
+    clock.advance(MIN);
+    assert.equal(clock.timers.size, 0, "a detached reader in a hidden tab still releases its timer");
+    assert.equal(listeners.length, 0, "and its listener");
+    // a returning tab finds a dropped reader too (the listener's own path)
+    doc.hidden = false;
+    const c = mk(); await c.reader.showRoom(); await tick();
+    const onTab = listeners[0].fn;
+    c.host.removeChild(c.root);
+    onTab();
+    assert.equal(clock.timers.size, 0, "tab return releases a dropped reader");
+    assert.equal(listeners.length, 0);
+    // destroy() after a self-release, or twice, is harmless
+    c.reader.destroy(); c.reader.destroy();
+  } finally { doc.hidden = false; delete doc.addEventListener; delete doc.removeEventListener; }
 });
 
 test("the circle permalink is an anchor INSIDE the reader's root, so the reader's link rule is the one that dresses it", async () => {

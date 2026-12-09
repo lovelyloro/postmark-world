@@ -657,9 +657,20 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
   };
   const pageHidden = () => doc.hidden === true || doc.visibilityState === "hidden";
   let ageTimer = null;
-  const onVisible = () => { if (!pageHidden()) refreshAges(); };
+  const stopAges = () => {
+    if (ageTimer !== null && typeof timerClear === "function") timerClear(ageTimer);
+    ageTimer = null;
+    if (typeof doc.removeEventListener === "function") doc.removeEventListener("visibilitychange", onVisible);
+  };
+  // a host that drops the reader without destroy() (clears its host, overwrites it) leaves a root out of the document: the next tick or tab event
+  // finds that FIRST (even while the tab is hidden) and releases the timer and the listener. A document that cannot say (no isConnected) never does.
+  const tickAges = () => {
+    if (root.isConnected === false) { stopAges(); return; }
+    if (!pageHidden()) refreshAges();
+  };
+  function onVisible() { tickAges(); }
   if (typeof timerSet === "function") {
-    ageTimer = timerSet(() => { if (!pageHidden()) refreshAges(); }, AGO_MINUTE);
+    ageTimer = timerSet(tickAges, AGO_MINUTE);
     if (ageTimer && typeof ageTimer.unref === "function") ageTimer.unref();   // never keeps a process alive
   }
   if (typeof doc.addEventListener === "function") doc.addEventListener("visibilitychange", onVisible);
@@ -1242,9 +1253,7 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
   }
   function destroy() {
     state.token++;
-    if (ageTimer !== null && typeof timerClear === "function") timerClear(ageTimer);
-    ageTimer = null;
-    if (typeof doc.removeEventListener === "function") doc.removeEventListener("visibilitychange", onVisible);
+    stopAges();
     clear(root);
     if (root.parentElement) root.parentElement.removeChild(root);
   }

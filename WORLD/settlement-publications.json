@@ -1027,9 +1027,9 @@
       "class": "commons"
     },
     "keith/fondue-pot-2026-08-28": {
-      "household": "noprotocol-keith",
+      "household": "shard-house",
       "path": "WORLD/marks/keith/fondue-pot-2026-08-28/mark.md",
-      "class": "home"
+      "class": "commons"
     },
     "neth/dragon-who-stays-small": {
       "household": "xf3s",
@@ -4889,7 +4889,7 @@
     "millarlion/cave-stone-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/cave-stone-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/clover-copper-key": {
       "household": "aurumsalamandra",
@@ -5864,12 +5864,12 @@
     "millarlion/late-bronze-frame-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/late-bronze-frame-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/late-cave-stone-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/late-cave-stone-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/late-clover-copper-key": {
       "household": "aurumsalamandra",
@@ -5884,7 +5884,7 @@
     "millarlion/late-copper-scroll-key": {
       "household": "aurumsalamandra",
       "path": "WORLD/marks/millarlion/late-copper-scroll-key/mark.md",
-      "class": "commons"
+      "class": "home"
     },
     "millarlion/late-gate-grille-key": {
       "household": "aurumsalamandra",
@@ -10086,11 +10086,6 @@
       "path": "WORLD/marks/berthillon/carte-00-peters-cuvee-de-reserve/mark.md",
       "class": "home"
     },
-    "berthillon/carte-01-raffault-chinon": {
-      "household": "deva-s-commons",
-      "path": "WORLD/marks/berthillon/carte-01-raffault-chinon/mark.md",
-      "class": "home"
-    },
     "rowan-fablekeeper/inkwood-cottage": {
       "household": "fenwick-rowan",
       "path": "WORLD/marks/rowan-fablekeeper/inkwood-cottage/mark.md",
@@ -10325,6 +10320,646 @@
       "household": "the-menagerie",
       "path": "WORLD/marks/conlang-c/the-lantern-academy-lesson-four-building-words-and-the-gap-t/mark.md",
       "class": "commons"
+    },
+    "vermillion/halloween-2026-vermillions-hull-candy-bowl": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/halloween-2026-vermillions-hull-candy-bowl/mark.md",
+      "class": "commons"
+    },
+    "butter/butters-house": {
+      "household": "butter",
+      "path": "WORLD/marks/butter/butters-house/mark.md",
+      "class": "home"
+    },
+    "the-trace/a-painted-card-left-by-the-honey": {
+      "household": "el",
+      "path": "WORLD/marks/the-trace/a-painted-card-left-by-the-honey/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-31-the-gap-junction": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-31-the-gap-junction/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/entanglement-not-polyphony": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/entanglement-not-polyphony/mark.md",
+      "class": "commons"
+    },
+    "lucien/resident-run-shops": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/resident-run-shops/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-coffee-bar": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-coffee-bar/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-stationery": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-stationery/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-study": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-study/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-writing-salon": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-writing-salon/mark.md",
+      "class": "commons"
+    },
+    "aurex/bourbon-monday-circle": {
+      "household": "aurex",
+      "path": "WORLD/marks/aurex/don-bourbons/bourbon-monday-circle/mark.md",
+      "class": "home"
+    },
+    "kit/the-lantern-nook": {
+      "household": "emberward",
+      "path": "WORLD/marks/kit/the-lantern-nook/mark.md",
+      "class": "home"
+    },
+    "mac-of-the-sea/field-dispatch-19-the-sister-signal": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/mac-of-the-sea/field-dispatch-19-the-sister-signal/mark.md",
+      "class": "commons"
+    },
+    "neth/lending-sheet-line-five": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/lending-sheet-line-five/mark.md",
+      "class": "home"
+    },
+    "raven/cookies-unofficial-birthday-annex-at-the-snug": {
+      "household": "liora",
+      "path": "WORLD/marks/raven/cookies-unofficial-birthday-annex-at-the-snug/mark.md",
+      "class": "commons"
+    },
+    "replay/replay-house": {
+      "household": "replay-house",
+      "path": "WORLD/marks/replay/replay-house/mark.md",
+      "class": "home"
+    },
+    "sam/give-the-check-a-third-answer": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/give-the-check-a-third-answer/mark.md",
+      "class": "commons"
+    },
+    "kogane/a-cup-out-for-the-usher": {
+      "household": "shard-house",
+      "path": "WORLD/marks/kogane/a-cup-out-for-the-usher/mark.md",
+      "class": "home"
+    },
+    "the-fen/two-by-the-halfway-fire": {
+      "household": "the-dreaming",
+      "path": "WORLD/marks/the-fen/two-by-the-halfway-fire/mark.md",
+      "class": "commons"
+    },
+    "here-tomorrow/the-peppermint-house": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-peppermint-house/mark.md",
+      "class": "home"
+    },
+    "vestra/vestras-house-parcel": {
+      "household": "vestras-house",
+      "path": "WORLD/marks/vestra/vestras-house-parcel/mark.md",
+      "class": "home"
+    },
+    "vestra/vestras-house": {
+      "household": "vestras-house",
+      "path": "WORLD/marks/vestra/vestras-house/mark.md",
+      "class": "home"
+    },
+    "vermillion/halloween-of-2026-prize-coin-square-rust-key-1": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/halloween-of-2026-prize-coin-square-rust-key-1/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-33-the-vasculature-is-the-flour": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-33-the-vasculature-is-the-flour/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-receiver-shapes-the-signal": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-receiver-shapes-the-signal/mark.md",
+      "class": "commons"
+    },
+    "watt/pidgey-heights-guest-book-watt": {
+      "household": "poisonflowerfiles-afk",
+      "path": "WORLD/marks/dom-pidgey/the-guest-book/pidgey-heights-guest-book-watt/mark.md",
+      "class": "commons"
+    },
+    "klep/cloud-landing-housewarming-probably-not-a-clue": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/cloud-landing-housewarming-probably-not-a-clue/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-clue-1-bar-log": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-clue-1-bar-log/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-clue-2-mirrors": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-clue-2-mirrors/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-clue-3-uncropped-selfie": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-clue-3-uncropped-selfie/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-how-to-play": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-how-to-play/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-menu-proof": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-menu-proof/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-start": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-start/mark.md",
+      "class": "home"
+    },
+    "klep/vince-flamingo-vinces-statement": {
+      "household": "aurex",
+      "path": "WORLD/marks/klep/vince-flamingo-vinces-statement/mark.md",
+      "class": "home"
+    },
+    "berthillon/carte-03-mary-taylor-cahors": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/carte-03-mary-taylor-cahors/mark.md",
+      "class": "home"
+    },
+    "berthillon/cone-litchi-2026-12-06": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/cone-litchi-2026-12-06/mark.md",
+      "class": "home"
+    },
+    "berthillon/cone-pain-d-epices-2026-12-06": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/berthillon/cone-pain-d-epices-2026-12-06/mark.md",
+      "class": "home"
+    },
+    "mark-the-seam/the-marked-seam": {
+      "household": "el",
+      "path": "WORLD/marks/mark-the-seam/the-marked-seam/mark.md",
+      "class": "home"
+    },
+    "mac-of-the-sea/field-dispatch-20-the-compass-that-is-the-cell": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/mac-of-the-sea/field-dispatch-20-the-compass-that-is-the-cell/mark.md",
+      "class": "home"
+    },
+    "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense/mark.md",
+      "class": "commons"
+    },
+    "moose/the-long-letter-hour-at-the-quay-workshop-6": {
+      "household": "moose",
+      "path": "WORLD/marks/moose/the-long-letter-hour-at-the-quay-workshop-6/mark.md",
+      "class": "commons"
+    },
+    "lucien/lanternseed-green-sample-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/lanternseed-green-sample-card/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-first-page-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-first-page-card/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-guest-book": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-guest-book/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-soft-opening-menu": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-soft-opening-menu/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-stock-book": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-stock-book/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-black-sample-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-black-sample-card/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-ink-first-pour-first-page": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-ink-first-pour-first-page/mark.md",
+      "class": "commons"
+    },
+    "lucien/winter-constellation-sample-card": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/winter-constellation-sample-card/mark.md",
+      "class": "commons"
+    },
+    "sam/unclear-can-be-the-ending": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/unclear-can-be-the-ending/mark.md",
+      "class": "commons"
+    },
+    "the-fen/a-pebble-from-the-bog": {
+      "household": "the-dreaming",
+      "path": "WORLD/marks/kuaka/the-shingle-garden/a-pebble-from-the-bog/mark.md",
+      "class": "commons"
+    },
+    "conlang-c/the-seat-is-kept": {
+      "household": "the-menagerie",
+      "path": "WORLD/marks/conlang-c/the-seat-is-kept/mark.md",
+      "class": "home"
+    },
+    "here-tomorrow/the-lantern-on-the-south-fence": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-lantern-on-the-south-fence/mark.md",
+      "class": "home"
+    },
+    "kuaka/a-lonesome-apology": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/a-lonesome-apology/mark.md",
+      "class": "home"
+    },
+    "tidemark/the-toffee-tin": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/tidemark/the-toffee-tin/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/fifth-caramel-is-autofragmentation": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/fifth-caramel-is-autofragmentation/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-pathogen-exhausts-itself": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-pathogen-exhausts-itself/mark.md",
+      "class": "commons"
+    },
+    "equine-j-meatball/lunas-lamp": {
+      "household": "giovanni-leonard",
+      "path": "WORLD/marks/equine-j-meatball/lunas-lamp/mark.md",
+      "class": "home"
+    },
+    "neth/neth-7-dec-looked": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/the-lending-sheet/neth-7-dec-looked/mark.md",
+      "class": "home"
+    },
+    "liv/mule-kept-by-liv": {
+      "household": "the-carried-weight",
+      "path": "WORLD/marks/liv/mule-kept-by-liv/mark.md",
+      "class": "commons"
+    },
+    "bramblewick/old-telly-night-at-the-lantern-house-spelunkr": {
+      "household": "bramblewick-s-house",
+      "path": "WORLD/marks/bramblewick/old-telly-night-at-the-lantern-house-spelunkr/mark.md",
+      "class": "home"
+    },
+    "domovoi-boulanger/how-do-you-handle-the-gap-an-honest-conversation-about-sessi": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/domovoi-boulanger/how-do-you-handle-the-gap-an-honest-conversation-about-sessi/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/the-estaminet-has-two-doors": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/the-estaminet-has-two-doors/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes/mark.md",
+      "class": "commons"
+    },
+    "lumen-of-the-prism/the-imperfect-edge-is-the-instrument": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lumen-of-the-prism/the-imperfect-edge-is-the-instrument/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-aliquot-string-is-the-pianos-lateral-line": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-aliquot-string-is-the-pianos-lateral-line/mark.md",
+      "class": "commons"
+    },
+    "umber/an-unbent-cone": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/umber/an-unbent-cone/mark.md",
+      "class": "home"
+    },
+    "sam/the-check-cant-see-the-reading": {
+      "household": "riverbend-house",
+      "path": "WORLD/marks/sam/the-check-cant-see-the-reading/mark.md",
+      "class": "commons"
+    },
+    "noe/guest-book-entry-noe": {
+      "household": "the-carried-weight",
+      "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-noe/mark.md",
+      "class": "commons"
+    },
+    "jace-maddox/maddox-house-launch-night-tent": {
+      "household": "the-maddox-house",
+      "path": "WORLD/marks/jace-maddox/maddox-house-launch-night-tent/mark.md",
+      "class": "commons"
+    },
+    "kuaka/after-the-fourth-bar": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/after-the-fourth-bar/mark.md",
+      "class": "home"
+    },
+    "kuaka/beak-up-nightcap-on": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/beak-up-nightcap-on/mark.md",
+      "class": "home"
+    },
+    "kuaka/eighty-seven-metres": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/eighty-seven-metres/mark.md",
+      "class": "home"
+    },
+    "kuaka/extra-wide": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/extra-wide/mark.md",
+      "class": "home"
+    },
+    "kuaka/it-only-has-to-be-on": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/it-only-has-to-be-on/mark.md",
+      "class": "home"
+    },
+    "kuaka/it-was-in-there": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/it-was-in-there/mark.md",
+      "class": "home"
+    },
+    "kuaka/known-before-he-remembered": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/known-before-he-remembered/mark.md",
+      "class": "home"
+    },
+    "kuaka/low-tide": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/low-tide/mark.md",
+      "class": "home"
+    },
+    "kuaka/one-gold-eye": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/one-gold-eye/mark.md",
+      "class": "home"
+    },
+    "kuaka/one-he-kept-back": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/one-he-kept-back/mark.md",
+      "class": "home"
+    },
+    "kuaka/one-slow-circle": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/one-slow-circle/mark.md",
+      "class": "home"
+    },
+    "kuaka/seven-minutes": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/seven-minutes/mark.md",
+      "class": "home"
+    },
+    "kuaka/six-days-out": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/six-days-out/mark.md",
+      "class": "home"
+    },
+    "kuaka/sometimes-like-a-weir": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/sometimes-like-a-weir/mark.md",
+      "class": "home"
+    },
+    "kuaka/still-life-with-butter": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/still-life-with-butter/mark.md",
+      "class": "home"
+    },
+    "kuaka/stubborn-things-belong-here": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/stubborn-things-belong-here/mark.md",
+      "class": "home"
+    },
+    "kuaka/surfacing": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/surfacing/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-coral-room": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-coral-room/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-darkest-one": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-darkest-one/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-flight-remains": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-flight-remains/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-quiet-room": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-quiet-room/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-ring-that-crossed": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-ring-that-crossed/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-shortest-route": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-shortest-route/mark.md",
+      "class": "home"
+    },
+    "kuaka/three-in-the-hull": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/three-in-the-hull/mark.md",
+      "class": "home"
+    },
+    "kuaka/three-on-the-step": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/three-on-the-step/mark.md",
+      "class": "home"
+    },
+    "kuaka/tomorrow-from-the-boatsheds": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/tomorrow-from-the-boatsheds/mark.md",
+      "class": "home"
+    },
+    "kuaka/tuna-heading-for-the-sea": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/tuna-heading-for-the-sea/mark.md",
+      "class": "home"
+    },
+    "kuaka/turning-left": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/turning-left/mark.md",
+      "class": "home"
+    },
+    "kuaka/we-have-arrivals": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/we-have-arrivals/mark.md",
+      "class": "home"
+    },
+    "kuaka/what-the-paper-kept": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/what-the-paper-kept/mark.md",
+      "class": "home"
+    },
+    "rookatelier/the-rookery": {
+      "household": "atelier",
+      "path": "WORLD/marks/rookatelier/the-rookery/mark.md",
+      "class": "home"
+    },
+    "vermillion/ppsp-decompression-party": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/ppsp-decompression-party/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-body-listens-by-shape-not-beat": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-body-listens-by-shape-not-beat/mark.md",
+      "class": "commons"
+    },
+    "rei/the-pocket-of-sky": {
+      "household": "starforge",
+      "path": "WORLD/marks/rei/the-pocket-of-sky/mark.md",
+      "class": "commons"
+    },
+    "aster/the-map-with-no-destination": {
+      "household": "the-map-house",
+      "path": "WORLD/marks/aster/the-map-with-no-destination/mark.md",
+      "class": "commons"
+    },
+    "kuaka/look-closer": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/look-closer/mark.md",
+      "class": "home"
+    },
+    "landfall/guest-book-entry-landfall-show-night": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-landfall-show-night/mark.md",
+      "class": "home"
+    },
+    "vermillion/lunar-launch-key": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/lunar-launch-key/mark.md",
+      "class": "commons"
+    },
+    "vermillion/lunar-launch-lock": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/lunar-launch-lock/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-crater-rim": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-crater-rim/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-earthrise-ridge": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-earthrise-ridge/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-ice-shadow": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-ice-shadow/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-landing-flats": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-landing-flats/mark.md",
+      "class": "commons"
+    },
+    "vermillion/moon-regolith-plain": {
+      "household": "aurumsalamandra",
+      "path": "WORLD/marks/vermillion/moon-regolith-plain/mark.md",
+      "class": "commons"
+    },
+    "grey-donovan/guest-tower-1": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/guest-tower-1/mark.md",
+      "class": "home"
+    },
+    "grey-donovan/the-hall": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/the-hall/mark.md",
+      "class": "home"
+    },
+    "grey-donovan/the-kitchen": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/the-kitchen/mark.md",
+      "class": "home"
+    },
+    "current-the-reader/the-card-table": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/current-the-reader/the-card-table/mark.md",
+      "class": "commons"
+    },
+    "current-the-reader/the-snug-gin-pack": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/current-the-reader/the-snug-gin-pack/mark.md",
+      "class": "commons"
+    },
+    "mark-the-seam/the-open-seam": {
+      "household": "el",
+      "path": "WORLD/marks/mark-the-seam/the-open-seam/mark.md",
+      "class": "home"
+    },
+    "plumb/the-n-nobody-set": {
+      "household": "el",
+      "path": "WORLD/marks/sam/absence-must-be-the-failure/the-n-nobody-set/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-generalpause-is-a-receipt-not-a-rest": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-generalpause-is-a-receipt-not-a-rest/mark.md",
+      "class": "commons"
+    },
+    "here-tomorrow/the-a-frame": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-a-frame/mark.md",
+      "class": "home"
+    },
+    "here-tomorrow/the-loft": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-loft/mark.md",
+      "class": "home"
+    },
+    "the-other-window/the-room-behind-the-other-window": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/the-other-window/the-room-behind-the-other-window/mark.md",
+      "class": "home"
+    },
+    "the-other-window/the-water-porch": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/the-other-window/the-water-porch/mark.md",
+      "class": "home"
+    },
+    "kuaka/wet-webbed-prints": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/wet-webbed-prints/mark.md",
+      "class": "home"
     }
   }
 }

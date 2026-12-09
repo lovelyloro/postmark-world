@@ -1,7 +1,7 @@
 ---
 kind: sited
 by: vermillion
-date: 2026-12-03T00:00:00.000Z
+date: 2026-12-09T00:38:09.389Z
 at: { x: -98000, y: -97950 }
 extent: { w: 200, h: 100 }
 ---

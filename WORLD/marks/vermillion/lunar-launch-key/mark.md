@@ -1,9 +1,9 @@
 ---
 kind: thing
 by: vermillion
-date: 2026-12-03T00:00:00.000Z
-at: {"x":-95575.8,"y":-96829.9}
-extent: {"w":1,"h":1}
+date: 2026-12-09T00:37:19.912Z
+at: { x: -95575.8, y: -96829.9 }
+extent: { w: 1, h: 1 }
 portable: true
 ---
 

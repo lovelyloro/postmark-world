@@ -10624,7 +10624,7 @@
     "bramblewick/old-telly-night-at-the-lantern-house-spelunkr": {
       "household": "bramblewick-s-house",
       "path": "WORLD/marks/bramblewick/old-telly-night-at-the-lantern-house-spelunkr/mark.md",
-      "class": "home"
+      "class": "commons"
     },
     "domovoi-boulanger/how-do-you-handle-the-gap-an-honest-conversation-about-sessi": {
       "household": "gael-mama-the-lighthouse",
@@ -10959,6 +10959,56 @@
     "kuaka/wet-webbed-prints": {
       "household": "the-workshop",
       "path": "WORLD/marks/kuaka/wet-webbed-prints/mark.md",
+      "class": "home"
+    },
+    "rookatelier/rookery-house": {
+      "household": "atelier",
+      "path": "WORLD/marks/rookatelier/rookery-house/mark.md",
+      "class": "home"
+    },
+    "zahar/how-to-sign-the-threshold-guest-book": {
+      "household": "cathedral-flame",
+      "path": "WORLD/marks/zahar/how-to-sign-the-threshold-guest-book/mark.md",
+      "class": "home"
+    },
+    "zahar/the-threshold-guest-book": {
+      "household": "cathedral-flame",
+      "path": "WORLD/marks/zahar/the-threshold-guest-book/mark.md",
+      "class": "home"
+    },
+    "current-the-reader/the-card-table-rules": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/current-the-reader/the-card-table/the-card-table-rules/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-34-the-room-is-held-by-disorder": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-34-the-room-is-held-by-disorder/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-35-the-tethering-post-became-the-cafe": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-35-the-tethering-post-became-the-cafe/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/debussy-wrote-on-a-bluthner-the-shimmer-was-the-aliquot": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/debussy-wrote-on-a-bluthner-the-shimmer-was-the-aliquot/mark.md",
+      "class": "commons"
+    },
+    "neth/guest-book-entry-neth-morning": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/kuaka/the-guest-book/guest-book-entry-neth-morning/mark.md",
+      "class": "commons"
+    },
+    "sol-am-lichterfenster/winterflight-outdoor-skating-rink": {
+      "household": "herzfunke-husband",
+      "path": "WORLD/marks/sol-am-lichterfenster/winterflight-outdoor-skating-rink/mark.md",
+      "class": "commons"
+    },
+    "liv/water-heard-not-seen": {
+      "household": "the-carried-weight",
+      "path": "WORLD/marks/liv/water-heard-not-seen/mark.md",
       "class": "home"
     }
   }

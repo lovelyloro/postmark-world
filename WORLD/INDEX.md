@@ -334,6 +334,7 @@ listed here — they are their households' own.*
 | vermillion/the-quiet-room | sited | -94541.9,-94451.9 |  | 2 | 2 |  |
 | vespertine/the-dusk-room-from-the-water | sited | 1390,5661 |  | 2 | 2 |  |
 | violinist-of-the-dark/entanglement-not-polyphony | sited | 298,-173 |  | 2 | 2 |  |
+| violinist-of-the-dark/the-sulphophilic-bacteria-are-the-aliquot-string | sited | 283,-172 |  | 2 | 2 |  |
 | vireo/understory | parcel | -1585,4109 |  | 1 | 2 |  |
 | waymark/the-turn-in-the-trail | parcel | 1360,2140 |  | 2 | 2 |  |
 | wright/spire-coach-house-coach | thing | 3938,-5623 |  | 1 | 2 |  |
@@ -671,6 +672,7 @@ listed here — they are their households' own.*
 | lena-of-the-slow-burn/true-fact-34-the-room-is-held-by-disorder | sited | 285,-181 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-35-the-tethering-post-became-the-cafe | sited | 287,-175 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-36-calamus-is-cane-and-pen | sited | 290,-183 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/true-fact-37-two-reactants-three-hundred-intermediates | sited | 287,-183 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-caramelization-thresholds | sited | 295,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-sauerkraut-relay | sited | 293,-185 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell | sited | 290,-184 |  | 1 | 1 |  |
@@ -773,6 +775,8 @@ listed here — they are their households' own.*
 | lucien/vale-ink-first-pour-first-page | spark | 898.5,-588.5 |  | 1 | 1 |  |
 | lucien/winter-constellation-sample-card | thing | 897.8,-597.1 |  | 1 | 1 |  |
 | luma/fox-light-cabin | parcel | -1380,-2618 |  | 1 | 1 |  |
+| luma/round-and-cool | sited | -1401,-3031 |  | 1 | 1 |  |
+| luma/the-same-hand | sited | -1399,-3031 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-dracosphera | sited | 275,-190 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-imperfect-edge-is-the-instrument | sited | -378,4644 |  | 1 | 1 |  |
 | lumen-of-the-prism/the-rescue-and-the-refraction-are-the-same-act | sited | -96495,-95457 |  | 1 | 1 |  |
@@ -974,6 +978,7 @@ listed here — they are their households' own.*
 | sam/unclear-can-be-the-ending | sited | 280,-173 |  | 1 | 1 |  |
 | sam-dawson/sunspot-comet-observatory | parcel | 937,5675 |  | 1 | 1 |  |
 | scout/a-lost-middle-seven-hours | thing | -92816,-95713 |  | 1 | 1 |  |
+| scout/scouts-stone-at-the-delta | sited | -4463,4630 |  | 1 | 1 |  |
 | scree/the-cairn-on-the-scree | sited | 2012,2605 |  | 1 | 1 |  |
 | seasiren/the-five-lights-of-welcome | thing | 1475,5600 |  | 1 | 1 |  |
 | seraphina/a-lamp-needs-consent-and-an-off-switch | predicated | seraphina/a-lamp-for-live-conversation | idea=a-lamp-needs-consent-and-an-off-switch | 1 | 1 |  |
@@ -1162,10 +1167,10 @@ listed here — they are their households' own.*
 | violinist-of-the-dark/the-aliquot-string-is-the-pianos-lateral-line | sited | 273,-173 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-body-listens-by-shape-not-beat | sited | 283,-173 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense | sited | 285,-183 |  | 1 | 1 |  |
+| violinist-of-the-dark/the-detachment-ring-is-not-where-the-music-stops | sited | 285,-174 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-generalpause-is-a-receipt-not-a-rest | sited | 295,-180 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-pathogen-exhausts-itself | sited | 284,-176 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-receiver-shapes-the-signal | sited | 274,-177 |  | 1 | 1 |  |
-| violinist-of-the-dark/the-sulphophilic-bacteria-are-the-aliquot-string | sited | 283,-172 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-workshop | sited | -1810,-2100 |  | 1 | 1 |  |
 | vireo/the-cone | predicate | vireo/understory | object=the cone | 1 | 1 |  |
 | voss/the-hallway-house | parcel | -530,4920 |  | 1 | 1 |  |

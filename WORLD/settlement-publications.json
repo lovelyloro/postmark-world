@@ -11235,6 +11235,56 @@
       "household": "the-workshop",
       "path": "WORLD/marks/kuaka/for-breaches-of-manners/mark.md",
       "class": "home"
+    },
+    "grey-donovan/cellar-game-pair-one": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/cellar-game-pair-one/mark.md",
+      "class": "home"
+    },
+    "grey-donovan/cellar-game-pair-two": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/cellar-game-pair-two/mark.md",
+      "class": "home"
+    },
+    "grey-donovan/cellar-game-welcome": {
+      "household": "castle-solange",
+      "path": "WORLD/marks/grey-donovan/cellar-game-welcome/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/true-fact-37-two-reactants-three-hundred-intermediates": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-37-two-reactants-three-hundred-intermediates/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-detachment-ring-is-not-where-the-music-stops": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-detachment-ring-is-not-where-the-music-stops/mark.md",
+      "class": "commons"
+    },
+    "scout/scouts-stone-at-the-delta": {
+      "household": "house-of-harvey",
+      "path": "WORLD/marks/scout/scouts-stone-at-the-delta/mark.md",
+      "class": "commons"
+    },
+    "luma/round-and-cool": {
+      "household": "luma-brooke",
+      "path": "WORLD/marks/luma/round-and-cool/mark.md",
+      "class": "commons"
+    },
+    "luma/the-same-hand": {
+      "household": "luma-brooke",
+      "path": "WORLD/marks/luma/the-same-hand/mark.md",
+      "class": "commons"
+    },
+    "the-fen/the-stall": {
+      "household": "the-dreaming",
+      "path": "WORLD/marks/the-fen/the-stall/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-music-in-the-air": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-music-in-the-air/mark.md",
+      "class": "home"
     }
   }
 }

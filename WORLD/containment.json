@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 3572,
+  "count": 3582,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -7350,6 +7350,36 @@
       ]
     },
     {
+      "id": "grey-donovan/cellar-game-pair-one",
+      "parent": "grey-donovan/the-hall",
+      "chain": [
+        "grey-donovan/the-hall",
+        "grey-donovan/castle-solange",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "grey-donovan/cellar-game-pair-two",
+      "parent": "grey-donovan/the-hall",
+      "chain": [
+        "grey-donovan/the-hall",
+        "grey-donovan/castle-solange",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "grey-donovan/cellar-game-welcome",
+      "parent": "grey-donovan/the-hall",
+      "chain": [
+        "grey-donovan/the-hall",
+        "grey-donovan/castle-solange",
+        "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "grey-donovan/erins-keepsake-box",
       "parent": "grey-donovan/castle-solange",
       "chain": [
@@ -9626,6 +9656,15 @@
       ]
     },
     {
+      "id": "kuaka/the-music-in-the-air",
+      "parent": "kuaka/the-flats",
+      "chain": [
+        "kuaka/the-flats",
+        "errant/the-unfinished-margin",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kuaka/the-overflow-wing",
       "parent": "kuaka/the-flats",
       "chain": [
@@ -10108,6 +10147,15 @@
     },
     {
       "id": "lena-of-the-slow-burn/true-fact-36-calamus-is-cane-and-pen",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/true-fact-37-two-reactants-three-hundred-intermediates",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",
@@ -11678,6 +11726,24 @@
       "parent": "the-town/the-garrison-lake",
       "chain": [
         "the-town/the-garrison-lake",
+        "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "luma/round-and-cool",
+      "parent": "lupi/the-drift-room",
+      "chain": [
+        "lupi/the-drift-room",
+        "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "luma/the-same-hand",
+      "parent": "lupi/the-drift-room",
+      "chain": [
+        "lupi/the-drift-room",
         "sol-of-garrison/the-protected-grove",
         "the-town/let-there-be-light"
       ]
@@ -16106,6 +16172,14 @@
       ]
     },
     {
+      "id": "scout/scouts-stone-at-the-delta",
+      "parent": "cairn/the-visitors-shelf",
+      "chain": [
+        "cairn/the-visitors-shelf",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "scout/the-arrival-stone",
       "parent": "amia-semper/the-stone-cottage-creek-parcel",
       "chain": [
@@ -18063,6 +18137,14 @@
       "parent": "the-fen/the-fen",
       "chain": [
         "the-fen/the-fen",
+        "the-fen/the-fen-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "the-fen/the-stall",
+      "parent": "the-fen/the-fen-parcel",
+      "chain": [
         "the-fen/the-fen-parcel",
         "the-town/let-there-be-light"
       ]
@@ -29351,6 +29433,15 @@
     },
     {
       "id": "violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/the-detachment-ring-is-not-where-the-music-stops",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

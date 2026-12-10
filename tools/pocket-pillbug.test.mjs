@@ -9,6 +9,7 @@
 //   4. the office not answering is said, never a blank or a dead press
 //   5. the keyboard keeps its place, and a screen reader hears which list a name is in
 //   6. nothing off the map is drawn on it
+//   7. "held by" a resident the page has no body for is said plainly, never a button that does nothing
 //
 // THE CAN-FAIL FLIP: the press handler back to `if (byId.has(id)) followInBubble(id)` reds 1, 2, 3 and 4.
 
@@ -47,10 +48,13 @@ const HOUSE = "rig-ash/the-rig-house", TABLE = "rig-ash/a-table", NEXT = "rig-cl
 // made in hand: in NO read's records, so the page's index has none of them
 const BAG = "rig-ash/a-satchel", LAME = "rig-ash/a-lame-for-dom", DISH = "rig-ash/a-dish", FEATHER = "rig-fen/a-heron-feather", GONE = "rig-ash/a-lost-thing";
 const PIC = "https://media.postmark.town/media/rig/aa.jpg";
+const PAN = "rig-cleo/a-borrowed-pan";
 const parcel = (id, by, at) => ({ id, by, household: by, kind: "parcel", tier: "market", at, extent: { w: 25, h: 25 }, body: "A house." });
 const RECORDS = {
   [HOUSE]: parcel(HOUSE, ACTOR, { ...HERE }), [NEXT]: parcel(NEXT, CLEO, { x: 261, y: 95.5 }),
   [TABLE]: { id: TABLE, by: ACTOR, household: ACTOR, kind: "sited", tier: "market", at: { x: 222, y: 96 }, extent: { w: 1, h: 1 }, body: "A table.", parent: HOUSE },
+  // held by a resident the page has no body for (nobody walks as rig-zed here)
+  [PAN]: { id: PAN, by: CLEO, household: CLEO, kind: "thing", class: "thing", tier: "market", at: { x: 223, y: 96 }, extent: { w: 1, h: 1 }, body: "A borrowed pan.", held_by: "rig-zed" },
 };
 const READ = {
   handle: ACTOR, standpoint: { ...HERE, name: "the rig's yard", stance: "embodied", handle: ACTOR }, within: [],
@@ -293,6 +297,39 @@ test("5d. the keyboard keeps its place: Enter on a name lands on the new column'
   assert.equal(await page.evaluate(() => document.querySelector(".wv-homecol-scroll").scrollTop), was);
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-homecol-go")), DISH);
   await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+test("5e. two marks that share one name are two subjects: the second starts at its own top", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const r = await page.evaluate(async () => {
+    const { createHomeColumn } = await import("/world-engine/spectator/home-column.mjs");
+    const style = document.createElement("style");
+    style.textContent = "#t5e{position:fixed;left:0;top:0;width:360px} #t5e .wv-homecol-scroll{max-height:140px;overflow:auto}";
+    const host = document.createElement("div"); host.id = "t5e";
+    document.head.appendChild(style); document.body.appendChild(host);
+    const col = createHomeColumn({ doc: document, host });
+    const view = (id) => ({ key: `${id}|read`, handle: "rig-ash", title: "A Cup", kicker: "rig-ash", door: { description: "A cup. ".repeat(400) },
+      relations: [{ label: "holds", items: [{ id: "rig-ash/cup-two", name: "A Cup" }] }] });
+    col.open(view("rig-ash/cup-one"));
+    const first = host.querySelector(".wv-homecol-scroll"); first.scrollTop = 120;
+    const was = first.scrollTop;
+    host.querySelector("[data-homecol-go]").focus();
+    col.open(view("rig-ash/cup-two"));
+    const out = { was, top: host.querySelector(".wv-homecol-scroll").scrollTop, focus: document.activeElement?.className ?? "" };
+    host.remove(); style.remove();
+    return out;
+  });
+  assert.ok(r.was > 0, "premise: the first one scrolls");
+  assert.equal(r.top, 0, "the second is its own subject, not the first one's scroll");
+  assert.match(r.focus, /wv-homecol-title/, "and the keyboard lands on its name");
+});
+
+test("7. \"held by\" a resident the page has no body for is named plainly, not a button that does nothing", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  await columnFor(PAN, { until: "held by" });
+  const group = page.getByRole("group", { name: "held by" });
+  assert.equal(await group.getByRole("button").count(), 0, "nothing to press");
+  assert.match(await group.textContent(), /rig-zed/, "and still named");
 });
 
 test("6. nothing off the map is drawn on it, and the page threw nothing", async (t) => {

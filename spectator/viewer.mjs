@@ -6019,7 +6019,7 @@ export function columnHoldingFacts(lines, label = "contents", nameOf = (x) => x)
  *  The page says how it names a record (`nameOf`, over `byId`), how it links a resident holder (`holderEntry(handle)` gives
  *  `{ id, name }`), how an owner reads (`ownedWord`: 2D says "you" for the signed-in household's own), and whether the mark is
  *  ambient (no footprint, 2D's rule). */
-export function markColumnParts(mark, { reading = null, law = null, holding = null, holder = null, icons = [], byId, nameOf, holderEntry, ownedWord = (owner) => owner, ambient = false } = {}) {
+export function markColumnParts(mark, { reading = null, law = null, holding = null, holder = null, icons = [], byId, nameOf, holderEntry, ownedWord = (owner) => owner, ambient = false, thingLinks = false } = {}) {
   const d = reading;
   const nameOfId = (x) => nameOf(byId.get(x) ?? { id: x });
   const rel = (list) => (list ?? []).filter((r) => r?.id).map((r) => ({ id: r.id, name: nameOf(byId.get(r?.id) ?? r) }));
@@ -6033,9 +6033,10 @@ export function markColumnParts(mark, { reading = null, law = null, holding = nu
     law?.consequence ? { label: "at the door", value: law.consequence } : null,
     // whose it is, when not its maker's (POS-688): the record's `owned_by`
     ownedBy(mark) ? { label: "owned by", value: ownedWord(ownedBy(mark)) } : null,
+    // `thingLinks` (2D opts in; 3D's column, which shares this builder, keeps the plain line until its own press can open them):
     // the whole things are the relation below, each a way into its own column, as a resident's are; the kinds stay a line
     // (the office's blur of a few whole things IS their names, so beside the links the line is the office's count instead)
-    ...columnHoldingFacts(holding?.things?.length ? { ...holding, things: [], shows: null } : holding, "contents", nameOfId),
+    ...columnHoldingFacts(thingLinks && holding?.things?.length ? { ...holding, things: [], shows: null } : holding, "contents", nameOfId),
   ].filter(Boolean);
   const e = mark.extent;
   const ring = polygonOf(mark), bb = ring ? polygonBBox(ring) : null;
@@ -6046,7 +6047,7 @@ export function markColumnParts(mark, { reading = null, law = null, holding = nu
     { label: "leads into", items: (law?.into ?? []).map((into) => ({ id: into, name: nameOfId(into) })) },
     { label: "sits inside", items: rel(d?.parents) },
     { label: "holds", items: rel(d?.children), more: (d?.more?.children ?? 0) > 0 },
-    ...(holding?.things?.length ? [{ label: "things inside", items: holding.things.map((x) => ({ id: x, name: holding.names?.get(x) ?? nameOfId(x) })) }] : []),
+    ...(thingLinks && holding?.things?.length ? [{ label: "things inside", items: holding.things.map((x) => ({ id: x, name: holding.names?.get(x) ?? nameOfId(x) })) }] : []),
   ];
   return { facts, relations, footprint };
 }
@@ -16116,9 +16117,11 @@ export function mountViewer(appEl) {
     // maker's (POS-688: "you" for your own), what it holds; its holder as a way into the holder's own column.
     const { facts, relations, footprint } = markColumnParts(mark, {
       reading: d, law, holding, holder: holderOfIt, icons, byId, nameOf: markIdentity,
-      holderEntry: (handle) => ({ id: walkerHoverId(handle), name: faceOf(handle).name || handle }),
+      // a resident holder opens only where the page has their body; anyone else is named, plainly, never a silent press
+      holderEntry: (handle) => ({ id: walkerHoverId(handle), name: faceOf(handle).name || handle,
+        ...((walkState.walkers ?? []).some((w) => w?.handle === handle) ? {} : { plain: true }) }),
       ownedWord: (owner) => (owner === hands.for ? "you" : owner),
-      ambient: isAmbientMark(mark, byId),
+      ambient: isAmbientMark(mark, byId), thingLinks: true,
     });
     const tokens = [
       ...(occupantsOf(liveOccupancy()).get(id) ?? []).map((h) => {

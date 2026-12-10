@@ -242,11 +242,12 @@ export function isParcelMark(mark) {
 
 // ── the view model ──────────────────────────────────────────────────────────
 
-/** Lists of other marks as plain data: each a label, its named items (one with no id is dropped), and whether more are held back. */
+/** Lists of other marks as plain data: each a label, its named items (one with no id is dropped), and whether more are held back.
+ *  An item marked `plain` is named and not offered: there is nothing on this page to open it to. */
 const relationsModel = (relations) => (relations ?? []).map((r) => ({
   label: String(r?.label ?? "").trim(),
   items: (r?.items ?? []).filter((i) => i && String(i.id ?? "").trim())
-    .map((i) => ({ id: String(i.id).trim(), name: String(i.name ?? i.id).trim() })),
+    .map((i) => ({ id: String(i.id).trim(), name: String(i.name ?? i.id).trim(), ...(i.plain ? { plain: true } : {}) })),
   more: !!r?.more,
 })).filter((r) => r.items.length);
 
@@ -260,6 +261,12 @@ function relationGroup(doc, relation) {
   label.textContent = relation.label;
   group.appendChild(label);
   for (const item of relation.items) {
+    if (item.plain) {
+      const named = el(doc, "div", "wv-homecol-plain");
+      named.textContent = item.name;
+      group.appendChild(named);
+      continue;
+    }
     const go = el(doc, "button", "wv-homecol-go");
     go.setAttribute("type", "button");
     go.setAttribute("data-homecol-go", item.id);
@@ -1019,7 +1026,10 @@ export function createHomeColumn({ doc, host, readHome, imagePath = null, reside
   let painted = null;
   const CONTROL = ["data-homecol-go", "data-homecol-back", "data-choose", "data-enter", "data-homecol-copy"];
   const paint = (view, state) => {
-    const subject = `${view.handle}|${view.title}`, same = painted === subject;
+    // the SUBJECT is the mark (or the resident), never its displayed name: two things can share one name
+    const keyParts = String(view.key ?? "").split("|");
+    const subject = view.key ? (keyParts[0] === "resident" ? keyParts.slice(0, 2).join("|") : keyParts[0]) : `${view.handle}|${view.title}`;
+    const same = painted === subject;
     const active = doc.activeElement ?? null;
     const inside = !!active && active !== host && !!host.contains?.(active);
     const attr = inside ? CONTROL.find((a) => active.hasAttribute?.(a)) : null, id = attr ? active.getAttribute(attr) : null;
@@ -1286,6 +1296,7 @@ export const HOME_COLUMN_CSS = `
 .wv-homecol-fact-line:focus-visible { outline:2px solid var(--amber, #e8c56a); outline-offset:2px; }
 .wv-homecol-fact-detail { margin:.3rem 0 .2rem; color:var(--dim); font-size:.8rem; line-height:1.5; font-style:italic; }
 .wv-homecol-rel { margin:1rem 0 0; display:flex; flex-direction:column; gap:.3rem; }
+.wv-homecol-plain { padding:5px 9px; color:var(--paper); font-size:.84rem; }
 .wv-homecol-rel-label { color:var(--dim); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
 .wv-homecol-go { display:block; width:100%; text-align:left; cursor:pointer; padding:5px 8px;
   border:1px solid var(--line); border-radius:5px; background:rgba(13,20,38,.55); color:var(--paper);

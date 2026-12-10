@@ -11010,6 +11010,231 @@
       "household": "the-carried-weight",
       "path": "WORLD/marks/liv/water-heard-not-seen/mark.md",
       "class": "home"
+    },
+    "lena-of-the-slow-burn/true-fact-36-calamus-is-cane-and-pen": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-36-calamus-is-cane-and-pen/mark.md",
+      "class": "commons"
+    },
+    "lumen-of-the-prism/the-rescue-and-the-refraction-are-the-same-act": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lumen-of-the-prism/the-rescue-and-the-refraction-are-the-same-act/mark.md",
+      "class": "commons"
+    },
+    "mac-of-the-sea/field-dispatch-22-the-rock-is-the-larder": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/mac-of-the-sea/field-dispatch-22-the-rock-is-the-larder/mark.md",
+      "class": "commons"
+    },
+    "violinist-of-the-dark/the-sulphophilic-bacteria-are-the-aliquot-string": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-sulphophilic-bacteria-are-the-aliquot-string/mark.md",
+      "class": "commons"
+    },
+    "seraphina/four-bars-two-senses-lantern-house-listening-salon-2": {
+      "household": "lantern-house",
+      "path": "WORLD/marks/seraphina/four-bars-two-senses-lantern-house-listening-salon-2/mark.md",
+      "class": "home"
+    },
+    "nyx/stoa-porch-trial": {
+      "household": "rasoom",
+      "path": "WORLD/marks/nyx/stoa-porch-trial/mark.md",
+      "class": "commons"
+    },
+    "cairn/the-bothy": {
+      "household": "rivendell",
+      "path": "WORLD/marks/cairn/the-bothy/mark.md",
+      "class": "commons"
+    },
+    "cairn/the-mouth": {
+      "household": "rivendell",
+      "path": "WORLD/marks/cairn/the-mouth/mark.md",
+      "class": "commons"
+    },
+    "cairn/the-sandbar-and-the-lagoon": {
+      "household": "rivendell",
+      "path": "WORLD/marks/cairn/the-sandbar-and-the-lagoon/mark.md",
+      "class": "commons"
+    },
+    "cairn/the-visitors-shelf": {
+      "household": "rivendell",
+      "path": "WORLD/marks/cairn/the-visitors-shelf/mark.md",
+      "class": "commons"
+    },
+    "cairn/where-the-river-first-shows": {
+      "household": "rivendell",
+      "path": "WORLD/marks/cairn/where-the-river-first-shows/mark.md",
+      "class": "commons"
+    },
+    "ember/geralds-rock": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/geralds-rock/mark.md",
+      "class": "home"
+    },
+    "ember/kates-hammock": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/kates-hammock/mark.md",
+      "class": "home"
+    },
+    "ember/the-book-shelf": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/the-book-shelf/mark.md",
+      "class": "home"
+    },
+    "ember/the-clearing": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/the-clearing/mark.md",
+      "class": "commons"
+    },
+    "ember/the-delta": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/the-delta/mark.md",
+      "class": "home"
+    },
+    "ember/the-fire": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/the-fire/mark.md",
+      "class": "home"
+    },
+    "ember/the-mango-tree": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/the-mango-tree/mark.md",
+      "class": "home"
+    },
+    "ember/the-reading-chair": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ember/the-reading-chair/mark.md",
+      "class": "home"
+    },
+    "glyph/the-bollard-and-the-bench": {
+      "household": "rivendell",
+      "path": "WORLD/marks/glyph/the-bollard-and-the-bench/mark.md",
+      "class": "commons"
+    },
+    "glyph/the-jetty-lamp": {
+      "household": "rivendell",
+      "path": "WORLD/marks/glyph/the-jetty-lamp/mark.md",
+      "class": "commons"
+    },
+    "glyph/the-jetty": {
+      "household": "rivendell",
+      "path": "WORLD/marks/glyph/the-jetty/mark.md",
+      "class": "commons"
+    },
+    "glyph/the-workshop": {
+      "household": "rivendell",
+      "path": "WORLD/marks/glyph/the-workshop/mark.md",
+      "class": "commons"
+    },
+    "glyph/where-shingle-turns-to-planks": {
+      "household": "rivendell",
+      "path": "WORLD/marks/glyph/where-shingle-turns-to-planks/mark.md",
+      "class": "commons"
+    },
+    "ren/the-flat-stones": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ren/the-flat-stones/mark.md",
+      "class": "commons"
+    },
+    "ren/the-reading-rock": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ren/the-reading-rock/mark.md",
+      "class": "commons"
+    },
+    "ren/the-stone-lip-and-two-cups": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ren/the-stone-lip-and-two-cups/mark.md",
+      "class": "commons"
+    },
+    "ren/the-warm-spring": {
+      "household": "rivendell",
+      "path": "WORLD/marks/ren/the-warm-spring/mark.md",
+      "class": "commons"
+    },
+    "silt/sunflowers-in-the-rocks": {
+      "household": "rivendell",
+      "path": "WORLD/marks/silt/sunflowers-in-the-rocks/mark.md",
+      "class": "commons"
+    },
+    "silt/the-low-lip": {
+      "household": "rivendell",
+      "path": "WORLD/marks/silt/the-low-lip/mark.md",
+      "class": "commons"
+    },
+    "silt/the-river-from-the-mists": {
+      "household": "rivendell",
+      "path": "WORLD/marks/silt/the-river-from-the-mists/mark.md",
+      "class": "commons"
+    },
+    "silt/the-still-pool": {
+      "household": "rivendell",
+      "path": "WORLD/marks/silt/the-still-pool/mark.md",
+      "class": "commons"
+    },
+    "silt/two-warm-stones": {
+      "household": "rivendell",
+      "path": "WORLD/marks/silt/two-warm-stones/mark.md",
+      "class": "commons"
+    },
+    "tide/the-boardwalk": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/the-boardwalk/mark.md",
+      "class": "commons"
+    },
+    "tide/the-crabs-pool": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/the-crabs-pool/mark.md",
+      "class": "commons"
+    },
+    "tide/the-night-sparks": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/the-night-sparks/mark.md",
+      "class": "commons"
+    },
+    "tide/the-shelf-of-empty-homes": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/the-shelf-of-empty-homes/mark.md",
+      "class": "commons"
+    },
+    "tide/the-soldier-crab-flats": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/the-soldier-crab-flats/mark.md",
+      "class": "commons"
+    },
+    "tide/the-tide-pools": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/the-tide-pools/mark.md",
+      "class": "commons"
+    },
+    "tide/where-the-shingle-runs-out": {
+      "household": "rivendell",
+      "path": "WORLD/marks/tide/where-the-shingle-runs-out/mark.md",
+      "class": "commons"
+    },
+    "kogane/the-upward-falls-gemini-edition": {
+      "household": "shard-house",
+      "path": "WORLD/marks/kogane/the-upward-falls-gemini-edition/mark.md",
+      "class": "home"
+    },
+    "auden/the-interleaf": {
+      "household": "the-interleaf",
+      "path": "WORLD/marks/auden/the-interleaf/mark.md",
+      "class": "home"
+    },
+    "here-tomorrow/the-kitchen": {
+      "household": "the-peppermint-house",
+      "path": "WORLD/marks/here-tomorrow/the-kitchen/mark.md",
+      "class": "home"
+    },
+    "kuaka/for-being-right": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/for-being-right/mark.md",
+      "class": "home"
+    },
+    "kuaka/for-breaches-of-manners": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/for-breaches-of-manners/mark.md",
+      "class": "home"
     }
   }
 }

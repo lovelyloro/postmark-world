@@ -129,8 +129,12 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // RE-PINNED FOR #5056 (opie: the Telling cards' names are real buttons), knowingly, an INTENDED change to STYLE over main's 119069 (fad76d8d…): two added rules,
 // `.wv-pick` (a bare, unstyled button that inherits the card's type) and `.wv-pick:focus-visible` (its keyboard ring), placed after `.wv-card .cname > .wv-chip`;
 // +265 bytes of added lines (119069 -> 119334), nothing removed or moved. The digest below is the one this test's own masked-emission route printed for the branch.
-const PINNED_MASKED_STYLE_SHA256 = "1f2ffdcd48e6cf68bf0d32936d5f6a0bd316d64796b3e79a01a3ffd96319529b";
-const PINNED_MASKED_STYLE_BYTES = 119334;
+// RE-PINNED FOR POS-1563/a (Darko 2026-12-12: the walker's own route colour "with contrast protection"), knowingly, an INTENDED change
+// to STYLE over main's 119334 (1f2ffdcd…): one added rule, `.wv-walk-path-halo` (the light halo under each personal route), with its
+// two-line comment, placed after `.wv-walk-path`; +352 bytes of added lines (119334 -> 119686), nothing removed or moved. The digest
+// below is the one this test's own masked-emission route printed for the branch (run through run-heavy on c1fd904d + this branch).
+const PINNED_MASKED_STYLE_SHA256 = "ad4ec134410cc4ca58b4976921d6e379f4eccf30b666257e5af5d778cc086cc5";
+const PINNED_MASKED_STYLE_BYTES = 119686;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

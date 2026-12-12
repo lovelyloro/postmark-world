@@ -7737,6 +7737,7 @@ ${WV_SEARCH_PILL_CSS}
 .wv-mapctl-tools { display:flex; gap:6px; align-items:center; }
 /* the zoom pair is its own flex item, so the row wraps it below the circles, whole, where both do not fit (lovelyloro, 2026-12-10) */
 .wv-map-zoom { display:flex; gap:6px; align-items:center; }
+.wv-map-zoom .ctl[aria-disabled="true"], .wv-map-zoom .ctl[aria-disabled="true"]:hover { color:rgba(232,197,106,.32); border-color:rgba(232,197,106,.16); background:rgba(13,15,19,.82); cursor:default; }
 /* THE PILL SHRINKS BEFORE THE ROW WRAPS. The control row is a right-anchored
    flex row that wraps, so a fixed width would push the five circles onto a
    second line on a phone. The clamp gives the field the whole 14rem where there
@@ -11784,6 +11785,8 @@ export function mountViewer(appEl) {
     armThumbFallback(walkLayer);
     drawFarCountry();
     let tween = null;
+    let zoomEndsW = null;   // the view width the zoom pair's ends were last marked at (markZoomEnds)
+    let zoomAim = null;   // where a Zoom button's glide is heading (mapCtx.zoomBy); any other glide clears it
     // ONE WRITE PASS PER FRAME, and the viewBox is the only thing that cannot
     // wait for it. Three separate readers used to run inline on every camera
     // change — the overlay rebuild, the highlight, and the bubbles — each
@@ -11813,6 +11816,7 @@ export function mountViewer(appEl) {
       // before this: the frame pass's drawWalkers was 605 ms of a district
       // crossing and the whole of every 150–620 ms tick inside the tier.
       if (k !== lastMarkerK) { lastMarkerK = k; drawConversations(); drawWalkPreview(); }
+      if (view.w !== zoomEndsW) { zoomEndsW = view.w; markZoomEnds(); }   // the view's width moves only with the zoom, never with a pan
       renderMarkHighlight();
       drawHousemateEdges(); // the edge is the camera's, so it follows every frame
       positionBubbles(); // the anchors are on the painting, so they move with it
@@ -11900,6 +11904,18 @@ export function mountViewer(appEl) {
       return containFit(full, { w: pane.width, h: pane.height }).w * zoomOutLimit * ROOM_ZOOM_OUT_SLACK;
     };
     const clampView = () => Object.assign(view, clampViewToBounds(view, fence));
+    // THE ZOOM PAIR SAYS WHEN IT CAN GO NO FURTHER (#491 review, 2026-12-12):
+    // at the floor Zoom in is aria-disabled, at the ceiling Zoom out, so a
+    // keyboard or screen-reader user hears why a press did nothing. They stay
+    // focusable (aria-disabled, not disabled), so focus is never thrown off
+    // the row. Read when the zoom has moved (frameWork), never per pan frame.
+    function markZoomEnds() {
+      const inB = $(root, ".wv-map-zoom-in"), outB = $(root, ".wv-map-zoom-out");
+      if (!inB || !outB) return;
+      const atFloor = mapCtx.zoomK >= MAX_ZOOM_IN * (1 - 1e-6), atCeiling = view.w >= outerViewWidth() * (1 - 1e-6);
+      if (inB.getAttribute("aria-disabled") !== String(atFloor)) inB.setAttribute("aria-disabled", String(atFloor));
+      if (outB.getAttribute("aria-disabled") !== String(atCeiling)) outB.setAttribute("aria-disabled", String(atCeiling));
+    }
     // ── THE PAN IS A TRANSFORM WHILE THE HAND IS DOWN (POS-228, 2026-09-26) ──
     //
     // A viewBox write is not free. It changes what every element in the svg
@@ -11964,7 +11980,7 @@ export function mountViewer(appEl) {
     mapCtx.settleFrame = () => { if (framePending) { framePending = false; } frameWork(); };
     function stopTween() { if (tween) { cancelAnimationFrame(tween); tween = null; } mapCtx._tweening = false; }
     function tweenTo(target, ms = 280) {
-      stopTween(); mapCtx._tweening = true;
+      stopTween(); mapCtx._tweening = true; zoomAim = null;
       const from = { ...view }, t0 = performance.now();
       const ease = (t) => 1 - Math.pow(1 - t, 3);
       (function step(now) {
@@ -12101,11 +12117,15 @@ export function mountViewer(appEl) {
     }, { passive: false });
     // a button's zoom: one step, about the middle of what the reader sees,
     // glided like fit so the eye can follow where it went
+    // (each press is a whole step: a press during the glide first lands where
+    // the last press was going, so two quick presses are exactly two steps)
     mapCtx.zoomBy = (k, at = null) => {
+      const aim = mapCtx._tweening ? zoomAim : null;
       stopTween(); mapCtx.settleGesture(); breakFollow();
+      if (aim) { Object.assign(view, aim); applyView(); }
       const c = at ?? paneMiddle();
       const next = zoomedView(k, c.x, c.y);
-      if (next) tweenTo(next, 200);
+      if (next) { tweenTo(next, 200); zoomAim = next; }
     };
     // drag = pan; a press that travels <6px selects by the painting's one hit
     // order: pip snap, then smallest containing non-ambient extent. Genuinely
@@ -12267,14 +12287,27 @@ export function mountViewer(appEl) {
     // a pan or a click. The map's own `touch-action:none` (the stylesheet) is
     // what lets the page hear the second finger instead of the browser
     // magnifying the whole page. One finger still drags, as it always did.
+    //
+    // A THIRD FINGER (#491 review, Truey and Bevel, 2026-12-12). The pinch is
+    // always the first two fingers still down. When a lift or a cancel leaves
+    // two or more, the pair is measured again before the next move, so a palm
+    // or a third finger taking over can never divide two unrelated distances
+    // (the view would jump to the floor or the ceiling). When the pinch ends
+    // with a finger still down, that finger RESTS until it lifts: no pan, no
+    // hover, no click, so the end of a pinch never becomes something else.
     const touchPts = new Map();
+    const resting = new Set();   // fingers left over from a pinch, inert until they lift
     let pinch = null;   // { d: the fingers' distance at the last step }
     const fingers = () => [...touchPts.values()];
     const fingerSpread = ([a, b]) => Math.hypot(a.x - b.x, a.y - b.y);
     const fingerMid = ([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     const liftFinger = (e) => {
       touchPts.delete(e.pointerId);
-      if (pinch && touchPts.size < 2) pinch = null;
+      resting.delete(e.pointerId);
+      if (!pinch) return;
+      if (touchPts.size >= 2) { pinch.d = fingerSpread(fingers().slice(0, 2)); return; }
+      pinch = null;
+      for (const id of touchPts.keys()) resting.add(id);
     };
     svg.addEventListener("pointerdown", (e) => {
       if (e.target.closest?.("[data-walk-chip]")) { e.stopPropagation(); return; }
@@ -12294,6 +12327,7 @@ export function mountViewer(appEl) {
     });
     svg.addEventListener("pointermove", (e) => {
       if (touchPts.has(e.pointerId)) touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (resting.has(e.pointerId)) return;
       if (pinch) {
         if (!touchPts.has(e.pointerId) || touchPts.size < 2) return;
         const pts = fingers().slice(0, 2), d = fingerSpread(pts);

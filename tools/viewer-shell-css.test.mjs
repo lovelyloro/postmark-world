@@ -130,8 +130,11 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // two added rules and their comments, nothing removed or moved: `.wv-minimap > svg { touch-action:none; }` after `.wv-minimap`'s own rules (the map takes its
 // own pinch), and `.wv-map-zoom` (the Zoom in / Zoom out pair's own flex group) after `.wv-mapctl-tools`; +498 bytes (119069 -> 119567). The digest below is the
 // one this test's own masked-emission route printed for the branch. (On main, which also carries #5056's +265, the same two rules make 119334 -> 119832.)
-const PINNED_MASKED_STYLE_SHA256 = "cb0a5f392ff50cd9550a61247a9689cef1653ef839c9e45ffcd85bc7234ce4e9";
-const PINNED_MASKED_STYLE_BYTES = 119567;
+// …AND AGAIN FOR THE #491 REVIEW (2026-12-12): one more added rule, `.wv-map-zoom .ctl[aria-disabled="true"]` (and its :hover), right after
+// `.wv-map-zoom`: the glyph and the ring's border dim at the floor or the ceiling, the focus outline untouched; +203 bytes (119567 -> 119770),
+// nothing removed or moved; the digest is again the one this test's own masked-emission route printed for the branch.
+const PINNED_MASKED_STYLE_SHA256 = "6d4f553dbba1aa66b7ac316ef2783c8ec8b4071d56074405ac089c407b7a031b";
+const PINNED_MASKED_STYLE_BYTES = 119770;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

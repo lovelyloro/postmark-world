@@ -232,8 +232,9 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // digest below by the same masked route (CREATURE_CSS and both of its neighbours untouched).
 // RE-PINNED FOR #5342 (the Farsighted Flea): the map's touch-action rule and the zoom pair's group, +498 bytes of added lines over train/2026-w52's 119069 (-> 119567);
 // tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "cb0a5f392ff50cd9550a61247a9689cef1653ef839c9e45ffcd85bc7234ce4e9";
-const PINNED_MASKED_STYLE_BYTES = 119567;
+// …and +203 for the #491 review's dimmed-at-the-end rule (119567 -> 119770); tools/viewer-shell-css.test.mjs carries the account.
+const PINNED_MASKED_STYLE_SHA256 = "6d4f553dbba1aa66b7ac316ef2783c8ec8b4071d56074405ac089c407b7a031b";
+const PINNED_MASKED_STYLE_BYTES = 119770;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

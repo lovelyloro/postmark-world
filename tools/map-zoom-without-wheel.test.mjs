@@ -21,7 +21,15 @@
 // move them back inside `.wv-mapctl-tools` → (5) reds (the Filters pill is pushed off a 320 px screen);
 // delete `.wv-minimap > svg { touch-action:none; }` → (3) reds on the touch
 // action; return early from the pinch branch of pointermove → (3) reds on the
-// width.
+// width; let the first finger's press survive the second finger (drop
+// `press = null` in pointerdown's pinch branch) → (3) reds on the column;
+// drop the re-measure in liftFinger → (6) reds on the jump; drop the
+// `resting` check in pointermove → (7) reds on the name boxes; drop the `markZoomEnds()`
+// line from frameWork → (1) reds on aria-disabled; drop the `aim` landing in
+// zoomBy → (8) reds on the quick pair.
+//
+// (#491 review, Truey and Bevel, 2026-12-12: the third finger, test 3's
+// selection check, the floor/ceiling feedback, the quick presses.)
 
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
@@ -139,12 +147,18 @@ test("(1) ON THE PAGE, BY KEYBOARD: Zoom in and Zoom out are named buttons among
   for (let i = 0; i < 12; i++) { await page.keyboard.press("Enter"); await page.waitForTimeout(260); }
   const wFloor = await viewW(page);
   assert.ok(Math.abs(wFloor - FLOOR) < 0.5, `it stops at the wheel's own floor, ${FLOOR}: ${wFloor}`);
+  const ends = () => page.evaluate(() => ["Zoom in", "Zoom out"].map((n) => document.querySelector(`.wv-mapctl button[aria-label="${n}"]`).getAttribute("aria-disabled")));
+  assert.deepEqual(await ends(), ["true", "false"], "at the floor, Zoom in says it can go no further (and keeps the focus)");
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Zoom in", "still focused at the floor");
   if (SHOTS) await page.screenshot({ path: join(SHOTS, "desk-zoomed-in.png") });
   await page.focus('.wv-mapctl button[aria-label="Zoom out"]');
   await page.keyboard.press(" ");
   await page.waitForTimeout(500);
   const wOut = await viewW(page);
   assert.ok(Math.abs(wOut - FLOOR * 2) < 0.5, `Space on Zoom out doubles it: ${wFloor} → ${wOut}`);
+  assert.deepEqual(await ends(), ["false", "false"], "off the floor, both can be pressed again");
+  for (let i = 0; i < 12; i++) { await page.keyboard.press(" "); await page.waitForTimeout(260); }
+  assert.deepEqual(await ends(), ["false", "true"], "at the ceiling, Zoom out says it can go no further");
   await page.close();
   assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
 });
@@ -201,14 +215,23 @@ test("(3) ON A PHONE: two fingers spread on the map zoom the MAP (not the page),
   const w1 = await viewW(page);
   const u1 = await under();
   const scale1 = await page.evaluate(() => window.visualViewport?.scale ?? 1);
-  const selected = await page.evaluate(() => !!document.querySelector(".wv-card.is-selected, .wv-cell.is-selected"));
+  // THE REAL CHECK (#491 review): a press on this ground opens the right-hand
+  // column (a mark is selected, or the Spectator's standpoint moves with it),
+  // so the pinch must leave the column shut. The control below shows a plain
+  // tap at the same place DOES open it, so this line can fail.
+  const colShut = () => page.evaluate(() => document.querySelector(".wv-homecol")?.hidden ?? null);
+  const shutAfterPinch = await colShut();
   if (SHOTS) await page.screenshot({ path: join(SHOTS, "phone-pinched.png") });
+  await page.touchscreen.tap(cx, cy);
+  await page.waitForTimeout(600);
+  const shutAfterTap = await colShut();
   await page.close();
   t.diagnostic(`width ${w0} → ${w1} · page scale ${scale0} → ${scale1} · under ${u0} → ${u1}`);
   assert.ok(w1 < w0 / 3, `spreading the fingers four times apart zooms the map in about four times: ${w0} → ${w1}`);
   assert.equal(scale1, scale0, "the browser did not magnify the page");
   assert.ok(Math.hypot(u1[0] - u0[0], u1[1] - u0[1]) < w1 * 0.05, "the place between the fingers stays between them");
-  assert.equal(selected, false, "a pinch is not a click");
+  assert.equal(shutAfterPinch, true, "a pinch is not a click: the column stays shut");
+  assert.equal(shutAfterTap, false, "(control) a plain tap at the same place does open it, so the line above can fail");
   assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
 });
 
@@ -229,6 +252,82 @@ test("(4) ON A PHONE: one finger still drags the map, as it always did", async (
   const x1 = await page.evaluate(() => Number(document.querySelector("#map-svg").getAttribute("viewBox").split(/\s+/)[0]));
   await page.close();
   assert.ok(x1 > x0, `a drag to the left moves the view right: ${x0} → ${x1}`);
+  assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
+});
+
+// fingers through CDP, by id, so a test can lay down, move and lift each one
+async function fingersOn(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const down = new Map();
+  const send = (type) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: [...down.values()] });
+  return {
+    async put(id, x, y) { down.set(id, { id, x, y }); await send("touchStart"); },
+    async move(moves) { for (const [id, x, y] of moves) down.set(id, { id, x, y }); await send("touchMove"); await page.waitForTimeout(16); },
+    // (CDP's touchEnd names the points that lift; the others stay down)
+    async lift(id) { const p = down.get(id); down.delete(id); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [p] }); return p; },
+    async done() { const rest = [...down.values()]; down.clear(); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: rest }); await cdp.detach(); },
+  };
+}
+
+test("(6) ON A TABLET: a third finger taking over a pinch does not make the map jump", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const { page, errors } = await openSpectator(PHONE);
+  const pane = await page.locator(".wv-minimap").boundingBox();
+  const cx = pane.x + pane.width / 2, cy = pane.y + pane.height / 2;
+  const f = await fingersOn(page);
+  await f.put(1, cx - 40, cy); await f.put(2, cx + 40, cy);            // a pinch, 80 apart
+  await f.move([[1, cx - 50, cy], [2, cx + 50, cy]]);                   // a little zoom in
+  await f.put(3, cx, cy + 150);                                          // a palm lands, far from the pair
+  const w0 = await viewW(page);
+  await f.lift(1);                                                       // finger 1 lifts: the pair is now 2 and 3
+  await f.move([[2, cx + 50, cy + 1]]);                                  // the smallest move
+  await page.waitForTimeout(100);
+  const w1 = await viewW(page);
+  await f.done();
+  await page.close();
+  t.diagnostic(`width ${w0} → ${w1}`);
+  assert.ok(Math.abs(w1 - w0) / w0 < 0.05, `a one-pixel move after the hand-over leaves the zoom where it was: ${w0} → ${w1}`);
+  assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
+});
+
+test("(7) ON A PHONE: when a pinch ends with one finger still down, that finger rests (no pan, no name boxes, no click) until it lifts", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const { page, errors } = await openSpectator(PHONE);
+  for (let i = 0; i < 3; i++) { await page.tap('.wv-mapctl button[aria-label="Zoom in"]'); await page.waitForTimeout(300); }   // close enough that marks are under the finger
+  const pane = await page.locator(".wv-minimap").boundingBox();
+  const cx = pane.x + pane.width / 2, cy = pane.y + pane.height / 2;
+  const box = () => page.evaluate(() => document.querySelector("#map-svg").getAttribute("viewBox"));
+  const bubbles = () => page.evaluate(() => document.querySelector(".wv-bubbles")?.innerHTML ?? "");
+  const f = await fingersOn(page);
+  await f.put(1, cx - 40, cy - 100); await f.put(2, cx + 40, cy - 100);
+  await f.move([[1, cx - 41, cy - 100], [2, cx + 41, cy - 100]]);
+  await f.lift(1);                                                       // the pinch ends; finger 2 is still down
+  const b0 = await box(), h0 = await bubbles();
+  for (let y = -100; y <= 140; y += 8) await f.move([[2, cx + (y % 40), cy + y]]);   // it wanders over the marks
+  await page.waitForTimeout(100);
+  const b1 = await box(), h1 = await bubbles();
+  await f.done();
+  await page.waitForTimeout(400);
+  const shut = await page.evaluate(() => document.querySelector(".wv-homecol")?.hidden ?? null);
+  await page.close();
+  assert.equal(b1, b0, "the resting finger did not pan the map");
+  assert.equal(h1, h0, "nor raise name boxes as it wandered (the hover is a pointer's, not a resting finger's)");
+  assert.equal(shut, true, "nor did lifting it click anything");
+  assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
+});
+
+test("(8) ON THE PAGE: two quick presses are exactly two steps, not a step and a half", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const { page, errors } = await openSpectator(DESK);
+  const w0 = await viewW(page);
+  await page.focus('.wv-mapctl button[aria-label="Zoom in"]');
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(60);                                          // well inside the 200 ms glide
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  const w1 = await viewW(page);
+  await page.close();
+  assert.ok(Math.abs(w1 - w0 / 4) < 0.5, `two quick presses, a quarter of the width: ${w0} → ${w1}`);
   assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
 });
 
@@ -254,4 +353,7 @@ test("[pin] every way in zooms through one function, with the wheel's floor and 
   assert.ok(SOURCE.includes("const next = zoomedView(pinch.d / d, mid.x, mid.y);"), "the pinch");
   assert.ok(SOURCE.includes("const next = zoomedView(k, c.x, c.y);"), "the buttons");
   assert.match(SOURCE, /\.wv-minimap > svg \{ touch-action:none; \}/);
+  assert.ok(SOURCE.includes("if (touchPts.size >= 2) { pinch.d = fingerSpread(fingers().slice(0, 2)); return; }"), "a lift that leaves two re-measures the pair");
+  assert.ok(SOURCE.includes("if (resting.has(e.pointerId)) return;"), "a finger left from a pinch rests");
+  assert.ok(SOURCE.includes("if (view.w !== zoomEndsW) { zoomEndsW = view.w; markZoomEnds(); }"), "the pair's ends are marked when the zoom moves, not per pan frame");
 });

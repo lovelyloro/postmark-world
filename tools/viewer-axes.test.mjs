@@ -1434,7 +1434,8 @@ test("WLD-220 (Darko 2026-11-21 09:12 EST, via Wright): the two map-meaning card
   assert.match(icons, /home: \{ kind: "what", label: "home", meaning: "A home: a household's parcel of ground\."/);
   assert.match(icons, /green is a resident \(sovereign green\)/);
   const source = await readFile(new URL("../spectator/viewer.mjs", import.meta.url), "utf8");
-  assert.match(source, /if \(moving\)\s*s \+= `<line x1="\$\{now\.x\}" y1="\$\{now\.y\}" x2="\$\{dest\.x\}" y2="\$\{dest\.y\}" class="wv-walk-leg"\/>`/, "a moving resident has the dashed leg");
+  // POS-1563 FIX: the leg is left out only for a walker whose own coloured route was drawn this pass (that route is its line)
+  assert.match(source, /if \(moving\)\s*s \+= \(routed\.has\(w\.handle\) \? "" : `<line x1="\$\{now\.x\}" y1="\$\{now\.y\}" x2="\$\{dest\.x\}" y2="\$\{dest\.y\}" class="wv-walk-leg"\/>`\)/, "a moving resident has the dashed leg");
   assert.match(source, /\.wv-walk-leg \{[^}]*stroke-dasharray:5 4;/, "and it is dashed");
 });
 

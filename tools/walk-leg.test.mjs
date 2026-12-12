@@ -91,7 +91,9 @@ function oldWalkPathsSVG(d) {
 // ── the new closure, cut out of viewer.mjs as it is on this branch ─────────
 
 const SRC = readFileSync(VIEWER, "utf8");
-const OPEN = "  function walkPathsSVG() {\n";
+// POS-1563 FIX: the closure takes an optional `drawn` Set (the handles whose route it drew, so the near/mid pass can
+// leave out their duplicate pink leg); called with none, as below, it draws exactly as before.
+const OPEN = "  function walkPathsSVG(drawn = null) {\n";
 function closureSource() {
   const start = SRC.indexOf(OPEN);
   assert.ok(start >= 0, "viewer.mjs still has the walkPathsSVG closure");
@@ -207,7 +209,7 @@ function inputs(over = {}) {
 
 // POS-1563/a (Darko 2026-12-12) puts a light halo line just under each route, so this pin now holds the ROUTE lines
 // byte-for-byte to 82e23532 with the halos taken out, and holds each halo to its route: one halo immediately before
-// each route, on exactly its coordinates, carrying no handle and no colour of its own (tools/walk-route-halo.test.mjs
+// each route, on exactly its coordinates, carrying no handle and no colour of its own (tools/walk-route-and-destination.test.mjs
 // is the halo's own falsifier, on a rendered page over painted water).
 const HALO_RE = /<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)" class="wv-walk-path-halo" aria-hidden="true"\/>/g;
 function routesWithoutHalos(svg) {

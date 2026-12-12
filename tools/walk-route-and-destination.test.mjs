@@ -21,6 +21,8 @@
 //   drop the halo line in walkPathsSVG                      → /a's rendered test reds (no halo under the route)
 //   `region = moving ? walkingLabel(…)` in residentColumnView → /b's column test reds (no destination in the status)
 //   `return walkingLabel(…)` at the top of walkingStatus     → /b's pure tests red
+//   draw the pink leg whatever `routed` holds (the FIX undone) → the FIX's near-tier test reds (pink on top of rig-blue)
+//   skip it for every own-household walker (`isOwnHandle`)     → the same test reds on rig-teal (its fallback line gone)
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -57,14 +59,25 @@ const SKELETON = {
   features: [RIVER], far_features: [], physics_registry: {},
 };
 const FOLD = { tick: 0, dials: {}, marks: MARKS, parcels: [], determined: {}, vague: [], rivalries: [], portfolios: {}, terrain_weight: {}, errors: [] };
+// THE FIX's two controls (lead's read at e746b10c), walking across the same river either side of rig-blue:
+//   `rig-teal` is of the reader's household too but has no walk in the ledger, so no personal route is drawn for it:
+//   its public pink line must stay; `rig-other` is of another household and HAS a ledger walk: its pink line stays too.
+// They start on the near bank's edge, so the near tier's view over the river still holds rig-other (a body of another
+// household is culled outside the drawn box; the household's own are drawn wherever they stand).
+const TEAL_FROM = { x: -120, y: 120 }, OTHER_FROM = { x: 120, y: 120 };
 const LEDGER = [
   "# the rig's walk ledger", "",
-  `- 2026-12-12T12:00:00.000Z · rig-blue · from ${FROM.x},${FROM.y} · toward ${STEPS.at.x},${STEPS.at.y} · at 99999.0000 · within 60,60 · to ${STEPS.id} · pace 15`, "",
+  `- 2026-12-12T12:00:00.000Z · rig-blue · from ${FROM.x},${FROM.y} · toward ${STEPS.at.x},${STEPS.at.y} · at 99999.0000 · within 60,60 · to ${STEPS.id} · pace 15`,
+  `- 2026-12-12T12:00:00.000Z · rig-other · from ${OTHER_FROM.x},${OTHER_FROM.y} · toward ${OTHER_FROM.x},560 · at 99999.0000 · pace 15`, "",
 ].join("\n");
 const WALKING = { handle: "rig-blue", x: FROM.x, y: FROM.y, moving: true, remaining_m: 860, eta_crossings: 0.06, toward: { ...STEPS.at }, mark_id: STEPS.id };
+const TEAL = { handle: "rig-teal", ...TEAL_FROM, moving: true, remaining_m: 860, eta_crossings: 0.06, toward: { x: TEAL_FROM.x, y: 560 } };
+const OTHER = { handle: "rig-other", ...OTHER_FROM, moving: true, remaining_m: 860, eta_crossings: 0.06, toward: { x: OTHER_FROM.x, y: 560 } };
 const STILL = { handle: "rig-still", x: 200, y: -200, standing: true };
 const META = { residents: {
   "rig-blue": { name: "Rig Blue", color: NIGHT_DRIVE_BLUE, household: "The Night-Drive House" },
+  "rig-teal": { name: "Rig Teal", color: "#1d6f78", household: "The Night-Drive House" },
+  "rig-other": { name: "Rig Other", color: "#7a4a1d", household: "The Other House" },
   "rig-still": { name: "Rig Still", color: "#c25a3a", household: "The Still House" },
 } };
 
@@ -137,10 +150,10 @@ async function bootStubOffice() {
     res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
     if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
     const send = (b) => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
-    if (url.pathname === "/ops/whoami") return send({ principal: "rig", handles: ["rig-blue"] });
+    if (url.pathname === "/ops/whoami") return send({ principal: "rig", handles: ["rig-blue", "rig-teal"] });
     if (url.pathname === "/world/my-marks") return send({ drafts: [], docket: [], published: [], backed: [], counts: { drafts: 0, docket: 0, published: 0, backed: 0 }, complete: true });
     if (url.pathname === "/world/apex") return send(READ);
-    if (url.pathname === "/world/walkers") return send({ walkers: [WALKING], standing: [STILL] });
+    if (url.pathname === "/world/walkers") return send({ walkers: [WALKING, TEAL, OTHER], standing: [STILL] });
     res.writeHead(404, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: "bounce", defect: "no such door in the rig" }));
   });
@@ -246,6 +259,136 @@ test("POS-1563/a · the walker's own blue route keeps its colour and carries a l
   assert.equal(seen.haloPointer, "none", "decoration takes no pointer");
   assert.equal(seen.haloHandle, null, "the route, not its halo, carries the walker's handle");
   assert.equal(seen.deskShown, false, "the old walk desk stays hidden");
+});
+
+// THE FIX at e746b10c (lead's read; brief line 20): nominal colours do not witness paint, so this reads what is PAINTED ON
+// TOP where each walk crosses the river, at the near tier. Two readings, each per walker:
+//   the stack: at points along the walker's line inside the water, document.elementsFromPoint, with the walk layer's lines
+//     made hittable for the reading only (they are pointer-events:none, which a bare hit-test cannot see), and the topmost
+//     walk-layer line taken;
+//   the pixels: a screenshot of a thin strip down the same line inside the water, counted for the public pink and for the
+//     walker's own blue.
+// rig-blue's own route must be the top line and its blue must show with no pink; the controls must keep their pink line.
+test("POS-1563 FIX · near tier, over the river: the household walker's own colour is the stroke on top; no route drawn, or another household, keeps the pink line", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const { page, errors } = await openPage();
+  const pane = await page.locator(".wv-minimap > svg").boundingBox();
+  const water0 = await page.locator('.wv-tg-water[data-feature="rig-river"]').boundingBox();
+  const route0 = await page.evaluate(() => { const r = document.querySelector('#wv-walk-layer .wv-walk-path[data-handle="rig-blue"]')?.getBoundingClientRect(); return r ? r.x + r.width / 2 : null; });
+  // the camera, as a reader moves it: one drag brings rig-blue's crossing to the map's middle (clear of the page's own
+  // controls along its left), then the wheel comes in at that point, which stays put under it
+  const T = { x: pane.x + pane.width / 2, y: water0 ? water0.y + water0.height / 2 : pane.y + pane.height / 2 };
+  const d = { x: T.x - (route0 ?? T.x), y: 0 };
+  await page.mouse.move(T.x, T.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(T.x + d.x * i / 10, T.y + d.y * i / 10);
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  await page.mouse.move(T.x, T.y);
+  // notch by notch until the tier first reads near (just under its 1000 m across), so all three crossings stay on the
+  // screen; crossing into the tier redraws the walk layer for that zoom
+  const tierNow = () => page.evaluate(() => document.querySelector("#wv-overlay")?.getAttribute("data-tier"));
+  for (let i = 0; i < 24 && (await tierNow()) !== "near"; i++) { await page.mouse.wheel(0, -240); await page.waitForTimeout(300); }
+  await page.waitForFunction(() => document.querySelector("#wv-overlay")?.getAttribute("data-tier") === "near", null, { timeout: 30_000 });
+  await page.mouse.move(1, 1);
+  await page.waitForFunction(() => document.querySelector('#wv-walk-layer .wv-walk-path[data-handle="rig-blue"]'), null, { timeout: 30_000 });
+  await page.waitForTimeout(1200);
+  const HANDLES = ["rig-blue", "rig-teal", "rig-other"];
+  const read = await page.evaluate((handles) => {
+    const layer = document.querySelector("#wv-walk-layer");
+    const water = document.querySelector('.wv-tg-water[data-feature="rig-river"]');
+    const wr = water?.getBoundingClientRect();
+    const lines = [...(layer?.querySelectorAll("line") ?? [])].filter((l) => l.getAttribute("x1") === l.getAttribute("x2"))
+      .map((l) => { const r = l.getBoundingClientRect(); return { el: l, x: r.x + r.width / 2, top: r.y, bottom: r.y + r.height }; });
+    const tag = (l) => `${l.getAttribute("class")}${l.getAttribute("data-handle") ? "[" + l.getAttribute("data-handle") + "]" : ""}`;
+    // the stack, read with the walk layer's lines hittable for this reading only
+    const lift = document.createElement("style");
+    lift.textContent = "#wv-walk-layer line { pointer-events: stroke !important; }";
+    document.head.appendChild(lift);
+    const elementsAt = (x, y) => document.elementsFromPoint(x, y).slice(0, 6).map((e) => `${e.tagName}.${e.getAttribute("class")}`);
+    const out = {};
+    for (const h of handles) {
+      const body = layer?.querySelector(`[data-handle="${h}"]:not(line)`)?.getBoundingClientRect();
+      if (!body || !wr) { out[h] = { body: !!body, water: !!wr }; continue; }
+      const cx = body.x + body.width / 2;
+      const mine = lines.filter((l) => Math.abs(l.x - cx) < 6);
+      const x = mine.length ? mine[0].x : cx;
+      // the water's middle, on the screen
+      const y0 = Math.max(wr.y + wr.height * 0.2, 1), y1 = Math.min(wr.y + wr.height * 0.8, innerHeight - 1);
+      const tops = [];
+      for (let i = 0; i <= 24; i++) {
+        const y = y0 + (y1 - y0) * i / 24;
+        if (!mine.some((l) => l.top <= y && y <= l.bottom)) continue;      // the line does not reach this far
+        // the topmost element of the whole page there, so anything painted over the walk is seen too
+        const hit = document.elementsFromPoint(x, y)[0];
+        if (!hit) continue;
+        const walkLine = hit.tagName === "line" && layer.contains(hit);
+        // the ground itself on top (the water, the paper) means a dash's gap: no stroke there to judge
+        const ground = !walkLine && !!hit.closest(".wv-minimap") && (hit.tagName === "svg" || /wv-tg-/.test(hit.getAttribute("class") ?? ""));
+        if (ground) continue;
+        tops.push(walkLine ? tag(hit) : `${hit.tagName}.${hit.getAttribute("class")}`);
+      }
+      const paint = (e) => { const c = getComputedStyle(e); return `${c.stroke}/${c.strokeOpacity}/${c.opacity}/${c.visibility}/${c.display}`; };
+      const chain = (e) => { const a = []; for (let p = e.parentElement; p && p !== layer; p = p.parentElement) a.push(`${p.tagName}.${p.getAttribute("class")}${p.getAttribute("clip-path") ? "!clip" : ""}`); return a.join("<"); };
+      const at = elementsAt(x, (y0 + y1) / 2);
+      out[h] = { x, linesAtBody: mine.map((l) => `${tag(l.el)} ${Math.round(l.top)}..${Math.round(l.bottom)} ${paint(l.el)} in ${chain(l.el)}`), body: Math.round(body.y), at, tops, strip: { x: Math.round(x) - 3, y: Math.round(y0), w: 7, h: Math.round(y1 - y0) } };
+    }
+    lift.remove();
+    return { out, water: wr ? `${Math.round(wr.y)}..${Math.round(wr.y + wr.height)}` : null, tier: document.querySelector("#wv-overlay")?.getAttribute("data-tier"), rings: layer?.querySelectorAll(".wv-walk-dest").length ?? 0,
+      legs: layer?.querySelectorAll(".wv-walk-leg").length ?? 0, view: { w: innerWidth, h: innerHeight } };
+  }, HANDLES);
+  // the pixels, down each strip: the screenshot is decoded by a blank page's canvas (no image library in the tree)
+  const shots = {};
+  for (const h of HANDLES) {
+    const s = read.out[h]?.strip;
+    if (!s || s.x < 0 || s.x + s.w > read.view.w || s.h < 1) continue;     // off the screen: said in the failure, not shot
+    const clip = { x: s.x, y: s.y, width: s.w, height: s.h };
+    shots[h] = (await page.screenshot({ clip })).toString("base64");
+  }
+  await page.close();
+  const decoder = await machinePage(browser, { viewport: { width: 64, height: 64 } });
+  const pixels = await decoder.evaluate(async (shots) => {
+    const out = {};
+    for (const [h, b64] of Object.entries(shots)) {
+      const img = new Image();
+      img.src = "data:image/png;base64," + b64;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g2 = c.getContext("2d");
+      g2.drawImage(img, 0, 0);
+      const d = g2.getImageData(0, 0, c.width, c.height).data;
+      let pink = 0, blue = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+        if (r > 150 && r - g > 60 && r > b) pink++;                         // the public pink, at its opacity over halo or water
+        if (b > 110 && b - r > 35 && r < 140) blue++;                        // night-drive blue over its halo (the water's own blues are darker)
+      }
+      out[h] = { pink, blue, of: d.length / 4 };
+    }
+    return out;
+  }, shots);
+  await decoder.close();
+  const why = JSON.stringify({ read, pixels });
+  t.diagnostic(why);
+  assert.deepEqual(errors, [], "the page threw: " + errors.join(" | "));
+  assert.equal(read.tier, "near", "read at the near tier");
+  // THE WALKER'S OWN COLOUR IS ON TOP
+  const blue = read.out["rig-blue"];
+  assert.ok(blue?.tops?.length >= 3, `rig-blue's line was read inside the water: ${why}`);
+  assert.ok(blue.tops.every((t) => t === "wv-walk-path[rig-blue]"), `the top line over the water is rig-blue's own route at every point read, not the pink leg: ${JSON.stringify(blue.tops)}`);
+  assert.ok(!blue.linesAtBody.some((l) => l.startsWith("wv-walk-leg ")),`no duplicate pink line for a walker whose route was drawn: ${JSON.stringify(blue.linesAtBody)}`);
+  assert.equal(pixels["rig-blue"]?.pink, 0, `no pink is painted down rig-blue's crossing: ${why}`);
+  assert.ok(pixels["rig-blue"].blue > 0, `the walker's blue is painted there: ${why}`);
+  // CONTROLS: the pink line stays where no personal route was drawn, and for another household
+  for (const h of ["rig-teal", "rig-other"]) {
+    const c = read.out[h];
+    assert.ok(c?.tops?.length >= 3, `${h}'s line was read inside the water: ${why}`);
+    assert.ok(c.tops.every((t) => t === "wv-walk-leg"), `${h}: the pink leg is its line over the water: ${JSON.stringify(c.tops)}`);
+    assert.ok(pixels[h]?.pink > 0, `${h}: its pink is painted down its crossing: ${why}`);
+  }
+  assert.equal(read.legs, 2, `exactly the two controls draw a pink leg: ${why}`);
+  assert.equal(read.rings, 3, `every mover keeps its destination ring, rig-blue's included: ${why}`);
 });
 
 test("POS-1563/b · the moving resident's column says where the walk is going beside its distance and arrival; a still resident's does not", async (t) => {

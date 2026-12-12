@@ -14301,7 +14301,9 @@ export function mountViewer(appEl) {
   // The line runs from where the walker IS to where they are going, not from
   // where they set out: a reader wants the rest of the journey, and the part
   // already walked is behind them.
-  function walkPathsSVG() {
+  // `drawn` (optional Set): each handle whose route was drawn this pass is added, so the
+  // near/mid body pass can leave out that walker's duplicate pink leg (POS-1563 FIX).
+  function walkPathsSVG(drawn = null) {
     if (!mapCtx || !departures.length) return "";
     const handles = state.whoami?.handles ?? [];
     if (!handles.length) return "";
@@ -14332,6 +14334,7 @@ export function mountViewer(appEl) {
       s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="wv-walk-path-halo" aria-hidden="true"/>`;
       s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="wv-walk-path"`
         + ` stroke="${esc(colour)}" data-handle="${esc(handle)}"/>`;
+      drawn?.add(handle);
     }
     return s;
   }
@@ -14404,7 +14407,9 @@ export function mountViewer(appEl) {
     // still holds: indoors the map is the room.
     const bodies = inView.filter((w) => isOwnHandle(w.handle) || pointInDrawnBounds(w, bounds));
     // under every body, at both tiers: a route is ground, not a person
-    const paths = residentsOff() ? "" : walkPathsSVG();
+    // `routed`: the handles whose personal route this pass actually drew (POS-1563 FIX)
+    const routed = new Set();
+    const paths = residentsOff() ? "" : walkPathsSVG(routed);
     // …then the TIER. At town width a face is eleven pixels of photograph with
     // its own clip path, and the 09-09 record has 1,550 of them; what a reader
     // at that zoom can actually read is WHERE PEOPLE ARE. So beyond the engine's
@@ -14491,8 +14496,12 @@ export function mountViewer(appEl) {
       // the remaining leg, then the walker on top of it — movers only
       // the leg is a distance and stays true to the ground; the ring at its end
       // is a marker and rides `.ov-s` like the body (#2912 (3))
+      // ONE LINE PER WALK (POS-1563 FIX, lead's read at e746b10c): a walker whose own
+      // personal route was drawn this pass (walkPathsSVG, above) keeps that route in its
+      // own colour, so the public pink line would only paint over it. That one line is
+      // left out; the destination ring stays. With no drawn route, the pink line stays.
       if (moving)
-        s += `<line x1="${now.x}" y1="${now.y}" x2="${dest.x}" y2="${dest.y}" class="wv-walk-leg"/>` +
+        s += (routed.has(w.handle) ? "" : `<line x1="${now.x}" y1="${now.y}" x2="${dest.x}" y2="${dest.y}" class="wv-walk-leg"/>`) +
              `<g transform="translate(${dest.x} ${dest.y})"><g class="ov-s"><circle cx="0" cy="0" r="5" class="wv-walk-dest"/></g></g>`;
       // A HIT HALO, invisible, three times the dot. The visible walker renders
       // at about 7 CSS pixels — a ~3px radius target, and standing residents now

@@ -53,7 +53,8 @@ const RATE = 4;
 // WLD-74's resident card (tools/candle-boundary.test.mjs counts them too), POS-945's "In town by mail" page test, WLD-205's art-window page test,
 // CORE-119's walk-card hover (tools/viewer-walk-hover.test.mjs), CORE-127's display selection (tools/viewer-display-filter.test.mjs), WLD-220's first-visit tour (tools/tour-first-visit.test.mjs),
 // WLD-62's exit that drops the interior (tools/exit-drops-interior.test.mjs), #5056's Telling cards (tools/telling-card-names-on-the-page.test.mjs)
-// and the Pocket Pillbug's column presses (tools/pocket-pillbug.test.mjs)
+// and the Pocket Pillbug's column presses (tools/pocket-pillbug.test.mjs); POS-1563's route halo over painted water and the
+// resident column's destination (tools/walk-route-and-destination.test.mjs) makes 33
 const SWEPT = [
   "tools/act-as-town-bodies.test.mjs", "tools/art-window.test.mjs", "tools/backdrop-without-text.test.mjs", "tools/conversation-pages.test.mjs", "tools/dungeon-page.test.mjs",
   "tools/exit-drops-interior.test.mjs", "tools/first-paint-boot-shape.test.mjs", "tools/in-town-by-mail.test.mjs",
@@ -63,7 +64,7 @@ const SWEPT = [
   "tools/region-column-reads-the-door.test.mjs", "tools/resident-middle-on-the-page.test.mjs", "tools/room-feather.test.mjs",
   "tools/search-the-town.test.mjs", "tools/standpoint-dot-culled.test.mjs", "tools/telling-card-names-on-the-page.test.mjs", "tools/thumbnails-follow-the-drawn-size.test.mjs",
   "tools/tour-first-visit.test.mjs", "tools/town-ground-page.test.mjs", "tools/viewer-display-filter.test.mjs", "tools/viewer-walk-hover.test.mjs", "tools/walk-enter-terms-page.test.mjs", "tools/walk-layer-once.test.mjs",
-  "tools/wld74-card-on-the-page.test.mjs",
+  "tools/walk-route-and-destination.test.mjs", "tools/wld74-card-on-the-page.test.mjs",
 ];
 // the one deliberate exception, by name: lite-mode's slow machine is the slow clock, SET (WLD-170), with no CPU throttle
 const OWN_RATE = { "tools/lite-mode.test.mjs": { clock: "slow", throttle: 0 } };

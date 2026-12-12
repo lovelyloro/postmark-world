@@ -232,8 +232,11 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // digest below by the same masked route (CREATURE_CSS and both of its neighbours untouched).
 // RE-PINNED FOR #5056 (the Telling cards' name buttons): `.wv-pick` and its focus ring, +265 bytes of added lines (119069 -> 119334); tools/viewer-shell-css.test.mjs
 // carries the account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "1f2ffdcd48e6cf68bf0d32936d5f6a0bd316d64796b3e79a01a3ffd96319529b";
-const PINNED_MASKED_STYLE_BYTES = 119334;
+// RE-PINNED FOR POS-1563/a (the walker's route keeps its colour "with contrast protection", Darko 2026-12-12): `.wv-walk-path-halo`
+// and its comment after `.wv-walk-path`, +352 bytes of added lines (119334 -> 119686); tools/viewer-shell-css.test.mjs carries the
+// account and measured the digest below by the same masked route. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "ad4ec134410cc4ca58b4976921d6e379f4eccf30b666257e5af5d778cc086cc5";
+const PINNED_MASKED_STYLE_BYTES = 119686;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

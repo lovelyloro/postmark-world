@@ -31,7 +31,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { walkingLabel, walkingStatus, walkerDestinationName, townRegionMarks } from "../spectator/viewer.mjs";
-import { machinePage, NO_PLAYWRIGHT } from "./page-machine.mjs";
+import { machinePage } from "./page-machine.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -157,8 +157,8 @@ before(async () => {
   browser = await chromium.launch();
   CLEANUP.push(() => browser.close());
 });
-// the shared phrase, so suite.yml refuses a run in which this skipped (page-machine.mjs § NO_PLAYWRIGHT)
-const skipReason = `${NO_PLAYWRIGHT}: the halo over water and the column's destination go unguarded on a rendered page`;
+// suite.yml's own words, written out (page-machine.test.mjs reads them in this source), so CI refuses a run in which this skipped
+const skipReason = "NO PLAYWRIGHT — playwright is absent, so the halo over water and the column's destination go unguarded on a rendered page";
 
 /** The page as the invented walker's household sees it, with the route drawn. Exported shape for the picture setup too. */
 async function openPage(viewport = { width: 1440, height: 900 }) {

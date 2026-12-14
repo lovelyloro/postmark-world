@@ -136,8 +136,21 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // "Amber stays the market default" -> "The market's gold stays the default" (+5). Net +816 (119334 -> 120150); nothing else moved. Measured by a separate
 // one-off route (/var/tmp/pos-1380/measure-style.mjs: each tree's own mountViewer under a stub DOM, the two foreign interpolations masked, hashed), which
 // reproduced 1f2ffdcd…/119334 on main 140c1981 itself; a line diff of the two masked texts is exactly those changes.
-const PINNED_MASKED_STYLE_SHA256 = "791e6713f9c51839236f89086c68e84cae57ec315f484fa968e4077a9d087e79";
-const PINNED_MASKED_STYLE_BYTES = 120150;
+// RE-PINNED FOR #5342 (the Farsighted Flea: the World map zooms without a wheel), knowingly, an INTENDED change to STYLE over train/2026-w52's 119069 (fad76d8d…):
+// two added rules and their comments, nothing removed or moved: `.wv-minimap > svg { touch-action:none; }` after `.wv-minimap`'s own rules (the map takes its
+// own pinch), and `.wv-map-zoom` (the Zoom in / Zoom out pair's own flex group) after `.wv-mapctl-tools`; +498 bytes (119069 -> 119567). The digest below is the
+// one this test's own masked-emission route printed for the branch. (On main, which also carries #5056's +265, the same two rules make 119334 -> 119832.)
+// …AND AGAIN FOR THE #491 REVIEW (2026-12-12): one more added rule, `.wv-map-zoom .ctl[aria-disabled="true"]` (and its :hover), right after
+// `.wv-map-zoom`: the glyph and the ring's border dim at the floor or the ceiling, the focus outline untouched; +203 bytes (119567 -> 119770),
+// nothing removed or moved; the digest is again the one this test's own masked-emission route printed for the branch.
+// RE-PINNED FOR THE #491 CARRY ONTO train/2026-w53 (POS-1616, a merge of lovelyloro's 369da57f into week 53 at 434dbcfd), knowingly: week 53's STYLE
+// (120150, 791e6713…, the account above through POS-1380) plus #491's own three rules and their comments, exactly as accounted just above: the map's
+// `touch-action:none` with its 2-line comment (+303) and the zoom pair's group with its comment and the dimmed-at-the-end rule (+398), +701 in all
+// (120150 -> 120851), nothing else moved. Measured by a separate one-off route (/var/tmp/pos-1616-491/measure-style.mjs: each tree's own mountViewer under
+// a stub DOM, the two foreign interpolations masked, hashed), which reproduced 791e6713…/120150 on week 53's tip 434dbcfd itself; a line diff of the two
+// masked texts is exactly #491's added lines.
+const PINNED_MASKED_STYLE_SHA256 = "86901aee2a4300e8644e1af366310d16f93943008d90a4d5079af8fabcd5239c";
+const PINNED_MASKED_STYLE_BYTES = 120851;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

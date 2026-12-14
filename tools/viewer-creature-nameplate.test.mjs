@@ -234,8 +234,13 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // carries the account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR POS-1380 (the market tier is gold): the market's gold edge on cards, relation lines and attributes, and two comments reworded,
 // net +816 bytes (119334 -> 120150); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "791e6713f9c51839236f89086c68e84cae57ec315f484fa968e4077a9d087e79";
-const PINNED_MASKED_STYLE_BYTES = 120150;
+// RE-PINNED FOR #5342 (the Farsighted Flea): the map's touch-action rule and the zoom pair's group, +498 bytes of added lines over train/2026-w52's 119069 (-> 119567);
+// tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
+// …and +203 for the #491 review's dimmed-at-the-end rule (119567 -> 119770); tools/viewer-shell-css.test.mjs carries the account.
+// RE-PINNED FOR THE #491 CARRY ONTO train/2026-w53 (POS-1616): week 53's 120150 plus #491's three rules and comments, +701 (-> 120851);
+// tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "86901aee2a4300e8644e1af366310d16f93943008d90a4d5079af8fabcd5239c";
+const PINNED_MASKED_STYLE_BYTES = 120851;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

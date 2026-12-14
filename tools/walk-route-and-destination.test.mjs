@@ -290,8 +290,31 @@ test("POS-1563 FIX · near tier, over the river: the household walker's own colo
   const tierNow = () => page.evaluate(() => document.querySelector("#wv-overlay")?.getAttribute("data-tier"));
   for (let i = 0; i < 24 && (await tierNow()) !== "near"; i++) { await page.mouse.wheel(0, -240); await page.waitForTimeout(300); }
   await page.waitForFunction(() => document.querySelector("#wv-overlay")?.getAttribute("data-tier") === "near", null, { timeout: 30_000 });
-  await page.mouse.move(1, 1);
   await page.waitForFunction(() => document.querySelector('#wv-walk-layer .wv-walk-path[data-handle="rig-blue"]'), null, { timeout: 30_000 });
+  // …and whatever the camera did meanwhile, rig-blue's crossing is brought back to the map's middle by the same
+  // gesture, measured again each time, until it holds still: the reading below needs all three crossings on the
+  // screen. One drag computed before the camera had settled left rig-blue off the screen in the full CI suite
+  // (World #498 at 42986890, run 49400753880: rig-blue at x ≈ -1, the other two under the page's own controls).
+  const routeX = () => page.evaluate(() => { const r = document.querySelector('#wv-walk-layer .wv-walk-path[data-handle="rig-blue"]')?.getBoundingClientRect(); return r ? r.x + r.width / 2 : null; });
+  for (let i = 0; i < 5; i++) {
+    const box = await page.locator(".wv-minimap > svg").boundingBox();
+    const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const x = await routeX();
+    if (x === null) break;
+    if (Math.abs(x - mid.x) <= 24) {
+      await page.waitForTimeout(400);
+      const again = await routeX();
+      if (again !== null && Math.abs(again - x) < 1) break;            // centred, and still
+      continue;
+    }
+    const dx = mid.x - x;
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    for (let k = 1; k <= 10; k++) await page.mouse.move(mid.x + dx * k / 10, mid.y);
+    await page.mouse.up();
+    await page.waitForTimeout(600);
+  }
+  await page.mouse.move(1, 1);
   await page.waitForTimeout(1200);
   const HANDLES = ["rig-blue", "rig-teal", "rig-other"];
   const read = await page.evaluate((handles) => {

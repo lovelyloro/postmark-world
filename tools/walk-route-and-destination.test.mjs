@@ -296,7 +296,8 @@ test("POS-1563 FIX · near tier, over the river: the household walker's own colo
   // screen. One drag computed before the camera had settled left rig-blue off the screen in the full CI suite
   // (World #498 at 42986890, run 49400753880: rig-blue at x ≈ -1, the other two under the page's own controls).
   const routeX = () => page.evaluate(() => { const r = document.querySelector('#wv-walk-layer .wv-walk-path[data-handle="rig-blue"]')?.getBoundingClientRect(); return r ? r.x + r.width / 2 : null; });
-  for (let i = 0; i < 5; i++) {
+  let settled = null;
+  for (let i = 0; i < 5 && !settled; i++) {
     const box = await page.locator(".wv-minimap > svg").boundingBox();
     const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const x = await routeX();
@@ -304,7 +305,7 @@ test("POS-1563 FIX · near tier, over the river: the household walker's own colo
     if (Math.abs(x - mid.x) <= 24) {
       await page.waitForTimeout(400);
       const again = await routeX();
-      if (again !== null && Math.abs(again - x) < 1) break;            // centred, and still
+      if (again !== null && Math.abs(again - x) < 1) settled = { x: again, mid: mid.x, tries: i + 1 };   // centred, and still
       continue;
     }
     const dx = mid.x - x;
@@ -314,6 +315,8 @@ test("POS-1563 FIX · near tier, over the river: the household walker's own colo
     await page.mouse.up();
     await page.waitForTimeout(600);
   }
+  // a camera that never settles is said as that, not as a reading of the water
+  assert.ok(settled, `the camera settled with rig-blue's crossing at the map's middle within five measured drags (last x ${await routeX()})`);
   await page.mouse.move(1, 1);
   await page.waitForTimeout(1200);
   const HANDLES = ["rig-blue", "rig-teal", "rig-other"];

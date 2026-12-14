@@ -234,9 +234,13 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // carries the account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR POS-1563/a (the walker's route keeps its colour "with contrast protection", Darko 2026-12-12): `.wv-walk-path-halo`
 // and its comment after `.wv-walk-path`, +352 bytes of added lines (119334 -> 119686); tools/viewer-shell-css.test.mjs carries the
-// account and measured the digest below by the same masked route. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "ad4ec134410cc4ca58b4976921d6e379f4eccf30b666257e5af5d778cc086cc5";
-const PINNED_MASKED_STYLE_BYTES = 119686;
+// account. CREATURE_CSS and both of its neighbours are untouched.
+// RE-PINNED FOR POS-1380 (the market tier is gold): the market's gold edge on cards, relation lines and attributes, and two comments reworded,
+// net +816 bytes (119334 -> 120150); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
+// RE-PINNED FOR THE MERGE OF train/2026-w53 3f60e75e INTO POS-1563 (World #498): POS-1380's 120150 plus the halo rule's +352 = 120502, the train's
+// masked text plus exactly that rule; tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "c9e6e937cd64546fca5040d473c9485c451bc8655e680c7c7412dccedd2a3904";
+const PINNED_MASKED_STYLE_BYTES = 120502;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

@@ -58,11 +58,12 @@
 # and writes the projected takes as acts in the gate's shape, with the projected
 # tree (the takes gone, re-framed so nothing standing moves). It decides
 # nothing and publishes nothing. The grounds read as the last settlement printed
-# them (POS-1628): the complete welcome relation main committed
-# (WORLD/ground-welcomes.json, `{ thing, ground }` pairs), read with the records
-# committed beside it and bound from them against this tree's, so a welcomed mark
-# at zero escrow is not projected as taken, and a welcome this pull request
-# writes for itself counts for nothing.
+# them (POS-1628): at the latest printout reachable from the merge's first
+# parent, the complete welcome relation (WORLD/ground-welcomes.json,
+# `{ thing, ground }` pairs), the records and the households, all read at that
+# printout and bound from them against this tree's, so a welcomed mark at zero
+# escrow is not projected as taken, and a welcome this pull request writes for
+# itself counts for nothing. With no such printout the step cannot project.
 #
 # WHAT IT CANNOT SAY. The households' pending claims are in the store, which a
 # `pull_request` token cannot reach, so nothing is laid as written or withdrawn;

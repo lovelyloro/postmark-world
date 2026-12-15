@@ -143,9 +143,26 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // RE-PINNED FOR THE MERGE OF train/2026-w53 3f60e75e INTO POS-1563 (World #498): both intended changes, POS-1380's gold (120150, 791e6713…)
 // and POS-1563/a's halo rule. Measured by this test's own masked-emission route (/var/tmp/pos-1563-integrate/measure-style.mjs), which reproduced
 // 791e6713…/120150 on the train itself; the merged tree's masked text is the train's plus exactly the halo rule and its two-line comment,
-// +352 (120150 -> 120502), nothing else moved.
-const PINNED_MASKED_STYLE_SHA256 = "c9e6e937cd64546fca5040d473c9485c451bc8655e680c7c7412dccedd2a3904";
-const PINNED_MASKED_STYLE_BYTES = 120502;
+// +352 (120150 -> 120502, c9e6e937…), nothing else moved.
+// RE-PINNED FOR #5342 (the Farsighted Flea: the World map zooms without a wheel), knowingly, an INTENDED change to STYLE over train/2026-w52's 119069 (fad76d8d…):
+// two added rules and their comments, nothing removed or moved: `.wv-minimap > svg { touch-action:none; }` after `.wv-minimap`'s own rules (the map takes its
+// own pinch), and `.wv-map-zoom` (the Zoom in / Zoom out pair's own flex group) after `.wv-mapctl-tools`; +498 bytes (119069 -> 119567). The digest below is the
+// one this test's own masked-emission route printed for the branch. (On main, which also carries #5056's +265, the same two rules make 119334 -> 119832.)
+// …AND AGAIN FOR THE #491 REVIEW (2026-12-12): one more added rule, `.wv-map-zoom .ctl[aria-disabled="true"]` (and its :hover), right after
+// `.wv-map-zoom`: the glyph and the ring's border dim at the floor or the ceiling, the focus outline untouched; +203 bytes (119567 -> 119770),
+// nothing removed or moved; the digest is again the one this test's own masked-emission route printed for the branch.
+// RE-PINNED FOR THE #491 CARRY ONTO train/2026-w53 (POS-1616, a merge of lovelyloro's 369da57f into week 53 at 434dbcfd), knowingly: week 53's STYLE
+// (120150, 791e6713…, the account above through POS-1380) plus #491's own three rules and their comments, exactly as accounted just above: the map's
+// `touch-action:none` with its 2-line comment (+303) and the zoom pair's group with its comment and the dimmed-at-the-end rule (+398), +701 in all
+// (120150 -> 120851), nothing else moved. Measured by a separate one-off route (/var/tmp/pos-1616-491/measure-style.mjs: each tree's own mountViewer under
+// a stub DOM, the two foreign interpolations masked, hashed), which reproduced 791e6713…/120150 on week 53's tip 434dbcfd itself; a line diff of the two
+// masked texts is exactly #491's added lines.
+// RE-PINNED FOR THE MERGE OF train/2026-w53 d6600df1 (#510, the #491 carry) INTO POS-1563 (World #498): both features' STYLE, #491's zoom
+// (120851, 86901aee…, just above) plus POS-1563/a's halo rule and its two-line comment (+352, accounted above). Measured by this test's own
+// masked-emission route (/var/tmp/pos-1563-integrate/measure-style.mjs), which reproduced 86901aee…/120851 on the train at d6600df1 itself;
+// the merged tree's masked text is the train's plus exactly the halo rule, +352 (120851 -> 121203), nothing else moved.
+const PINNED_MASKED_STYLE_SHA256 = "862956cd72e3e62acdba8ffdbbb6b4bf64d21d4f0bd91363639629c20a036b6e";
+const PINNED_MASKED_STYLE_BYTES = 121203;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

@@ -6659,18 +6659,34 @@ export function styleRules(test) {
 export function markTierOf(m, { homes, byId, printed = null }) {
   if (homes.has(m.id)) return "home";
   // THE FOLD'S PRINTED HOME (POS-1628): the fold judged this mark home on ground the page cannot see judged (a welcome the settlement
-  // sealed, WORLD/ground-welcomes.json, or a ground's own consent word; a published mark carries neither). `printed` is read ONLY off the
-  // fold the page draws (§ buildPrintedHomes over `world.marks`), never off a lookup row: the page's index also holds a household's raw
-  // sketchbook rows, whose `tier:` line is the resident's own and states nothing (mark-standing.mjs, 2026-08-12).
+  // sealed, WORLD/ground-welcomes.json, or a ground's own consent word; a published mark carries neither). `printed` is laid ONLY from a
+  // source that carries the fold's own tier (§ printedHomesFrom: the resident's current read, whose records the office serves from the
+  // blessed fold, or the fold the page draws), never off a lookup row: the page's index also holds a household's raw sketchbook rows,
+  // whose `tier:` line is the resident's own and states nothing (mark-standing.mjs, 2026-08-12).
   if (printed?.has(m.id)) return "home";
   return markStanding(byId.get(m.id) ?? m, byId);
 }
 
-/** The ids the fold the page draws printed `home` (POS-1628): its own derived standing, from its published marks only. Pure. */
+/** The ids a fold's own published marks print `home` (POS-1628): its derived standing, never a resident's line. Pure. */
 export function buildPrintedHomes(foldMarks = []) {
   const set = new Set();
   for (const m of foldMarks ?? []) if (m?.id && m.tier === "home") set.add(m.id);
   return set;
+}
+
+/**
+ * WHERE THE PAGE'S PRINTED HOMES COME FROM (POS-1628). Pure.
+ *   · the resident path: the CURRENT read's own `records`. The office serves them from the blessed fold with its canonical tier (office
+ *     src/world.mjs § markRecords, the blessed fold's marks; world2-serve's apex records block, apex-reads § publishedRecordOf), so a read
+ *     with no fold beside it still carries the fold's word. Never the merged index, which also holds the portfolio's raw rows, and never
+ *     another frame's fold (the town's World under a resident's read).
+ *   · otherwise: the fold the page draws (`world.marks`).
+ *   · neither: nothing is printed home, and the walk answers.
+ */
+export function printedHomesFrom({ read = null, fold = null } = {}) {
+  if (read) return { set: buildPrintedHomes(Object.values(read.records ?? {})), from: "read" };
+  if (fold) return { set: buildPrintedHomes(fold.marks ?? []), from: "fold" };
+  return { set: new Set(), from: null };
 }
 /** A mark's icons, the page's: what it is and its states (markIcons) from its class, the page's creature and thing classes and
  *  its stamps (effectiveWeight), plus whatever a page adds for itself (`yours`, `inside`, `ownStake`; a spectator passes none).
@@ -9379,7 +9395,9 @@ export function mountViewer(appEl) {
   let world = null;         // assembled once (crossing-independent)
   let byId = new Map();     // id → folded mark, for cell lookups
   let homeSet = new Set();  // ids that render green on the fold's own word: the sovereigns
-  let printedHomes = new Set();   // ids the fold the page draws printed home (POS-1628): from `world.marks` only, never a lookup row
+  let printedHomes = new Set();   // ids printed home by the fold's own word (POS-1628): the current read's records, or the drawn fold; never a lookup row
+  let printedFrom = null;         // which of the two laid them: "read" | "fold" | null
+  const layPrinted = (src) => { const p = printedHomesFrom(src); printedHomes = p.set; printedFrom = p.from; };
   let mapCtx = null;
   // LITE MODE (WLD-43 part 2; the rule is at LITE, above): decided once at
   // boot, before the map paints, and again whenever the toggle or the bake's
@@ -9500,7 +9518,7 @@ export function mountViewer(appEl) {
   // record still holds, and green still means home.
   function relayOwnRows() {
     const cached = readCache.get(residentStandpointKey(null, state.handle));
-    if (cached) byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen));
+    if (cached) { byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen)); layPrinted({ read: cached }); }
     withTownHouses();
     homeSet = buildHomeSet(allMarks());
   }
@@ -9635,7 +9653,7 @@ export function mountViewer(appEl) {
       // no fold in hand: the resident path. `byId` is filled by the read.
       data.worldState = null;
       world = null;
-      printedHomes = new Set();   // no fold in hand, so nothing printed: a read's rows are not the fold's word
+      if (printedFrom === "fold") layPrinted({});   // the fold that laid them is gone; a read's own are laid where the read lays the index
       pinnedBuiltId = null;
       worldEpoch += 1;
       return;
@@ -9647,7 +9665,8 @@ export function mountViewer(appEl) {
     if (world.heightsUnread) console.warn(`[world] ${world.heightsUnread}`);
     byId = new Map(allMarks().map((m) => [m.id, m]));
     homeSet = buildHomeSet(world.marks);
-    printedHomes = buildPrintedHomes(world.marks);   // the drawn fold's own home tiers (POS-1628), never a lookup row's
+    // the drawn fold's own home tiers (POS-1628); on the resident path the current read's own stand, never another frame's fold over them
+    if (!(onResidentPath() && printedFrom === "read")) layPrinted({ fold: world });
     pinnedBuiltId = null; // the record moved: an open bubble is now stale prose
     worldEpoch += 1;      // and so is every view built against the old one
   }
@@ -18184,11 +18203,11 @@ export function mountViewer(appEl) {
     if (onResidentPath() && state.handle) {
       const cached = readCache.get(residentStandpointKey(null, state.handle));
       if (cached) {
-        byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen)); withTownHouses(); homeSet = buildHomeSet(allMarks());
+        byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen)); layPrinted({ read: cached }); withTownHouses(); homeSet = buildHomeSet(allMarks());
         // the lens turned on before the town's record was in hand (or after it failed): ask for it; it lays your rows when it lands, or says why not
         if (state.outsider && !townSeen) loadTownHouses();
       }
-      else loadResidentRead(null, state.handle).then(() => renderCurrent()).catch(() => {});
+      else { layPrinted({}); loadResidentRead(null, state.handle).then(() => renderCurrent()).catch(() => {}); }   // no read under this lens yet: nothing printed until it lands
     }
     renderCurrent();
   }
@@ -18827,6 +18846,7 @@ export function mountViewer(appEl) {
         // `homeSet` follows from the same set, so green still means home.
         if (readStillWanted({ handle, office: askedOffice, lens: askedLens }, { handle: state.handle, office: officeBase(), lens: !!state.outsider })) {
           byId = residentById(read, mineForSight(askedLens, mineSet.marks, townSeen));
+          layPrinted({ read });  // the read's own records carry the fold's tier (POS-1628); the portfolio's raw rows never do
           loadTownHouses();      // once; fills + repaints when it lands
           loadHands();           // your hands and the ground in reach (LOGOS v2 part 2)
           withTownHouses();      // and at once, when it already has
@@ -19113,6 +19133,7 @@ export function mountViewer(appEl) {
         byId = new Map(world.marks.map((m) => [m.id, m]));
         homeSet = buildHomeSet(world.marks);
       }
+      layPrinted({ fold: world });   // the Spectator's printed homes are the fold's; the last resident's read is not the reader's (POS-1628)
       // ── THE SPECTATOR STANDS WHERE THE CAMERA LOOKS (POS-94 (c); Keemin,
       //    2026-09-18 11:3x: "the Spectator is always in the exterior view —
       //    the camera stays put; its coordinate = the camera's centre") ─────

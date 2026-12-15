@@ -6656,14 +6656,21 @@ export function styleRules(test) {
 /** A mark's tier accent, the page's: green when the fold's `homes` set holds it, else the ONE standing rule over the full mark
  *  (`byId`; FOV marks lack a tier field). Hoisted out of `mountViewer`'s tierOf so the 3D view's pips and nameplates read the
  *  same (WLD-105 A20). */
-export function markTierOf(m, { homes, byId }) {
+export function markTierOf(m, { homes, byId, printed = null }) {
   if (homes.has(m.id)) return "home";
-  const full = byId.get(m.id) ?? m;
-  // THE FOLD'S PRINTED HOME (POS-1628): the fold judged this mark home on ground the page cannot see judged, a welcome the settlement
-  // sealed (WORLD/ground-welcomes.json) or a ground's own consent word, neither of which a published mark carries. Its `tier` is the
-  // fold's derived standing (never a resident's line), so it is the fold's word, read, not a second rule.
-  if (full?.tier === "home") return "home";
-  return markStanding(full, byId);
+  // THE FOLD'S PRINTED HOME (POS-1628): the fold judged this mark home on ground the page cannot see judged (a welcome the settlement
+  // sealed, WORLD/ground-welcomes.json, or a ground's own consent word; a published mark carries neither). `printed` is read ONLY off the
+  // fold the page draws (§ buildPrintedHomes over `world.marks`), never off a lookup row: the page's index also holds a household's raw
+  // sketchbook rows, whose `tier:` line is the resident's own and states nothing (mark-standing.mjs, 2026-08-12).
+  if (printed?.has(m.id)) return "home";
+  return markStanding(byId.get(m.id) ?? m, byId);
+}
+
+/** The ids the fold the page draws printed `home` (POS-1628): its own derived standing, from its published marks only. Pure. */
+export function buildPrintedHomes(foldMarks = []) {
+  const set = new Set();
+  for (const m of foldMarks ?? []) if (m?.id && m.tier === "home") set.add(m.id);
+  return set;
 }
 /** A mark's icons, the page's: what it is and its states (markIcons) from its class, the page's creature and thing classes and
  *  its stamps (effectiveWeight), plus whatever a page adds for itself (`yours`, `inside`, `ownStake`; a spectator passes none).
@@ -9372,6 +9379,7 @@ export function mountViewer(appEl) {
   let world = null;         // assembled once (crossing-independent)
   let byId = new Map();     // id → folded mark, for cell lookups
   let homeSet = new Set();  // ids that render green on the fold's own word: the sovereigns
+  let printedHomes = new Set();   // ids the fold the page draws printed home (POS-1628): from `world.marks` only, never a lookup row
   let mapCtx = null;
   // LITE MODE (WLD-43 part 2; the rule is at LITE, above): decided once at
   // boot, before the map paints, and again whenever the toggle or the bake's
@@ -9627,6 +9635,7 @@ export function mountViewer(appEl) {
       // no fold in hand: the resident path. `byId` is filled by the read.
       data.worldState = null;
       world = null;
+      printedHomes = new Set();   // no fold in hand, so nothing printed: a read's rows are not the fold's word
       pinnedBuiltId = null;
       worldEpoch += 1;
       return;
@@ -9638,6 +9647,7 @@ export function mountViewer(appEl) {
     if (world.heightsUnread) console.warn(`[world] ${world.heightsUnread}`);
     byId = new Map(allMarks().map((m) => [m.id, m]));
     homeSet = buildHomeSet(world.marks);
+    printedHomes = buildPrintedHomes(world.marks);   // the drawn fold's own home tiers (POS-1628), never a lookup row's
     pinnedBuiltId = null; // the record moved: an open bubble is now stale prose
     worldEpoch += 1;      // and so is every view built against the old one
   }
@@ -9730,7 +9740,7 @@ export function mountViewer(appEl) {
   // (markTierOf, above, is the rule: the fold's homes first, then ONE standing rule (tools/mark-standing.mjs): in a parcel's
   // directory → home, via the fold's parent chain — reaches predicated laws with no coordinates, which `sovereign`
   // (geometric) structurally misses. Shared with the 3D view.)
-  function tierOf(m) { return markTierOf(m, { homes: homeSet, byId }); }
+  function tierOf(m) { return markTierOf(m, { homes: homeSet, byId, printed: printedHomes }); }
   // Grey is a fact about the RECORD, not about the reader's lens: this mark sits
   // in your household's draft branch and not in the town's published main.
   const isDraft = (m) => !!m?.id && state.draftIds.has(m.id);

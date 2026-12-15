@@ -138,20 +138,37 @@ test("CONTROL — the standing walk is what is answering, and it can say home", 
 // THE FOLD'S PRINTED HOME (POS-1628)
 // ---------------------------------------------------------------------------
 // A guest's mark the settlement's ground welcome holds home: the fold prints `tier: home`, and the published mark carries no consent
-// map, so the page's own walk cannot see the welcome and would say market. The fold's printed word is green; the walk answers only
-// where the fold printed nothing home. (S232 printed the bottle market for want of the welcome; with POS-1628's carrier the fold prints
-// home, and the page must not repaint it gold.)
+// map, so the page's own walk cannot see the welcome and would say market. The page reads that word from THE FOLD IT DRAWS
+// (`buildPrintedHomes(world.marks)`) and from nothing else: its index also holds a household's raw sketchbook rows (the portfolio
+// door's drafts, residentMineMarks → residentById), and a draft's `tier: home` frontmatter is the resident's own line, which states
+// nothing (mark-standing.mjs, 2026-08-12). So the draft is judged by the walk, and the welcomed guest by the fold.
 const welcomedGuest = { id: "guest/a-welcomed-gift", by: "guest", kind: "sited", at: { x: 0, y: 0 }, extent: { w: 2, h: 2 }, _containedBy: ownParcel.id, tier: "home" };
 const unwelcomedGuest = { ...welcomedGuest, id: "guest/an-unwelcomed-gift", tier: "market" };
+// a household's draft, as the portfolio door hands it: a raw record whose author wrote `tier: home` on another household's ground
+const authoredDraft = { id: "guest/a-draft-that-says-home", by: "guest", kind: "sited", at: { x: 0, y: 5000 }, extent: { w: 2, h: 2 }, _containedBy: spar.id, tier: "home" };
 
-test("POS-1628 · the page reads the fold's printed home for a welcomed guest, and its own walk everywhere else", async () => {
-  const { markTierOf, buildHomeSet } = await viewerModule();
-  const marks = [...MARKS, welcomedGuest, unwelcomedGuest];
-  const ids = new Map(marks.map((m) => [m.id, m]));
-  const homes = buildHomeSet(marks);
-  assert.equal(markStanding(welcomedGuest, ids), "market", "CONTROL: the walk alone cannot see the welcome");
-  assert.equal(markTierOf(welcomedGuest, { homes, byId: ids }), "home");
-  assert.equal(markTierOf({ id: welcomedGuest.id }, { homes, byId: ids }), "home", "a field-of-view entry with no tier reads the full mark's");
-  assert.equal(markTierOf(unwelcomedGuest, { homes, byId: ids }), "market", "printed market stays the walk's answer");
-  assert.equal(markTierOf(offOwnGround, { homes, byId: ids }), "market", "and nothing else turns green");
+test("POS-1628 · the page reads printed home from the fold it draws: a welcomed guest is home, and a draft's own tier line is not, through the portfolio and read path", async () => {
+  const { markTierOf, buildHomeSet, buildPrintedHomes, residentMineMarks, residentById } = await viewerModule();
+  // THE DRAWN FOLD: the town's published marks (world.marks), where the fold printed the welcomed guest home
+  const fold = [...MARKS, { ...welcomedGuest }, { ...unwelcomedGuest }];
+  const printed = buildPrintedHomes(fold);
+  assert.deepEqual([...printed].sort(), [welcomedGuest.id], "only the fold's own home tiers (the sovereign house is the homes set's)");
+  // THE PAGE'S INDEX, as the resident path lays it: the portfolio's rows (drafts first) and the read's records
+  const mine = residentMineMarks({ drafts: [{ ...authoredDraft }], published: [{ ...welcomedGuest, tier: undefined }] });
+  const ids = residentById({ records: Object.fromEntries(MARKS.map((m) => [m.id, m])) }, mine.marks);
+  assert.equal(ids.get(authoredDraft.id).tier, "home", "the draft row reaches the index carrying its authored tier line");
+  const homes = buildHomeSet(fold);
+  assert.equal(markTierOf(ids.get(welcomedGuest.id), { homes, byId: ids, printed }), "home", "the welcomed guest: the fold's printed home");
+  assert.equal(markTierOf({ id: welcomedGuest.id }, { homes, byId: ids, printed }), "home", "a field-of-view entry with no tier, the same");
+  assert.equal(markTierOf(ids.get(authoredDraft.id), { homes, byId: ids, printed }), "market", "the draft's own `tier: home` is not the fold's word");
+  assert.equal(markTierOf(unwelcomedGuest, { homes, byId: ids, printed }), "market", "printed market stays the walk's answer");
+  assert.equal(markTierOf(offOwnGround, { homes, byId: ids, printed }), "market", "and nothing else turns green");
+  assert.equal(markTierOf(ids.get(welcomedGuest.id), { homes, byId: ids }), "market", "CONTROL: with no drawn fold the walk alone cannot see the welcome");
+});
+
+test("POS-1628 · [pin] the page lays its printed homes from the drawn fold only, beside the sovereigns, and tierOf hands them in", () => {
+  assert.match(VIEWER, /printedHomes = buildPrintedHomes\(world\.marks\);/, "laid from the fold the page draws");
+  assert.match(VIEWER, /function tierOf\(m\) \{ return markTierOf\(m, \{ homes: homeSet, byId, printed: printedHomes \}\); \}/);
+  assert.doesNotMatch(VIEWER, /printedHomes = buildPrintedHomes\((?!world\.marks\))/, "never from a lookup row or a read's records");
+  assert.doesNotMatch(VIEWER.slice(VIEWER.indexOf("export function markTierOf"), VIEWER.indexOf("export function buildPrintedHomes")), /\.tier\b/, "markTierOf reads no row's tier");
 });

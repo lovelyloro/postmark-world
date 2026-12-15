@@ -7615,6 +7615,10 @@ ${WV_ENTER_CSS}
    never in the way of a click — the route is a reading, not a target */
 .wv-walk-path { stroke-width:1.5; stroke-opacity:.75; stroke-dasharray:5 4;
   vector-effect:non-scaling-stroke; fill:none; pointer-events:none; }
+/* its halo (POS-1563/a): the same dashes, wider and light, under the route, so a dark route
+   (night-drive blue) keeps its edge over the painted water; the route keeps its own colour */
+.wv-walk-path-halo { stroke:#fbf5e6; stroke-width:4; stroke-opacity:.9; stroke-dasharray:5 4;
+  vector-effect:non-scaling-stroke; fill:none; pointer-events:none; }
 ${PIP_CSS}
 /* the home card on a parcel: the pip stays as the anchor and hit target,
    transparent; the card is what the eye reads. The frame is the HOME light. */
@@ -8855,6 +8859,22 @@ export function walkingLabel(remainingM, etaCrossings) {
   if (remainingM == null || !Number.isFinite(m)) return "on the way";
   const eta = formatEtaCrossings(etaCrossings);
   return `${Math.round(m).toLocaleString()} m to go${eta ? `, ETA ${eta}` : ""}`;
+}
+
+/**
+ * THE WALKING STATUS, WITH WHERE THE WALK IS GOING (POS-1563/b, Darko 2026-12-12: "the resident column's status
+ * reads 'on the way to [destination]' beside the distance and arrival time. The old desk you hid stays hidden").
+ * The name is walkerDestinationName's, the resolver the hidden walk desk used, and the distance and arrival are
+ * walkingLabel's, unchanged beside it. Nothing is guessed: a walk that names a target the page cannot resolve, or a
+ * row with no target and no `toward`, keeps walkingLabel's sentence alone, and never reads "open ground".
+ */
+export function walkingStatus(walker, marks = [], determined = {}) {
+  const label = walkingLabel(walker?.remaining_m, walker?.eta_crossings);
+  const named = walker?.mark_id != null && walker.mark_id !== "";
+  const toward = Number.isFinite(walker?.toward?.x) && Number.isFinite(walker?.toward?.y);
+  if (named ? !markIndex(marks).has(walker.mark_id) : !toward) return label;
+  const to = walkerDestinationName(walker, marks, determined);
+  return label === "on the way" ? `on the way to ${to}` : `on the way to ${to} · ${label}`;
 }
 
 /**
@@ -14575,7 +14595,9 @@ export function mountViewer(appEl) {
   // The line runs from where the walker IS to where they are going, not from
   // where they set out: a reader wants the rest of the journey, and the part
   // already walked is behind them.
-  function walkPathsSVG() {
+  // `drawn` (optional Set): each handle whose route was drawn this pass is added, so the
+  // near/mid body pass can leave out that walker's duplicate pink leg (POS-1563 FIX).
+  function walkPathsSVG(drawn = null) {
     if (!mapCtx || !departures.length) return "";
     const handles = state.whoami?.handles ?? [];
     if (!handles.length) return "";
@@ -14598,8 +14620,15 @@ export function mountViewer(appEl) {
       if (!seg) continue;                                      // all of it is off the sheet
       const a = px(seg.from), b = px(seg.to);
       const colour = faceOf(handle).color ?? "#bfe4c6";
+      // CONTRAST PROTECTION (POS-1563/a, Darko 2026-12-12: "keep the colour that says whose route it is. Where a
+      // colour would vanish over the ground it crosses (blue over water), the line gets an outline or halo in a
+      // contrasting colour"). One light halo, the same line and dash, drawn just under its own route: a dark blue
+      // route stays readable over the painted water, and the route above it keeps the walker's colour and handle.
+      // Decoration only: no handle, hidden from assistive tech, and no pointer (the stylesheet's .wv-walk-path-halo).
+      s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="wv-walk-path-halo" aria-hidden="true"/>`;
       s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="wv-walk-path"`
         + ` stroke="${esc(colour)}" data-handle="${esc(handle)}"/>`;
+      drawn?.add(handle);
     }
     return s;
   }
@@ -14673,7 +14702,9 @@ export function mountViewer(appEl) {
     const bodies = inView.filter((w) => isOwnHandle(w.handle) || pointInDrawnBounds(w, bounds));
     const drawnSet = new Set(bodies);
     // under every body, at both tiers: a route is ground, not a person
-    const paths = residentsOff() ? "" : walkPathsSVG();
+    // `routed`: the handles whose personal route this pass actually drew (POS-1563 FIX)
+    const routed = new Set();
+    const paths = residentsOff() ? "" : walkPathsSVG(routed);
     // …then the TIER. At town width a face is eleven pixels of photograph with
     // its own clip path, and the 09-09 record has 1,550 of them; what a reader
     // at that zoom can actually read is WHERE PEOPLE ARE. So beyond the engine's
@@ -14773,8 +14804,12 @@ export function mountViewer(appEl) {
       // the remaining leg, then the walker on top of it — movers only
       // the leg is a distance and stays true to the ground; the ring at its end
       // is a marker and rides `.ov-s` like the body (#2912 (3))
+      // ONE LINE PER WALK (POS-1563 FIX, lead's read at e746b10c): a walker whose own
+      // personal route was drawn this pass (walkPathsSVG, above) keeps that route in its
+      // own colour, so the public pink line would only paint over it. That one line is
+      // left out; the destination ring stays. With no drawn route, the pink line stays.
       if (moving)
-        s += `<line x1="${now.x}" y1="${now.y}" x2="${dest.x}" y2="${dest.y}" class="wv-walk-leg"/>` +
+        s += (routed.has(w.handle) ? "" : `<line x1="${now.x}" y1="${now.y}" x2="${dest.x}" y2="${dest.y}" class="wv-walk-leg"/>`) +
              `<g transform="translate(${dest.x} ${dest.y})"><g class="ov-s"><circle cx="0" cy="0" r="5" class="wv-walk-dest"/></g></g>`;
       // A HIT HALO, invisible, three times the dot. The visible walker renders
       // at about 7 CSS pixels — a ~3px radius target, and standing residents now
@@ -16682,7 +16717,8 @@ export function mountViewer(appEl) {
     const face = faceOf(handle);
     const moving = w.moving ?? (!w.arrived && !w.standing);
     const things = lines?.things ?? [];
-    const region = moving ? walkingLabel(w.remaining_m, w.eta_crossings) : walkerPlace(w);
+    // while walking, the status names where the walk is going beside its distance and arrival (POS-1563/b)
+    const region = moving ? walkingStatus(w, allMarks(), data?.worldState?.determined ?? {}) : walkerPlace(w);
     // the whole profile (WLD-83): the office's card, read live like the close look
     const card = residentCard(handle);
     const profile = residentProfileView(card, inv, face);

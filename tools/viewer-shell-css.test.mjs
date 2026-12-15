@@ -129,6 +129,10 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // RE-PINNED FOR #5056 (opie: the Telling cards' names are real buttons), knowingly, an INTENDED change to STYLE over main's 119069 (fad76d8d…): two added rules,
 // `.wv-pick` (a bare, unstyled button that inherits the card's type) and `.wv-pick:focus-visible` (its keyboard ring), placed after `.wv-card .cname > .wv-chip`;
 // +265 bytes of added lines (119069 -> 119334), nothing removed or moved. The digest below is the one this test's own masked-emission route printed for the branch.
+// RE-PINNED FOR POS-1563/a (Darko 2026-12-12: the walker's own route colour "with contrast protection"), knowingly, an INTENDED change
+// to STYLE over main's 119334 (1f2ffdcd…): one added rule, `.wv-walk-path-halo` (the light halo under each personal route), with its
+// two-line comment, placed after `.wv-walk-path`; +352 bytes of added lines (119334 -> 119686, ad4ec134…), nothing removed or moved. The digest
+// was the one this test's own masked-emission route printed for the branch (run through run-heavy on c1fd904d + this branch).
 // RE-PINNED FOR POS-1380 (Darko 2026-12-05: "Yellow just gets changed to gold everywhere"), knowingly, an INTENDED change to STYLE over main 140c1981's 119334
 // (1f2ffdcd…): the market's edge in the darker gold its footprint already wears, `color-mix(in srgb, var(--pm-gold) 78%, #000)`, where a market card,
 // relation line or attribute wore --amber-dark. Added after each base rule: a 3-line comment and `.wv-card:where(.t-market)` + `:hover` (480 bytes),
@@ -136,6 +140,10 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // "Amber stays the market default" -> "The market's gold stays the default" (+5). Net +816 (119334 -> 120150); nothing else moved. Measured by a separate
 // one-off route (/var/tmp/pos-1380/measure-style.mjs: each tree's own mountViewer under a stub DOM, the two foreign interpolations masked, hashed), which
 // reproduced 1f2ffdcd…/119334 on main 140c1981 itself; a line diff of the two masked texts is exactly those changes.
+// RE-PINNED FOR THE MERGE OF train/2026-w53 3f60e75e INTO POS-1563 (World #498): both intended changes, POS-1380's gold (120150, 791e6713…)
+// and POS-1563/a's halo rule. Measured by this test's own masked-emission route (/var/tmp/pos-1563-integrate/measure-style.mjs), which reproduced
+// 791e6713…/120150 on the train itself; the merged tree's masked text is the train's plus exactly the halo rule and its two-line comment,
+// +352 (120150 -> 120502, c9e6e937…), nothing else moved.
 // RE-PINNED FOR #5342 (the Farsighted Flea: the World map zooms without a wheel), knowingly, an INTENDED change to STYLE over train/2026-w52's 119069 (fad76d8d…):
 // two added rules and their comments, nothing removed or moved: `.wv-minimap > svg { touch-action:none; }` after `.wv-minimap`'s own rules (the map takes its
 // own pinch), and `.wv-map-zoom` (the Zoom in / Zoom out pair's own flex group) after `.wv-mapctl-tools`; +498 bytes (119069 -> 119567). The digest below is the
@@ -149,8 +157,12 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // (120150 -> 120851), nothing else moved. Measured by a separate one-off route (/var/tmp/pos-1616-491/measure-style.mjs: each tree's own mountViewer under
 // a stub DOM, the two foreign interpolations masked, hashed), which reproduced 791e6713…/120150 on week 53's tip 434dbcfd itself; a line diff of the two
 // masked texts is exactly #491's added lines.
-const PINNED_MASKED_STYLE_SHA256 = "86901aee2a4300e8644e1af366310d16f93943008d90a4d5079af8fabcd5239c";
-const PINNED_MASKED_STYLE_BYTES = 120851;
+// RE-PINNED FOR THE MERGE OF train/2026-w53 d6600df1 (#510, the #491 carry) INTO POS-1563 (World #498): both features' STYLE, #491's zoom
+// (120851, 86901aee…, just above) plus POS-1563/a's halo rule and its two-line comment (+352, accounted above). Measured by this test's own
+// masked-emission route (/var/tmp/pos-1563-integrate/measure-style.mjs), which reproduced 86901aee…/120851 on the train at d6600df1 itself;
+// the merged tree's masked text is the train's plus exactly the halo rule, +352 (120851 -> 121203), nothing else moved.
+const PINNED_MASKED_STYLE_SHA256 = "862956cd72e3e62acdba8ffdbbb6b4bf64d21d4f0bd91363639629c20a036b6e";
+const PINNED_MASKED_STYLE_BYTES = 121203;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

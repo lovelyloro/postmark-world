@@ -1137,11 +1137,13 @@ export function householdKeyGrain(households) {
 }
 
 /**
- * THE FOLD, with the settlement's ground welcomes when it has them (POS-1628). `welcomes` is the carrier document
- * (tools/ground-welcomes.mjs: WORLD/ground-welcomes.json, the welcomes the sealed settlement resolved); absent, the fold is exactly
- * what it was. Present, its bound lines sit beside each named ground's consent map for this fold only (§ overlayGroundWelcomes), so the
- * standing walk, consent and fan-up all read the ground as the settlement did, and nothing is written into any record. The lines that
- * bound and the ones that did not ride the state as `groundWelcomes`, a non-enumerable receipt: world-state.json's bytes do not change.
+ * THE FOLD, with the settlement's ground welcomes when it has them (POS-1628). `welcomes` is `{ pairs, source }`: the complete
+ * effective welcome relation of a sealed printed frame (tools/ground-welcomes.mjs: WORLD/ground-welcomes.json, `[{ thing, ground }]`)
+ * and that frame's own records and household registry (`{ marks, households }`), which the binding is read from and never re-bound
+ * to these records. Absent, the fold is exactly what it was. Present, each ground's effective map sits beside its own consent map for
+ * this fold only (§ overlayGroundWelcomes), so the standing walk, consent and fan-up read the ground as the settlement did, and nothing
+ * is written into any record. What bound, what was resolved away and what did not bind ride the state as `groundWelcomes`, a
+ * non-enumerable receipt: world-state.json's bytes do not change.
  */
 export function fold(args) {
   const welcomes = args?.welcomes ?? null;
@@ -1149,7 +1151,7 @@ export function fold(args) {
   const view = overlayGroundWelcomes(args.marks, welcomes, { households: args.households ?? null });
   try {
     const state = foldInner(args);
-    Object.defineProperty(state, "groundWelcomes", { value: { seal: welcomes.seal, applied: view.applied, unbound: view.unbound }, enumerable: false });
+    Object.defineProperty(state, "groundWelcomes", { value: { applied: view.applied, removed: view.removed, unbound: view.unbound }, enumerable: false });
     return state;
   } finally {
     view.lift();
@@ -2021,11 +2023,13 @@ if (isMain || basename(process.argv[1] ?? "") === "marks-fold.mjs") {
   );
   if (staleRegistry) { console.error(`REFUSING TO FOLD — ${staleRegistry}`); process.exit(1); }
   const households = registryFile?.households ?? null;
-  // THE SETTLEMENT'S GROUND WELCOMES (POS-1628): WORLD/ground-welcomes.json, which the printout writes beside the marks before this
-  // fold. Absent: none, every fold as before. Present and malformed: the fold refuses, rather than print a World without them.
+  // THE SETTLEMENT'S GROUND WELCOMES (POS-1628): WORLD/ground-welcomes.json, the complete effective welcome relation the printout writes
+  // beside the marks it prints, before this fold. Its frame is this tree as printed (the printout's own records and registry, loaded
+  // above), so the CLI names them as the relation's source. Absent: the old World, every fold as before. Present and malformed: the fold
+  // refuses, rather than print a World without them.
   const welcomesPath = opt("--welcomes", join(MARKS_DIR, "..", "ground-welcomes.json"));
   let welcomes = null;
-  try { welcomes = loadGroundWelcomes(welcomesPath); }
+  try { const pairs = loadGroundWelcomes(welcomesPath); if (pairs) welcomes = { pairs, source: { marks, households } }; }
   catch (e) { console.error(`REFUSING TO FOLD — ${e.message}`); process.exit(1); }
   // fanup: legacy is the published default through the SHADOW CYCLE (step-1
   // promotion, 2026-08-18); pass --fanup flow to publish the conserved flow.
@@ -2034,9 +2038,9 @@ if (isMain || basename(process.argv[1] ?? "") === "marks-fold.mjs") {
   const FANUP = opt("--fanup", "legacy");
   const state = fold({ marks, terrain, stakes, prev, tick: TICK, households, fanup: FANUP, welcomes });
   if (state.groundWelcomes) {
-    const { seal, applied, unbound } = state.groundWelcomes;
-    console.error(`[ground-welcomes] ${GROUND_WELCOMES_REL} (${seal.settlement}): ${applied.length} line(s) bound, ${unbound.length} not`
-      + unbound.slice(0, 5).map(({ line, why }) => `\n    ${line.thing} on ${line.ground}: ${why}`).join("") + (unbound.length > 5 ? `\n    … and ${unbound.length - 5} more` : ""));
+    const { applied, removed, unbound } = state.groundWelcomes;
+    console.error(`[ground-welcomes] ${GROUND_WELCOMES_REL}: ${applied.length} welcome(s) bound, ${removed.length} authored welcome(s) resolved away, ${unbound.length} not bound`
+      + unbound.slice(0, 5).map(({ pair, why }) => `\n    ${pair.thing} on ${pair.ground}: ${why}`).join("") + (unbound.length > 5 ? `\n    … and ${unbound.length - 5} more` : ""));
   }
   // THE SHADOW: while legacy publishes, the flow fold runs beside it and says
   // its redistribution OUT LOUD — the settlement journal is the reader. Loud,

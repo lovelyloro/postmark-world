@@ -1,25 +1,25 @@
-// ground-welcomes.test.mjs — POS-1628: the welcomes a settlement sealed reach the World's fold, its printed tier and the takes projection.
+// ground-welcomes.test.mjs — POS-1628 (week 53): the complete effective welcome relation of a sealed printed frame reaches the World's
+// fold, its printed tier and the takes projection, as `[{ thing, ground }]` and nothing else.
 //
-// LAW: WLD-268 (Darko, 2026-12-01), rule 3: "Whenever a thing's ownership passes to another household while it stands on the giving
-// household's ground, it is taken as welcomed on that ground, with no second word"; and a ground holder's spoken welcomed confers standing
-// ("welcomed — conferral: the child stands as the ground's own", LOGOS/the-response-function.md). Wright, POS-1628: "the printed World's
-// tier should carry the settlement's own standing." The office resolves the welcomes (src/ground-welcome.mjs § consentLines); the World
-// carries them in WORLD/ground-welcomes.json and reads them as a transient view (tools/ground-welcomes.mjs).
+// LAW: WLD-268 (Darko, 2026-12-01), rule 3 ("taken as welcomed on that ground, with no second word") and a ground holder's spoken
+// welcome; Wright, POS-1628: "the printed World's tier should carry the settlement's own standing"; Darko, POS-1629/b, 2026-12-15: "Only
+// the thing and ground"; the contract agreed on POS-1629: the file is the COMPLETE effective relation of its sealed printed frame (authored
+// welcomes nobody touched included, a neutral resolved away before encoding), `[]` is a relation and a missing file is the old World,
+// and the binding to the frame is private and captured from that frame, once.
 //
-//   1. a rule-3 SEED and a SPOKEN welcome, through the carrier → the fold → the projected takes: home, and no take, at zero escrow;
-//   2. the bypass (no carrier): market, and both taken, as S232 printed and #515 projected;
-//   3. what defeats a line, so it is never a blanket home: a neutral (null) removes a welcome; the ground's own opposed stays; a different
-//      ground of the same house is not the thing's ground; an amended thing is not the version welcomed; a ground that changed hands;
-//   4. ordinary takes stand beside a welcome: an unwelcomed ✦0 sibling is still taken;
-//   5. the carrier as an input: absent is the old World byte for byte; malformed is refused, never read as empty; a pull request's own
-//      carrier does not count, main's does;
-//   6. the view is transient: no record, authored consent map or world-state.json carries a line, and a seed is never speech;
-//   7. the encoder: provenance kept apart, and a line it cannot bind is never written;
-//   8. the CLI fold reads the carrier from the tree (the printout's road), and the snapshot gate reads it at its base;
-//   9. ANY authored amendment is a new version (the office's POS-1615 binding), not a subset of fields;
-//  10. every printout writes its own seal's carrier, empty when it has none, so a prior settlement's lines never stay active.
+//   1. three positive cases through input → fold → projected takes: an AUTHORED-only welcome, a rule-3 SEED and a SPOKEN welcome, each
+//      home with no take at zero escrow, while an unwelcomed ✦0 sibling is still taken;
+//   2. the bypass (no carrier): the seed and the spoken welcome are market and taken, as S232 and #515 printed them;
+//   3. an explicit neutral against an authored welcome (its pair absent) resolves it away; present-empty differs from absent;
+//   4. controls: an authored opposed stays opposed; the own-household home needs no pair; an authored welcome outside the frame stays;
+//   5. binding: an amended thing, a ground that changed hands and a nearer ground each defeat a pair, and a frame's relation is never
+//      re-bound to a later target;
+//   6. the input: a pull request's own carrier does not count; a malformed carrier or an extra public field is refused on every road;
+//   7. the bytes: exactly two keys, sorted, `[]` for none, no metadata through serialization;
+//   8. the view is transient, and the CLI and the gate roads read it.
 //
-// THE FLIP: drop `welcomes` from takes-projection.mjs's fold (or from marks-fold.mjs's CLI fold) and 1 and 8 red.
+// THE FLIPS (in the lane's record): the projection folding without the relation reds 1; the frame taken from the target reds 5; the
+// removal of unlisted authored welcomes dropped reds 3; the reader accepting an extra key reds 6 and 7.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -50,11 +50,16 @@ const record = ({ kind = "sited", by, tier, at, extent, coords, owned_by, consen
   return `${lines.join("\n")}\n---\n\n${body}\n`;
 };
 
-const BOTTLE = "sol/the-bottle", LOAF = "bird/a-loaf", CRUST = "bird/a-crust", TRAY = "sol/the-tray", YARD = "neth/the-yard";
-const HOUSEHOLDS = { sol: "hh:sol", dom: "hh:dom", neth: "hh:neth", bird: "hh:bird", nell: "hh:neth" };
+const BOTTLE = "sol/the-bottle", LOAF = "bird/a-loaf", CRUST = "bird/a-crust", BENCH = "wren/a-bench", JAR = "sol/a-jar";
+const TRAY = "sol/the-tray", YARD = "neth/the-yard";
+const HOUSEHOLDS = { sol: "hh:sol", dom: "hh:dom", neth: "hh:neth", bird: "hh:bird", wren: "hh:wren", nell: "hh:neth" };
+// the relation the printout would write for this frame: the seed (the bottle given in place), the spoken welcome (the loaf) and the
+// authored welcome nobody touched (the bench), all three; the crust has no welcome
+const RELATION = [{ thing: BOTTLE, ground: TRAY }, { thing: LOAF, ground: YARD }, { thing: BENCH, ground: YARD }];
 
 // main: the town's frame and limen's staked district; Sol's tray (a parcel) holding the bottle Sol made and gave to dom in place (rule 3,
-// no registry row, like the real one); Neth's yard (a parcel) holding Bird's loaf and Bird's crust (commons rows), all at zero escrow.
+// no registry row) and Sol's own jar; Neth's yard (a parcel) whose own map welcomes Wren's bench, holding Bird's loaf and crust and the
+// bench (commons rows), all at zero escrow.
 function fixture(t) {
   const repo = mkdtempSync(join(tmpdir(), "postmark-ground-welcomes-test-"));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
@@ -64,21 +69,22 @@ function fixture(t) {
   for (const file of readdirSync(HERE)) if (file.endsWith(".mjs") && !file.endsWith(".test.mjs")) cpSync(join(HERE, file), join(repo, "tools", file));
   put(".gitignore", "tools/\n");
   put("WORLD/skeleton.json", JSON.stringify({ features: [], physics_registry: {} }, null, 2));
-  put("WORLD/households.json", JSON.stringify({ households: HOUSEHOLDS }, null, 2) + "\n");
+  const households = (map) => put("WORLD/households.json", JSON.stringify({ households: map }, null, 2) + "\n");
+  households(HOUSEHOLDS);
   put("WORLD/marks/let-there-be-light/mark.md", record({ by: "the-town", tier: "constitution", at: { x: 0, y: 0 }, extent: { w: 320000, h: 320000 }, coords: "relative", body: "the frame" }));
   const d = "WORLD/marks/let-there-be-light/the-district";
   put(`${d}/mark.md`, record({ by: "limen", at: { x: 1000, y: 2000 }, extent: { w: 3000, h: 3000 }, body: "a district" }));
+  const yard = (consent = { [BENCH]: "welcomed" }) => put(`${d}/the-yard/mark.md`, record({ kind: "parcel", by: "neth", at: { x: 300, y: 300 }, extent: { w: 40, h: 40 }, consent, body: "Neth's yard" }));
   const paths = {
     tray: put(`${d}/the-tray/mark.md`, record({ kind: "parcel", by: "sol", at: { x: -100, y: -50 }, extent: { w: 40, h: 40 }, body: "Sol's tray" })),
     bottle: put(`${d}/the-tray/the-bottle/mark.md`, record({ kind: "thing", by: "sol", owned_by: "dom", at: { x: 2, y: 3 }, extent: { w: 1, h: 1 }, body: "a bottle, given in place" })),
-    yard: put(`${d}/the-yard/mark.md`, record({ kind: "parcel", by: "neth", at: { x: 300, y: 300 }, extent: { w: 40, h: 40 }, body: "Neth's yard" })),
+    jar: put(`${d}/the-tray/a-jar/mark.md`, record({ kind: "thing", by: "sol", at: { x: -6, y: 3 }, extent: { w: 1, h: 1 }, body: "Sol's own jar" })),
+    yard: yard(),
     loaf: put(`${d}/the-yard/a-loaf/mark.md`, record({ by: "bird", at: { x: -5, y: 4 }, extent: { w: 1, h: 1 }, body: "a loaf" })),
     crust: put(`${d}/the-yard/a-crust/mark.md`, record({ by: "bird", at: { x: 6, y: -4 }, extent: { w: 1, h: 1 }, body: "a crust" })),
+    bench: put(`${d}/the-yard/a-bench/mark.md`, record({ by: "wren", at: { x: 0, y: 12 }, extent: { w: 2, h: 1 }, body: "a bench" })),
   };
-  put("WORLD/settlement-publications.json", JSON.stringify({ version: 1, published: {
-    [LOAF]: { household: "bird", path: paths.loaf, class: "commons" },
-    [CRUST]: { household: "bird", path: paths.crust, class: "commons" },
-  } }, null, 2) + "\n");
+  put("WORLD/settlement-publications.json", JSON.stringify({ version: 1, published: Object.fromEntries([LOAF, CRUST, BENCH].map((id) => [id, { household: id.split("/")[0], path: paths[id.split("/")[1].replace(/^an?-/, "")], class: "commons" }])) }, null, 2) + "\n");
   const stakes = [{ holder: "s", mark: "limen/the-district", n: 2, weight: 2 }];
   const foldCli = (extra = []) => {
     const path = join(repo, ".git", "fixture-stakes.json");
@@ -87,211 +93,171 @@ function fixture(t) {
   };
   const commit = (msg) => { git("add", "-A"); git("-c", "user.name=fixture", "-c", "user.email=fixture@test.invalid", "commit", "-q", "-m", msg); return git("rev-parse", "HEAD"); };
   const records = () => loadMarks(join(repo, "WORLD", "marks"));
-  // the carrier the printout would write for these lines, by the World's own encoder over the printed records
-  const carrier = (lines, { seeds = [[BOTTLE, TRAY]], spoken = [[LOAF, "hh:neth", "welcomed"]] } = {}) => encodeGroundWelcomes({
-    seal: { settlement: "S900", snapshot: "77", digest: "sha256:fixture" },
-    lines: new Map(Object.entries(lines)),
-    welcomes: {
-      seeds: new Map(seeds.map(([thing, ground]) => [thing, { thing, ground, status: "proved", live: true }])),
-      spoken: new Map(spoken.map(([thing, hh, stance]) => [thing, new Map([[hh, { stance }]])])),
-    },
-    versions: new Map([[BOTTLE, { current: { id: "4711" } }], [LOAF, { current: { id: "4712" } }]]),
-    marks: records(), households: HOUSEHOLDS,
-  });
-  const WELCOMED = { [TRAY]: { [BOTTLE]: "welcomed" }, [YARD]: { [LOAF]: "welcomed" } };
-  const writeCarrier = (doc) => put(GROUND_WELCOMES_REL, serializeGroundWelcomes(doc));
+  const writeCarrier = (pairs) => put(GROUND_WELCOMES_REL, serializeGroundWelcomes(pairs));
   git("init", "-q", "-b", "main");
   const first = foldCli();
   if (first.status !== 0) throw new Error(`the fixture's main does not fold: ${first.stderr}`);
   const main = commit("main");
-  return { repo, git, put, paths, stakes, foldCli, commit, records, carrier, WELCOMED, writeCarrier, main };
+  return { repo, git, put, paths, yard, households, stakes, foldCli, commit, records, writeCarrier, main };
 }
 
 const tiers = (state, ...ids) => ids.map((id) => state.marks.find((m) => m.id === id)?.tier ?? "(gone)");
-const foldOf = (f, welcomes = null, marks = f.records()) => fold({ marks, terrain: { features: [] }, stakes: f.stakes, households: HOUSEHOLDS, welcomes });
+// a fold of this tree with a relation whose frame is `source` (default: this tree itself, as the printout's own fold)
+const foldOf = (f, pairs = null, { marks = f.records(), source = null, households = HOUSEHOLDS } = {}) =>
+  fold({ marks, terrain: { features: [] }, stakes: f.stakes, households, welcomes: pairs ? { pairs, source: source ?? { marks, households } } : null });
 const takenIds = (out) => out.acts.unpublished.map((r) => r.id).sort();
+// the printout's commit: the relation written beside the records it was printed with, then folded by the CLI
+const printout = (f, pairs, msg = "the settlement's printout") => { f.writeCarrier(pairs); const r = f.foldCli(); assert.equal(r.status, 0, r.stderr); return f.commit(msg); };
 
-test("1 · a rule-3 SEED and a SPOKEN welcome, through the carrier, the fold and the projected takes: home, and no take, at zero escrow", (t) => {
+test("1 · authored-only, seed and spoken welcomes through the relation, the fold and the projected takes: home, and no take, at zero escrow", (t) => {
   const f = fixture(t);
-  f.writeCarrier(f.carrier(f.WELCOMED));
-  const withCarrier = f.commit("the settlement's printout, with the welcomes it sealed");
-  const doc = groundWelcomesAt(f.repo, withCarrier);
-  assert.deepEqual(doc.lines.map((l) => [l.thing, l.seed, l.spoken]), [[LOAF, false, "welcomed"], [BOTTLE, true, null]], "the seed and the spoken word, kept apart");
-  const state = foldOf(f, doc);
-  assert.deepEqual(tiers(state, BOTTLE, LOAF, CRUST), ["home", "home", "market"]);
-  assert.equal(state.groundWelcomes.applied.length, 2);
-  // the projection, at main's escrow and main's welcomes: neither welcomed thing is taken; the unwelcomed crust still is (4)
-  const out = projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: withCarrier });
-  assert.deepEqual(takenIds(out), [CRUST]);
-  assert.deepEqual(out.report.welcomes, { at: withCarrier, seal: "S900", bound: 2, unbound: 0 });
+  const base = printout(f, RELATION);
+  const state = foldOf(f, groundWelcomesAt(f.repo, base));
+  assert.deepEqual(tiers(state, BENCH, BOTTLE, LOAF, CRUST), ["home", "home", "home", "market"], "authored, seed and spoken: home; the crust has no welcome");
+  assert.deepEqual([state.groundWelcomes.applied.length, state.groundWelcomes.removed.length, state.groundWelcomes.unbound.length], [3, 0, 0]);
+  const out = projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: base });
+  assert.deepEqual(takenIds(out), [CRUST], "the welcomed take nothing; the unwelcomed ✦0 crust is still taken");
+  assert.deepEqual(out.report.welcomes, { at: base, pairs: 3, bound: 3, removed: 0, unbound: 0 });
 });
 
-test("2 · the bypass: no carrier reproduces S232 and #515 — market, and the bottle and the loaf projected as taken", (t) => {
+test("2 · the bypass: no relation reproduces S232 and #515 — the seed and the spoken welcome read market and are taken; the authored bench reads its own map", (t) => {
   const f = fixture(t);
-  const state = foldOf(f, null);
-  assert.deepEqual(tiers(state, BOTTLE, LOAF), ["market", "market"]);
+  assert.deepEqual(tiers(foldOf(f, null), BOTTLE, LOAF, BENCH), ["market", "market", "home"]);
   const out = projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: f.main });
   assert.deepEqual(takenIds(out), [LOAF, CRUST, BOTTLE].sort());
   assert.equal(out.acts.unpublished.find((r) => r.id === BOTTLE).why, "unregistered-commons-unbacked", "the bottle's reason, as #515 reported it");
   assert.equal(out.report.welcomes, null);
 });
 
-test("3 · never a blanket home: a neutral, the ground's own opposed, a different ground of the house, an amended thing and a ground that changed hands each defeat a line", (t) => {
+test("3 · an explicit neutral resolves an authored welcome away; present-empty is a relation and absent is the old World", (t) => {
   const f = fixture(t);
-  // a NEUTRAL (null) removes a welcome the ground's own map authored
-  f.put(f.paths.yard, record({ kind: "parcel", by: "neth", at: { x: 300, y: 300 }, extent: { w: 40, h: 40 }, consent: { [LOAF]: "welcomed" }, body: "Neth's yard" }));
-  assert.deepEqual(tiers(foldOf(f, null), LOAF), ["home"], "authored, the loaf stands home");
-  assert.deepEqual(tiers(foldOf(f, f.carrier({ [YARD]: { [LOAF]: null } }, { spoken: [[LOAF, "hh:neth", "neutral"]] })), LOAF), ["market"], "the holder's later neutral removes it");
-  // the ground's own OPPOSED stays opposed: the line does not bind, and the loaf is returned, as the opposed word does
-  f.put(f.paths.yard, record({ kind: "parcel", by: "neth", at: { x: 300, y: 300 }, extent: { w: 40, h: 40 }, consent: { [LOAF]: "opposed" }, body: "Neth's yard" }));
-  const opposed = foldOf(f, f.carrier(f.WELCOMED));
+  // the holder's later neutral: the printout's relation leaves the bench out, though the yard's own map still welcomes it
+  const neutral = printout(f, RELATION.filter((p) => p.thing !== BENCH), "a printout whose settlement resolved the bench neutral");
+  const state = foldOf(f, groundWelcomesAt(f.repo, neutral));
+  assert.deepEqual(tiers(state, BENCH, LOAF), ["market", "home"]);
+  assert.deepEqual(state.groundWelcomes.removed, [{ thing: BENCH, ground: YARD }]);
+  assert.equal(readFileSync(join(f.repo, f.paths.yard), "utf8").includes(`"${BENCH}":"welcomed"`), true, "the yard's own record still says what it said");
+  assert.ok(takenIds(projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: neutral })).includes(BENCH), "and the rule takes the bench at ✦0");
+  // present and empty: no effective welcome in the frame, the authored one included
+  assert.deepEqual(tiers(foldOf(f, []), BENCH, BOTTLE, LOAF), ["market", "market", "market"]);
+  // absent: the old World, the yard's own map
+  assert.deepEqual(tiers(foldOf(f, null), BENCH), ["home"]);
+});
+
+test("4 · controls: an authored opposed stays opposed, the own-household home needs no pair, and an authored welcome outside the frame stays", (t) => {
+  const f = fixture(t);
+  // OPPOSED: the yard's own map opposes the loaf; a pair for it does not overrule that, and the loaf is returned as the word says
+  f.yard({ [BENCH]: "welcomed", [LOAF]: "opposed" });
+  const opposed = foldOf(f, RELATION);
   assert.notEqual(tiers(opposed, LOAF)[0], "home");
   assert.match(opposed.groundWelcomes.unbound.map((u) => u.why).join("|"), /opposes the thing/);
-  f.put(f.paths.yard, record({ kind: "parcel", by: "neth", at: { x: 300, y: 300 }, extent: { w: 40, h: 40 }, body: "Neth's yard" }));
-  // a DIFFERENT GROUND of the same house: Nell (Neth's household) holds a second parcel; a line written there is not the loaf's ground
-  f.put("WORLD/marks/let-there-be-light/the-district/nells-plot/mark.md", record({ kind: "parcel", by: "nell", at: { x: 600, y: 600 }, extent: { w: 20, h: 20 }, body: "Nell's plot" }));
-  const elsewhere = foldOf(f, f.carrier({ "nell/nells-plot": { [LOAF]: "welcomed" } }));
-  assert.equal(elsewhere.groundWelcomes.applied.length, 1, "the line binds to its own ground");
-  assert.deepEqual(tiers(elsewhere, LOAF), ["market"], "and the loaf's nearest ground is Neth's yard, whose map says nothing");
-  // an AMENDED thing is not the version welcomed (an amendment reopens every word, WLD-268)
-  const doc = f.carrier(f.WELCOMED);
+  f.yard();
+  // OWN HOUSEHOLD: Sol's jar on Sol's tray is home with no pair, under an empty relation too
+  assert.deepEqual(tiers(foldOf(f, []), JAR), ["home"]);
+  // OUTSIDE THE FRAME: a later tree welcomes a new guest's mark in the yard's map; the frame neither held the mark nor the word, so it stays
+  const frame = f.records();
+  f.put("WORLD/marks/let-there-be-light/the-district/the-yard/a-kite/mark.md", record({ by: "wren", at: { x: 10, y: -10 }, extent: { w: 1, h: 1 }, body: "a kite" }));
+  f.yard({ [BENCH]: "welcomed", "wren/a-kite": "welcomed" });
+  const later = foldOf(f, [], { source: { marks: frame, households: HOUSEHOLDS } });
+  assert.deepEqual(tiers(later, "wren/a-kite", BENCH), ["home", "market"], "the kite's welcome is outside the frame; the bench's was in it, and resolved");
+});
+
+test("5 · binding from the frame, once: an amended thing, a ground that changed hands and a nearer ground each defeat a pair, and a frame is never re-bound to a later target", (t) => {
+  const f = fixture(t);
+  const base = printout(f, RELATION);
+  const pairs = groundWelcomesAt(f.repo, base);
+  const frame = { marks: exportSnapshot(f.repo, base).marks, households: HOUSEHOLDS };
+  // AMENDED: a pull request rewrites the bottle's body
   f.put(f.paths.bottle, record({ kind: "thing", by: "sol", owned_by: "dom", at: { x: 2, y: 3 }, extent: { w: 1, h: 1 }, body: "a bottle, relabelled" }));
-  const amended = foldOf(f, doc);
+  const amended = foldOf(f, pairs, { source: frame });
   assert.deepEqual(tiers(amended, BOTTLE, LOAF), ["market", "home"]);
-  assert.deepEqual(amended.groundWelcomes.unbound.map((u) => [u.line.thing, u.why]), [[BOTTLE, "the thing is not the version the welcome was resolved for"]]);
-  // a ground that CHANGED HANDS: the line was resolved for hh:neth's yard
-  const sold = fold({ marks: f.records(), terrain: { features: [] }, stakes: f.stakes, households: { ...HOUSEHOLDS, neth: "hh:someone-else" }, welcomes: doc });
+  assert.deepEqual(amended.groundWelcomes.unbound.map((u) => [u.pair.thing, u.why]), [[BOTTLE, "the thing is not the version its frame held"]]);
+  // NEVER RE-BOUND: the same pairs taken with the TARGET as their frame would wrongly bind the amended bottle
+  assert.deepEqual(tiers(foldOf(f, pairs), BOTTLE), ["home"], "CONTROL: re-binding to the target is exactly the mistake the frame prevents");
+  const pr = f.commit("a pull request that relabels the bottle");
+  assert.ok(takenIds(projectTakes({ repo: f.repo, ref: pr, stakes: f.stakes, welcomesAt: base })).includes(BOTTLE), "the projection binds against the base's frame");
+  // CHANGED HANDS: the yard's holder is another household in the target
+  const sold = foldOf(f, pairs, { source: frame, households: { ...HOUSEHOLDS, neth: "hh:someone-else" } });
   assert.deepEqual(tiers(sold, LOAF), ["market"]);
-  assert.match(sold.groundWelcomes.unbound.find((u) => u.line.thing === LOAF).why, /held by hh:someone-else, not hh:neth/);
+  assert.match(sold.groundWelcomes.unbound.find((u) => u.pair.thing === LOAF).why, /held by hh:someone-else here, not hh:neth as in its frame/);
+  // A NEARER GROUND: Neth builds a shed around the loaf, inside the yard; the loaf's nearest ground is the shed now, whose map is silent
+  f.put("WORLD/marks/let-there-be-light/the-district/the-yard/the-shed/mark.md", record({ by: "neth", at: { x: -5, y: 4 }, extent: { w: 4, h: 4 }, body: "a shed" }));
+  const nearer = foldOf(f, pairs, { source: frame });
+  assert.ok(nearer.groundWelcomes.applied.some((p) => p.thing === LOAF), "the pair still binds to the yard");
+  assert.deepEqual(tiers(nearer, LOAF), ["market"], "and the walk stops at the shed, which says nothing");
 });
 
-test("5 · the carrier as an input: absent is the old World byte for byte, malformed is refused, and a pull request's own carrier does not count", (t) => {
+test("6 · the input: a pull request's own carrier does not count, and a malformed carrier or an extra public field is refused on every road", (t) => {
   const f = fixture(t);
-  const plain = fold({ marks: f.records(), terrain: { features: [] }, stakes: f.stakes, households: HOUSEHOLDS });
-  assert.equal(JSON.stringify(foldOf(f, null)), JSON.stringify(plain), "no carrier: the fold is what it was");
-  assert.equal(loadGroundWelcomes(join(f.repo, GROUND_WELCOMES_REL)), null);
-  assert.equal(groundWelcomesAt(f.repo, f.main), null);
-  // malformed, each refused by name
-  const good = JSON.parse(serializeGroundWelcomes(f.carrier(f.WELCOMED)));
-  for (const [why, doc] of [
-    ["version", { ...good, version: 2 }],
-    ["format", { ...good, format: "something-else" }],
-    ["record", { ...good, lines: [{ ...good.lines[0], record: "nope" }] }],
-    ["word", { ...good, lines: [{ ...good.lines[0], word: "home" }] }],
-    ["a second line", { ...good, lines: [good.lines[0], good.lines[0]] }],
-  ]) assert.throws(() => readGroundWelcomes(doc), (e) => e instanceof GroundWelcomesError && e.message.includes(why), why);
-  assert.throws(() => readGroundWelcomes("{ not json"), GroundWelcomesError);
-  f.put(GROUND_WELCOMES_REL, "{ not json\n");
-  const refused = f.foldCli();
-  assert.equal(refused.status, 1, "the CLI fold refuses a malformed carrier rather than print a World without it");
-  assert.match(refused.stderr, /REFUSING TO FOLD — WORLD\/ground-welcomes\.json: not JSON/);
-  const broken = f.commit("a pull request that breaks the carrier");
-  assert.throws(() => projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: broken }), /could not project: the ground welcomes at [0-9a-f]+ could not be read/);
-  // a pull request that writes ITSELF a welcome: the projection reads main's carrier (none), so the bottle is still taken
-  f.writeCarrier(f.carrier(f.WELCOMED));
+  // a pull request that writes ITSELF a relation: the projection reads the base's (none), so the bottle is still taken
+  f.writeCarrier(RELATION);
   f.commit("a pull request that welcomes its own marks");
-  const own = projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: f.main });
-  assert.ok(takenIds(own).includes(BOTTLE), "a welcome the pull request invents is not main's");
+  assert.ok(takenIds(projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: f.main })).includes(BOTTLE), "a relation the pull request invents is not the base's");
+  // an extra public field, each refused by name
+  for (const [why, doc] of [
+    ["carries", [{ thing: BOTTLE, ground: TRAY, seed: true }]],
+    ["carries", [{ thing: BOTTLE }]],
+    ["not an array", { pairs: RELATION }],
+    ["listed twice", [RELATION[0], RELATION[0]]],
+    ["does not welcome itself", [{ thing: TRAY, ground: TRAY }]],
+    ["mark ids", [{ thing: 7, ground: TRAY }]],
+  ]) assert.throws(() => readGroundWelcomes(JSON.stringify(doc)), (e) => e instanceof GroundWelcomesError && e.message.includes(why), why);
+  assert.throws(() => readGroundWelcomes("[ not json"), GroundWelcomesError);
+  // on the CLI, the projection and the gate
+  f.put(GROUND_WELCOMES_REL, JSON.stringify([{ thing: BOTTLE, ground: TRAY, household: "hh:sol" }]) + "\n");
+  const refused = f.foldCli();
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /REFUSING TO FOLD — WORLD\/ground-welcomes\.json: pair 1 carries \["ground","household","thing"\]/);
+  const broken = f.commit("a base whose carrier carries a household");
+  assert.throws(() => projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: broken }), /could not project: the ground welcomes at [0-9a-f]+ could not be read: .*pair 1 carries/);
+  const dir = mkdtempSync(join(tmpdir(), "postmark-ground-welcomes-gate-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "before.json"), JSON.stringify(exportSnapshot(f.repo, broken)));
+  writeFileSync(join(dir, "after.json"), JSON.stringify(exportSnapshot(f.repo)));
+  assert.throws(() => harmGateOnSnapshots({ repo: f.repo, before: join(dir, "before.json"), after: join(dir, "after.json"), acts: {}, stakes: f.stakes, lint: false }), /could not gate: WORLD\/ground-welcomes\.json: pair 1 carries/);
+  assert.equal(loadGroundWelcomes(join(dir, "nothing-here.json")), null, "a missing carrier is the old World, not an error");
 });
 
-test("6 · the view is transient: no record, authored consent map or world-state.json carries a line, and a seed never becomes anyone's speech", (t) => {
+test("7 · the bytes: exactly the two public keys, sorted, one pair a line, [] for none, and no metadata through serialization", () => {
+  const text = serializeGroundWelcomes([{ thing: "b/2", ground: "z/9" }, { thing: "a/1", ground: "a/0" }]);
+  assert.equal(text, `[\n {"thing":"a/1","ground":"a/0"},\n {"thing":"b/2","ground":"z/9"}\n]\n`);
+  assert.equal(serializeGroundWelcomes([]), "[]\n");
+  for (const pair of JSON.parse(text)) assert.deepEqual(Object.keys(pair), ["thing", "ground"]);
+  assert.throws(() => encodeGroundWelcomes([{ thing: "a/1", ground: "a/0", claim: "4711" }]), /a pair is \{ thing, ground \} and nothing else/, "a field the encoder is handed is refused, never dropped silently");
+  assert.deepEqual(readGroundWelcomes(text), encodeGroundWelcomes(JSON.parse(text)));
+  assert.ok(Object.isFrozen(encodeGroundWelcomes([])));
+});
+
+test("8 · the view is transient, and the CLI and the gate roads read it", (t) => {
   const f = fixture(t);
-  const doc = f.carrier(f.WELCOMED);
   const marks = f.records();
   const tray = marks.find((m) => m.id === TRAY);
-  const state = foldOf(f, doc, marks);
+  const state = foldOf(f, RELATION, { marks });
   assert.deepEqual(tiers(state, BOTTLE), ["home"]);
   assert.equal(tray.consent, undefined, "the tray's authored map is untouched");
   assert.ok(marks.every((m) => !Object.getOwnPropertySymbols(m).includes(EFFECTIVE_CONSENT)), "the view is lifted when the fold returns");
   assert.doesNotMatch(JSON.stringify(state), /"consent"/, "the printed state carries no consent line");
   assert.equal(Object.keys(state).includes("groundWelcomes"), false, "the receipt is not part of the printed bytes");
-  // the overlay on its own: while held, the ground reads the welcome; lifted, it reads its authored word again
-  const view = overlayGroundWelcomes(marks, doc, { households: HOUSEHOLDS });
+  const view = overlayGroundWelcomes(marks, { pairs: RELATION, source: { marks, households: HOUSEHOLDS } }, { households: HOUSEHOLDS });
   assert.deepEqual(tray[EFFECTIVE_CONSENT], { [BOTTLE]: "welcomed" });
-  assert.equal(JSON.stringify(tray).includes("welcomed"), false);
   view.lift();
   assert.equal(tray[EFFECTIVE_CONSENT], undefined);
-  // the seed is provenance: its line says seed, says no spoken word, and nothing is written for the holder
-  const seedLine = doc.lines.find((l) => l.thing === BOTTLE);
-  assert.equal(seedLine.seed, true);
-  assert.equal(seedLine.spoken, null);
-  assert.equal(readFileSync(join(f.repo, f.paths.tray), "utf8").includes("consent"), false, "no mark.md gained a consent line");
-});
-
-test("7 · the encoder: the printout's lines become bound lines; one it cannot bind is never written", (t) => {
-  const f = fixture(t);
-  const doc = f.carrier(f.WELCOMED);
-  const bottle = f.records().find((m) => m.id === BOTTLE);
-  const line = doc.lines.find((l) => l.thing === BOTTLE);
-  assert.deepEqual({ ...line }, { ground: TRAY, holder: "hh:sol", thing: BOTTLE, word: "welcomed", record: recordVersion(bottle), claim: "4711", seed: true, spoken: null });
-  assert.equal(readGroundWelcomes(serializeGroundWelcomes(doc)).lines.length, 2, "the bytes read back whole");
-  assert.throws(() => f.carrier({ "nobody/a-ground": { [BOTTLE]: "welcomed" } }), /the printed tree holds no ground nobody\/a-ground/);
-  assert.throws(() => f.carrier({ [TRAY]: { "nobody/a-thing": "welcomed" } }), /the printed tree holds no thing nobody\/a-thing/);
-  // the version digest reads the same off a snapshot export's record (the projection's and the gate's input) as off the loader's
-  const exported = exportSnapshot(f.repo).marks.find((m) => m.id === BOTTLE);
-  assert.equal(recordVersion(exported), recordVersion(bottle));
-  assert.equal(effectiveConsent(f.records(), doc, { households: HOUSEHOLDS }).applied.length, 2);
-  // and a second fold over the same records (the CLI's shadow) binds the same lines: a fold leaves nothing that moves a version
-  const marks = f.records();
-  foldOf(f, doc, marks);
-  assert.equal(foldOf(f, doc, marks).groundWelcomes.applied.length, 2);
-});
-
-test("9 · ANY authored amendment is a new version (POS-1615's binding): a changed date, a class's value or a new field each unbind the line", (t) => {
-  const f = fixture(t);
-  const doc = f.carrier(f.WELCOMED);
-  const bottleAs = (extra) => `---\nkind: thing\nby: sol\ndate: ${extra.date ?? "2026-07-28"}\nat: { x: 2, y: 3 }\nextent: { w: 1, h: 1 }\nowned_by: dom\n${extra.more ?? ""}---\n\na bottle, given in place\n`;
-  assert.deepEqual(tiers(foldOf(f, doc), BOTTLE), ["home"], "the welcomed version");
-  for (const [what, extra] of [["a changed date", { date: "2026-12-01" }], ["a value", { more: "value: corked\n" }], ["a new requires", { more: "requires: a-key\n" }]]) {
-    f.put(f.paths.bottle, bottleAs(extra));
-    const amended = foldOf(f, doc);
-    assert.deepEqual(tiers(amended, BOTTLE), ["market"], what);
-    assert.equal(amended.groundWelcomes.unbound[0]?.why, "the thing is not the version the welcome was resolved for", what);
-  }
-  // the same words written back are the same version again
-  f.put(f.paths.bottle, bottleAs({}));
-  assert.deepEqual(tiers(foldOf(f, doc), BOTTLE), ["home"]);
-});
-
-test("10 · every printout writes its own seal's carrier, EMPTY when it has no welcomes: a prior settlement's lines never stay active", (t) => {
-  const f = fixture(t);
-  f.writeCarrier(f.carrier(f.WELCOMED));
-  f.foldCli();
-  f.commit("S900's printout, with two welcomes");
-  // the next settlement resolved none (or sealed before it recorded welcomes): its printout writes an empty carrier under its own seal
-  const empty = encodeGroundWelcomes({ seal: { settlement: "S901", snapshot: "78", digest: "sha256:next" }, lines: new Map(), marks: f.records(), households: HOUSEHOLDS });
-  assert.deepEqual([empty.seal.settlement, empty.lines.length], ["S901", 0]);
-  f.writeCarrier(empty);
+  assert.throws(() => effectiveConsent(marks, RELATION, { households: HOUSEHOLDS }), /against the source frame it was printed with/, "no frame, no binding: never a guess");
+  assert.equal(recordVersion(exportSnapshot(f.repo).marks.find((m) => m.id === BOTTLE)), recordVersion(marks.find((m) => m.id === BOTTLE)), "the frame's version reads the same off a snapshot export");
+  // THE CLI (the printout's own fold): the relation in the tree, its frame the tree
+  f.writeCarrier(RELATION);
   const r = f.foldCli();
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /\[ground-welcomes\] WORLD\/ground-welcomes\.json \(S901\): 0 line\(s\) bound, 0 not/);
+  assert.match(r.stderr, /\[ground-welcomes\] WORLD\/ground-welcomes\.json: 3 welcome\(s\) bound, 0 authored welcome\(s\) resolved away, 0 not bound/);
   const printed = JSON.parse(readFileSync(join(f.repo, "WORLD", "world-state.json"), "utf8"));
-  assert.deepEqual(tiers(printed, BOTTLE, LOAF), ["market", "market"], "S900's welcomes are not S901's");
-  const s901 = f.commit("S901's printout");
-  assert.deepEqual(takenIds(projectTakes({ repo: f.repo, stakes: f.stakes, welcomesAt: s901 })), [LOAF, CRUST, BOTTLE].sort());
-  assert.equal(serializeGroundWelcomes(empty).includes('"lines": []'), true, "an empty carrier still says whose it is");
-});
-
-test("8 · the printout's road: the CLI fold reads WORLD/ground-welcomes.json from the tree, and the snapshot gate reads it at its base", (t) => {
-  const f = fixture(t);
-  f.writeCarrier(f.carrier(f.WELCOMED));
-  const r = f.foldCli();
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /\[ground-welcomes\] WORLD\/ground-welcomes\.json \(S900\): 2 line\(s\) bound, 0 not/);
-  const printed = JSON.parse(readFileSync(join(f.repo, "WORLD", "world-state.json"), "utf8"));
-  assert.deepEqual(tiers(printed, BOTTLE, LOAF, CRUST), ["home", "home", "market"], "the printed tier carries the settlement's standing");
-  const base = f.commit("the printout, folded with its welcomes");
-  // the gate over a pair whose base carries the welcomes binds them in its own fold
+  assert.deepEqual(tiers(printed, BOTTLE, LOAF, BENCH, CRUST), ["home", "home", "home", "market"], "the printed tier carries the settlement's standing");
+  const base = f.commit("the printout, folded with its relation");
+  // THE GATE: its before snapshot is the frame
   const dir = mkdtempSync(join(tmpdir(), "postmark-ground-welcomes-gate-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const before = join(dir, "before.json"), after = join(dir, "after.json");
-  writeFileSync(before, JSON.stringify(exportSnapshot(f.repo, base)));
-  writeFileSync(after, JSON.stringify(exportSnapshot(f.repo)));
-  const out = harmGateOnSnapshots({ repo: f.repo, before, after, acts: {}, stakes: f.stakes, lint: false });
+  writeFileSync(join(dir, "before.json"), JSON.stringify(exportSnapshot(f.repo, base)));
+  writeFileSync(join(dir, "after.json"), JSON.stringify(exportSnapshot(f.repo)));
+  const out = harmGateOnSnapshots({ repo: f.repo, before: join(dir, "before.json"), after: join(dir, "after.json"), acts: {}, stakes: f.stakes, lint: false });
   assert.equal(out.ok, true, JSON.stringify(out.checks.filter((c) => !c.ok)));
-  assert.deepEqual(out.ground_welcomes, { seal: "S900", bound: 2, unbound: 0 });
-  f.put(GROUND_WELCOMES_REL, "{ not json\n");
-  const broken = f.commit("a base whose carrier is malformed");
-  writeFileSync(before, JSON.stringify(exportSnapshot(f.repo, broken)));
-  assert.throws(() => harmGateOnSnapshots({ repo: f.repo, before, after, acts: {}, stakes: f.stakes, lint: false }), /could not gate: WORLD\/ground-welcomes\.json: not JSON/);
+  assert.deepEqual(out.ground_welcomes, { pairs: 3, bound: 3, removed: 0, unbound: 0 });
 });

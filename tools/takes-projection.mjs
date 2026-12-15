@@ -14,8 +14,9 @@
 // feeds those projected takes to the harm gate." So:
 //   · the marks are the pull request's: the tree at `--ref` (the merge commit the rehearsal checked out), read from a scratch extraction;
 //   · the escrow is main's: `--stakes`, which the rehearsal derives from the fold main committed (rehearsal-stakes.mjs --ref <main>);
-//   · the grounds are read as the last settlement sealed them (POS-1628): `--welcomes-at <main>`, the ground welcomes main committed
-//     (WORLD/ground-welcomes.json, tools/ground-welcomes.mjs), bound to this tree's records and folded with them, so a ✦0 thing a rule-3
+//   · the grounds are read as the last settlement sealed them (POS-1628): `--welcomes-at <base>`, the complete effective welcome relation
+//     committed on the branch this merge lands on (WORLD/ground-welcomes.json, tools/ground-welcomes.mjs), with that same commit's records
+//     and household registry as its frame (snapshot-export's seam), bound against this tree's and folded with them, so a ✦0 thing a rule-3
 //     seed or a holder's spoken welcome holds home is not projected as taken, and a welcome the pull request writes itself does not count;
 //   · the rule is unpublishVerdict, asked of every registry row and of every unregistered mark at ✦0 (WLD-252), with the inputs the retired
 //     sweep measured for a crossing with nothing pending (its unpublish pass, kept whole at _archived/tools/settlement-sweep.mjs
@@ -49,7 +50,8 @@ import { CONSENT_FIELD, consentMap } from "./consent.mjs";
 import { unpublishVerdict, unregisteredEntry } from "./unpublish-verdict.mjs";
 import { snapshotWorld, keepWorldAcross, ReframeRefusal } from "./reparent-keep-world.mjs";
 import { filingIndexAt } from "./settlement-sweep.mjs";
-import { groundWelcomesAt, loadGroundWelcomes, GROUND_WELCOMES_REL } from "./ground-welcomes.mjs"; // POS-1628: main's committed ground welcomes
+import { groundWelcomesAt, loadGroundWelcomes, GROUND_WELCOMES_REL } from "./ground-welcomes.mjs"; // POS-1628: the base's committed ground welcomes
+import { exportSnapshot } from "./snapshot-export.mjs"; // POS-1628: the records the relation was committed with, its source frame
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REGISTRY_REL = "WORLD/settlement-publications.json";
@@ -101,11 +103,23 @@ export function projectTakes({ repo = join(HERE, ".."), ref = "HEAD", stakes, we
     };
 
     // THE FOLD, as the sweep folded main (§ foldRef): the tree's marks, terrain, last state and households, with the stakes it names,
-    // and the settlement's ground welcomes (POS-1628) as MAIN committed them, like the escrow: the welcomes the last settlement sealed,
-    // bound to this tree's records and grounds, never a welcome a pull request writes for itself.
-    let welcomes;
+    // and the settlement's ground welcomes (POS-1628) as the BASE committed them, like the escrow: the relation the last settlement printed,
+    // read with the records and registry committed beside it (its frame), and bound against this tree's records and grounds; never a
+    // welcome a pull request writes for itself, and never this tree taken for the relation's frame. Without --welcomes-at, the tree's own
+    // carrier with the tree's own records (a local run over a printed tree).
+    let welcomes = null;
     try {
-      welcomes = welcomesAt ? groundWelcomesAt(repo, welcomesAt) : loadGroundWelcomes(join(scratch, GROUND_WELCOMES_REL));
+      if (welcomesAt) {
+        const pairs = groundWelcomesAt(repo, welcomesAt);
+        if (pairs) {
+          let hh = null;
+          try { hh = JSON.parse(execFileSync("git", ["-C", repo, "show", `${welcomesAt}:WORLD/households.json`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 }))?.households ?? null; } catch { hh = null; }
+          welcomes = { pairs, source: { marks: exportSnapshot(repo, welcomesAt).marks, households: hh } };
+        }
+      } else {
+        const pairs = loadGroundWelcomes(join(scratch, GROUND_WELCOMES_REL));
+        if (pairs) welcomes = { pairs, source: { marks: loadMarks(marksDir), households: readJson("WORLD/households.json", null)?.households ?? null } };
+      }
     } catch (e) { refuse(`the ground welcomes ${welcomesAt ? `at ${welcomesAt}` : `at ${sha}`} could not be read: ${e.message}`); }
     const marks = loadMarks(marksDir);
     const markIds = new Set(marks.map((m) => m.id));
@@ -186,7 +200,7 @@ export function projectTakes({ repo = join(HERE, ".."), ref = "HEAD", stakes, we
       reframed: reframed.map((row) => ({ id: row.id })),
     };
     return { acts, after, report: { ref: sha, asked, taken: taken.length, from_home_rows: taken.filter((r) => r.class === "home").length, kept, reframed: reframed.length, stake_rows: rows.length,
-      welcomes: welcomes ? { at: welcomesAt ?? sha, seal: welcomes.seal.settlement, bound: state.groundWelcomes?.applied.length ?? 0, unbound: state.groundWelcomes?.unbound.length ?? 0 } : null } };
+      welcomes: welcomes ? { at: welcomesAt ?? sha, pairs: welcomes.pairs.length, bound: state.groundWelcomes?.applied.length ?? 0, removed: state.groundWelcomes?.removed.length ?? 0, unbound: state.groundWelcomes?.unbound.length ?? 0 } : null } };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -196,7 +210,7 @@ function main(argv) {
   const opt = (name, fallback = null) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : fallback; };
   const stakesPath = opt("--stakes"), actsOut = opt("--acts-out"), afterOut = opt("--after-out");
   if (!stakesPath || !actsOut || !afterOut) {
-    console.error("usage: takes-projection.mjs --stakes <main's stakes.json> --acts-out <acts.json> --after-out <after.json> [--repo <world>] [--ref <commit>] [--welcomes-at <main>] [--json]");
+    console.error("usage: takes-projection.mjs --stakes <main's stakes.json> --acts-out <acts.json> --after-out <after.json> [--repo <world>] [--ref <commit>] [--welcomes-at <base>] [--json]");
     process.exit(2);
   }
   let out;
@@ -213,7 +227,7 @@ function main(argv) {
   const r = out.report;
   console.error(`takes-projection: ${r.taken} take(s) projected (${r.from_home_rows} from home rows), ${r.reframed} re-framed, ${r.kept.length} frame(s) kept — over ${r.ref}, `
     + `${r.asked.rows} registry row(s) and ${r.asked.unregistered} unregistered mark(s) at ✦0 asked of unpublish-verdict.mjs, at main's committed escrow (${r.stake_rows} stake row(s))`
-    + `${r.welcomes ? `, with the ground welcomes committed at ${r.welcomes.at} (${r.welcomes.seal}: ${r.welcomes.bound} bound, ${r.welcomes.unbound} not)` : ", with no ground welcomes"}. NOT a town read.`);
+    + `${r.welcomes ? `, with the ground welcomes committed at ${r.welcomes.at} (${r.welcomes.pairs} pair(s): ${r.welcomes.bound} bound, ${r.welcomes.removed} authored resolved away, ${r.welcomes.unbound} not bound)` : ", with no ground welcomes"}. NOT a town read.`);
   for (const row of out.acts.unpublished.slice(0, 20)) console.error(`  take\t${row.id}\t${row.class} row\t${row.why}`);
   for (const row of r.kept) console.error(`  kept\t${row.id}\t${row.because}`);
   if (argv.includes("--json")) console.log(JSON.stringify(r, null, 2));

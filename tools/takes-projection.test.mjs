@@ -16,7 +16,7 @@
 //   4. the escrow is main's: a pull request that rewrites its own copy of the state to zero a mark's escrow takes nothing;
 //   5. the projection is coherent: a taken frame's child is re-framed and keeps its place, so moved and lost hold;
 //   6. an input not read takes nothing and gates nothing: an unreadable registry is "could not project" (exit 2);
-//   7. POS-1628: the grounds read as the last settlement sealed them: a ✦0 mark main's ground welcomes hold home is not projected as taken,
+//   7. POS-1628: the grounds read as the last settlement printed them: a ✦0 mark the base's welcome relation holds home is not projected as taken,
 //      and without them it is.
 //
 // THE FLIP: replace the projection step with `echo '{"published":[],"unpublished":[],"withdrawn":[],"reframed":[]}' > "$RUNNER_TEMP/acts.json"`
@@ -32,8 +32,7 @@ import { fileURLToPath } from "node:url";
 import { projectTakes } from "./takes-projection.mjs";
 import { harmGateOnSnapshots } from "./harm-gate.mjs";
 import { exportSnapshot } from "./snapshot-export.mjs";
-import { encodeGroundWelcomes, serializeGroundWelcomes, GROUND_WELCOMES_REL } from "./ground-welcomes.mjs";
-import { loadMarks } from "./marks-fold.mjs";
+import { serializeGroundWelcomes, GROUND_WELCOMES_REL } from "./ground-welcomes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -217,10 +216,8 @@ test("7 · POS-1628: a ✦0 mark the ground's holder welcomed, by main's committ
     f.registry({ ...f.published, "alice/the-gift": { household: "house-alice", path: gift, class: "commons" } });
     f.fold();
     if (carried) {
-      const doc = encodeGroundWelcomes({ seal: { settlement: "S900" }, lines: new Map([["hal/the-parcel", { "alice/the-gift": "welcomed" }]]),
-        welcomes: { seeds: new Map(), spoken: new Map([["alice/the-gift", new Map([["solo:hal", { stance: "welcomed" }]])]]) },
-        marks: loadMarks(join(f.repo, "WORLD", "marks")) });
-      f.put(GROUND_WELCOMES_REL, serializeGroundWelcomes(doc));
+      // the printout's relation for this frame: the one welcome hal spoke, as a { thing, ground } pair
+      f.put(GROUND_WELCOMES_REL, serializeGroundWelcomes([{ thing: "alice/the-gift", ground: "hal/the-parcel" }]));
     }
     const main = f.commit(carried ? "main, printed with the welcome hal spoke" : "main, printed without its welcomes");
     f.put(f.lamp, record({ by: "alice", at: { x: 200, y: 200 }, extent: { w: 2, h: 2 }, body: "a lamp, its words mended" }));
@@ -230,7 +227,7 @@ test("7 · POS-1628: a ✦0 mark the ground's holder welcomed, by main's committ
     if (carried) {
       assert.equal(run.status, 0, `${run.step}\n${run.said}`);
       assert.deepEqual(taken, [], "the welcomed gift stands home, so the settlement's rule takes nothing");
-      assert.match(run.said, new RegExp(`with the ground welcomes committed at ${main} \\(S900: 1 bound, 0 not\\)`));
+      assert.match(run.said, new RegExp(`with the ground welcomes committed at ${main} \\(1 pair\\(s\\): 1 bound, 0 authored resolved away, 0 not bound\\)`));
     } else {
       assert.deepEqual(taken, ["alice/the-gift"], "with no welcomes the gift reads market at ✦0, and the rule takes it");
       assert.match(run.said, /with no ground welcomes/);

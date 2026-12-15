@@ -19184,9 +19184,10 @@ export function mountViewer(appEl) {
     const cachedRead = readCache.get(residentStandpointKey(null, actor));   // this office's read only (R2)
     if (cachedRead) {
       byId = residentById(cachedRead, mineForSight(state.outsider, mineSet.marks, townSeen));
+      layPrinted({ read: cachedRead });   // the switched-to resident's own read (POS-1628)
       withTownHouses();
       homeSet = buildHomeSet(allMarks());
-    }
+    } else layPrinted({});   // no read for this resident yet: nothing printed until it lands, never the last reader's
     const entry = viewCache.get(actor) ?? null;
     // the home lands BEFORE the standpoint is asked for: originFor falls back to
     // state.actorHome for the selected handle, and that still held the resident

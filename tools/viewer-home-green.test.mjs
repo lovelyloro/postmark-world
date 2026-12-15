@@ -190,6 +190,7 @@ test("POS-1628 · [pin] every place the page lays its index lays the printed hom
     [/byId = residentById\(read, [^)]*\)\);\n\s*layPrinted\(\{ read \}\);/, "the read landing: that read"],
     [/byId = residentById\(cached, [^)]*\)\); layPrinted\(\{ read: cached \}\); withTownHouses\(\);/, "the lens turning: the cached read"],
     [/else \{ layPrinted\(\{\}\); loadResidentRead\(null, state\.handle\)/, "the lens turning with no read: cleared until one lands"],
+    [/byId = residentById\(cachedRead, [^)]*\)\);\n\s*layPrinted\(\{ read: cachedRead \}\);[\s\S]{0,160}?\} else layPrinted\(\{\}\);/, "switching to a resident: their cached read, or cleared"],
     [/if \(!\(onResidentPath\(\) && printedFrom === "read"\)\) layPrinted\(\{ fold: world \}\);/, "the drawn fold, never over a resident's read"],
     [/if \(printedFrom === "fold"\) layPrinted\(\{\}\);/, "the fold gone: its set dropped"],
     [/homeSet = buildHomeSet\(world\.marks\);\n\s*\}\n\s*layPrinted\(\{ fold: world \}\);/, "the Spectator arm: the fold's own, or nothing"],

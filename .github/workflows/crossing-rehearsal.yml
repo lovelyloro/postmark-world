@@ -57,11 +57,12 @@
 # settlement loads) over this pull request's marks, at main's committed escrow,
 # and writes the projected takes as acts in the gate's shape, with the projected
 # tree (the takes gone, re-framed so nothing standing moves). It decides
-# nothing and publishes nothing. The grounds read as the last settlement sealed
-# them (POS-1628): the ground welcomes main committed (WORLD/ground-welcomes.json,
-# a rule-3 seed or a holder's spoken welcome), bound to this tree's records, so a
-# welcomed mark at zero escrow is not projected as taken, and a welcome this pull
-# request writes for itself counts for nothing.
+# nothing and publishes nothing. The grounds read as the last settlement printed
+# them (POS-1628): the complete welcome relation main committed
+# (WORLD/ground-welcomes.json, `{ thing, ground }` pairs), read with the records
+# committed beside it and bound from them against this tree's, so a welcomed mark
+# at zero escrow is not projected as taken, and a welcome this pull request
+# writes for itself counts for nothing.
 #
 # WHAT IT CANNOT SAY. The households' pending claims are in the store, which a
 # `pull_request` token cannot reach, so nothing is laid as written or withdrawn;

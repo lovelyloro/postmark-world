@@ -190,8 +190,11 @@ own map is not the whole of what a printed World reads (POS-1628): a settlement
 prints `WORLD/ground-welcomes.json` beside the marks, the complete relation of
 which things each ground welcomes after spoken words, rule 3's seed and neutrals,
 and the fold reads every ground of that printed frame through it (an authored
-welcome it does not list is resolved away; an authored `opposed` stays). No
-record is rewritten: `tools/ground-welcomes.mjs`.
+welcome it does not list is resolved away; an authored `opposed` stays). A read
+from git takes the relation, the records and the households all at the printout
+that printed it, the latest reachable `settlement: S<n> printout …` commit, never
+at a later tip, and refuses when there is none. No record is rewritten:
+`tools/ground-welcomes.mjs`.
 
 **⁷ `class:` — what a mark IS, and it never asks the kind (stated 2026-09-01).**
 The field names a class the law knows: the roster is the class-nodes standing in

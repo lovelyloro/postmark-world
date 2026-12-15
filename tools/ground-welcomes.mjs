@@ -25,29 +25,49 @@
 //
 // THE BINDING IS PRIVATE, AND IT IS CAPTURED FROM THE SOURCE FRAME, ONCE. The file says only which pairs; whether a pair still describes
 // the records in front of a fold is this file's to check, and it is never written down. The SOURCE FRAME is the tree the relation was
-// printed with (the printout's own records and household registry, read beside the file); the TARGET is whatever is being folded. A pair
-// applies to the target only while, between the two:
+// printed with (the printout's own records and household registry); the TARGET is whatever is being folded. A pair applies to the
+// target only while, between the two:
 //
 //   · the thing is the same version: every authored field of its record, read off the loader (§ recordVersion; an amendment reopens
 //     every word, WLD-268 and POS-1615's binding);
-//   · the ground is held by the same household (§ householdIn, the fold's own grain);
+//   · the ground is held by the same household (§ householdIn, the fold's own grain: its owner, else its maker, through the registry);
 //
 // and the same binding scopes a removal: an authored welcome the source frame held, with no pair, is resolved away on the target only
 // while that thing and ground still bind. A nearer or different ground is the standing walk's to see: it reads only the thing's nearest
 // ground, so a pair on a ground that is no longer the nearest decides nothing. A relation is never re-bound to a later target as if that
-// target were its frame: each caller names its source (the fold's CLI, its own fresh printout; the projection, the records committed
-// beside the file; the gate, its before snapshot).
+// target were its frame.
+//
+// WHERE THE FRAME IS READ (Wright, POS-1628, 2026-12-15: "A committed read locates P and reads everything at P"; "The fresh printout
+// passes its frame explicitly"). Only two roads name a frame, and nothing else does:
+//
+//   the fresh printout   the office's printout folds BEFORE its commit exists, so it passes its frame as its own argument
+//                        (marks-fold.mjs --printout-frame): its working tree's records, registry and relation, as printed. The two
+//                        entrypoints that read a committed tree refuse that argument (Wright, POS-1628, 2026-12-15): the rehearsal
+//                        workflow (takes-projection.mjs, harm-gate.mjs) and the suite's CLI pretest (settlement-test-world.mjs, and
+//                        the fold beside the committed source it passes). A direct hand-run call outside those two is a trusted
+//                        caller's assertion, not proof of who produced the frame.
+//   a committed read     everything else that reads the relation from git (the projection at --welcomes-at, the gate at its before
+//                        commit, the fold's CLI over a committed tree or the suite's scratch copy of one) locates P, the latest
+//                        printout reachable from the ref, over all of its history, by the office's printout subject
+//                        (§ PRINTOUT_SUBJECT), and reads the pairs, the records and the households all at P (§ printoutFrameAt),
+//                        never at a tip that later merges have moved. No reachable printout, one that carries no relation, or two
+//                        printouts neither of which follows the other, STOPS the read: it never falls back to the tip, an older
+//                        printout, the last commit that touched the file, or a tag.
+//
+// P IS THE FOLD'S OWN FRAME because the settlement never moves a printout after its fold (Darko, POS-1628/a, 2026-12-15, "1": the
+// publication's rebase salvage is dropped, and a rejected push re-runs the same sealed settlement on the moved main; office POS-1629).
 //
 // THE APPLICATION IS A TRANSIENT READ VIEW (§ overlayGroundWelcomes): for one fold, each named ground's effective map sits beside its own
 // consent map as a non-enumerable symbol (consent.mjs § EFFECTIVE_CONSENT), which consentMap reads and no record, JSON or clone carries;
 // lifted when the fold returns. A seed never becomes anyone's speech, and nothing is written into a mark.md.
 //
-// PURE but for the readers at the end (a file, or a committed ref).
+// PURE but for the readers at the end (a file, a committed ref, a repository's printouts).
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { CONSENT_FIELD, EFFECTIVE_CONSENT } from "./consent.mjs";
+import { ownedBy } from "./mark-kind.mjs";
 
 export const GROUND_WELCOMES_REL = "WORLD/ground-welcomes.json";
 const PAIR_KEYS = Object.freeze(["thing", "ground"]);
@@ -118,6 +138,66 @@ export function groundWelcomesAt(repo, ref) {
   return readGroundWelcomes(text);
 }
 
+// ── THE PRINTED FRAME, LOCATED (Wright, POS-1628, 2026-12-15) ──────────────────────────────────────────────────────────────────────
+//
+// THE SUBJECT IS THE OFFICE'S (office world2/tools/settlement-printout.mjs § printoutMessage, its first line), matched whole, so a
+// change on either side turns a test red instead of drifting (this side: ground-welcomes.test.mjs; the office pins the same shape).
+// A quiet printout has the same subject with noughts, and its commit may change no byte (an empty commit, or a relation identical to
+// the last one), which is why the subject and not the last commit to touch the file names P. The settlement's other commits are not
+// printouts: `settlement: household registry re-derived from the town at …`, the retired sweep's `settlement: sweep …`, a photograph,
+// a crossing-save, a hand refold.
+export const PRINTOUT_SUBJECT = /^settlement: S(\d+) printout — (\d+) written, (\d+) removed, (\d+) re-framed$/;
+
+/** The settlement a commit subject prints, or null when the subject is not a printout's. PURE. */
+export function printoutSettlement(subject) {
+  const m = PRINTOUT_SUBJECT.exec(String(subject ?? ""));
+  return m ? Number(m[1]) : null;
+}
+
+const commitOf = (repo, ref) => {
+  try { return git(repo, ["rev-parse", "--verify", "-q", `${ref}^{commit}`]).trim(); }
+  catch { bad(`${ref} is not a commit in ${repo}, so no printout can be located on it`); }
+};
+/**
+ * The printouts among `revs` (git log's own revision arguments), newest first: `[{ commit, settlement }]`. ALL reachable history, never
+ * only first parents: a branch that took main in as a merge's second parent (a weekly train) reaches main's newer printouts only through
+ * that parent. `--date-order` never lists a commit before one of its descendants, so the first is a printout no other listed one follows.
+ */
+const printoutsIn = (repo, revs) => {
+  const out = [];
+  for (const line of git(repo, ["log", "--date-order", "--format=%H %s", ...revs]).split("\n")) {
+    const settlement = printoutSettlement(line.slice(41));
+    if (settlement != null) out.push({ commit: line.slice(0, 40), settlement });
+  }
+  return out;
+};
+
+/**
+ * A COMMITTED READ'S FRAME: P, the latest printout reachable from `ref`, and the relation, the records and the households all at P.
+ * `marksAt(commit)` → the loader's records at that commit (the caller's own extraction: snapshot-export, the gate's § marksAt).
+ * → `{ commit, settlement, pairs, source: { marks, households } }`, for marks-fold.mjs § fold's `welcomes` (`{ pairs, source }`).
+ * FAILS CLOSED, a GroundWelcomesError naming which: no reachable printout; a latest printout that carries no relation; or a reachable
+ * printout that is neither P nor before it (two printouts, neither after the other: "latest" names no one commit). The read never
+ * falls back to the tip, an older printout, the last commit to touch the file, or a tag.
+ */
+export function printoutFrameAt(repo, ref, { marksAt }) {
+  const sha = commitOf(repo, ref);
+  const [p] = printoutsIn(repo, [sha]);
+  if (!p) bad(`no settlement printout is reachable from ${ref}, so the relation has no printed frame to be read at (a committed read stops here; it never reads the tip as the frame)`);
+  const [beside] = printoutsIn(repo, [sha, "--not", p.commit]);
+  if (beside) bad(`S${p.settlement}'s printout ${p.commit.slice(0, 9)} and S${beside.settlement}'s ${beside.commit.slice(0, 9)} are both reachable from ${ref} and neither follows the other, so no one printout is the latest; the read stops`);
+  const pairs = groundWelcomesAt(repo, p.commit);
+  if (!pairs) bad(`S${p.settlement}'s printout ${p.commit.slice(0, 9)}, the latest reachable from ${ref}, carries no ${GROUND_WELCOMES_REL}, so the read stops (it never falls back to an older printout or to the tip)`);
+  let households = null, text = null;
+  try { text = git(repo, ["show", `${p.commit}:WORLD/households.json`]); } catch { text = null; }
+  if (text != null) {
+    try { households = JSON.parse(text)?.households ?? null; }
+    catch (e) { bad(`WORLD/households.json at S${p.settlement}'s printout ${p.commit.slice(0, 9)} is unreadable (${e.message}), so the frame's holders cannot be read`); }
+  }
+  return { commit: p.commit, settlement: p.settlement, pairs, source: { marks: marksAt(p.commit), households } };
+}
+
+
 /**
  * A THING'S VERSION, as the binding compares it: a digest of every authored field of the loader's record (body, geometry, owner,
  * holder, value, requires, date, any data a class adds). Left out are where the record is FILED and not what it says: the id and slug,
@@ -144,11 +224,15 @@ export function recordVersion(mark) {
   return createHash("sha256").update(JSON.stringify(said)).digest("hex");
 }
 
-/** A mark's household in a fold over `households`: marks-fold.mjs § the household grain, `credHh(ownedBy(mk) ?? mk.household)`. */
+/**
+ * A mark's household in a fold over `households`, exactly as the fold derives it (marks-fold.mjs § the household grain,
+ * `credHh(ownedBy(mk) ?? mk.household)`): its owner, trimmed, else its maker, through the registry, else `solo:<handle>`. A raw
+ * record's own `declared_household` is never read: the fold derives that field, and an authored copy can name a household that no
+ * longer holds the mark.
+ */
 export function householdIn(mark, households = null) {
-  if (mark?.declared_household) return mark.declared_household;
-  const handle = mark?.owned_by ?? mark?.household ?? mark?.by;
-  if (handle == null) return null;
+  const handle = ownedBy(mark) ?? mark?.household;
+  if (typeof handle !== "string" || !handle) return null;
   return households?.[handle] ?? `solo:${handle}`;
 }
 
@@ -172,7 +256,9 @@ export function effectiveConsent(target, pairs, { households = null, source } = 
     const sg = was.get(p.ground), st = was.get(p.thing), tg = now.get(p.ground), tt = now.get(p.thing);
     if (!sg || !st) return "the pair names a mark its own frame does not hold";
     if (!tg || !tt) return "the thing or the ground is not in this tree";
-    if (householdIn(sg, source.households) !== householdIn(tg, households)) return `the ground is held by ${householdIn(tg, households)} here, not ${householdIn(sg, source.households)} as in its frame`;
+    const hs = householdIn(sg, source.households), ht = householdIn(tg, households);
+    if (hs == null || ht == null) return "the ground's household cannot be read, here or in its frame";
+    if (hs !== ht) return `the ground is held by ${ht} here, not ${hs} as in its frame`;
     if (recordVersion(st) !== recordVersion(tt)) return "the thing is not the version its frame held";
     return null;
   };

@@ -133,3 +133,25 @@ test("CONTROL — the standing walk is what is answering, and it can say home", 
   assert.equal(markStanding(onOwnGround, byId), "home");
   assert.equal(markStanding(offOwnGround, byId), "market");
 });
+
+// ---------------------------------------------------------------------------
+// THE FOLD'S PRINTED HOME (POS-1628)
+// ---------------------------------------------------------------------------
+// A guest's mark the settlement's ground welcome holds home: the fold prints `tier: home`, and the published mark carries no consent
+// map, so the page's own walk cannot see the welcome and would say market. The fold's printed word is green; the walk answers only
+// where the fold printed nothing home. (S232 printed the bottle market for want of the welcome; with POS-1628's carrier the fold prints
+// home, and the page must not repaint it gold.)
+const welcomedGuest = { id: "guest/a-welcomed-gift", by: "guest", kind: "sited", at: { x: 0, y: 0 }, extent: { w: 2, h: 2 }, _containedBy: ownParcel.id, tier: "home" };
+const unwelcomedGuest = { ...welcomedGuest, id: "guest/an-unwelcomed-gift", tier: "market" };
+
+test("POS-1628 · the page reads the fold's printed home for a welcomed guest, and its own walk everywhere else", async () => {
+  const { markTierOf, buildHomeSet } = await viewerModule();
+  const marks = [...MARKS, welcomedGuest, unwelcomedGuest];
+  const ids = new Map(marks.map((m) => [m.id, m]));
+  const homes = buildHomeSet(marks);
+  assert.equal(markStanding(welcomedGuest, ids), "market", "CONTROL: the walk alone cannot see the welcome");
+  assert.equal(markTierOf(welcomedGuest, { homes, byId: ids }), "home");
+  assert.equal(markTierOf({ id: welcomedGuest.id }, { homes, byId: ids }), "home", "a field-of-view entry with no tier reads the full mark's");
+  assert.equal(markTierOf(unwelcomedGuest, { homes, byId: ids }), "market", "printed market stays the walk's answer");
+  assert.equal(markTierOf(offOwnGround, { homes, byId: ids }), "market", "and nothing else turns green");
+});

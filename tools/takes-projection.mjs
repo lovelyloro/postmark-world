@@ -14,6 +14,9 @@
 // feeds those projected takes to the harm gate." So:
 //   · the marks are the pull request's: the tree at `--ref` (the merge commit the rehearsal checked out), read from a scratch extraction;
 //   · the escrow is main's: `--stakes`, which the rehearsal derives from the fold main committed (rehearsal-stakes.mjs --ref <main>);
+//   · the grounds are read as the last settlement sealed them (POS-1628): `--welcomes-at <main>`, the ground welcomes main committed
+//     (WORLD/ground-welcomes.json, tools/ground-welcomes.mjs), bound to this tree's records and folded with them, so a ✦0 thing a rule-3
+//     seed or a holder's spoken welcome holds home is not projected as taken, and a welcome the pull request writes itself does not count;
 //   · the rule is unpublishVerdict, asked of every registry row and of every unregistered mark at ✦0 (WLD-252), with the inputs the retired
 //     sweep measured for a crossing with nothing pending (its unpublish pass, kept whole at _archived/tools/settlement-sweep.mjs
 //     § unpublishPass and § unregisteredCandidates): the fold's own standing, the row's path in the tree, the mark's one filing by id
@@ -46,6 +49,7 @@ import { CONSENT_FIELD, consentMap } from "./consent.mjs";
 import { unpublishVerdict, unregisteredEntry } from "./unpublish-verdict.mjs";
 import { snapshotWorld, keepWorldAcross, ReframeRefusal } from "./reparent-keep-world.mjs";
 import { filingIndexAt } from "./settlement-sweep.mjs";
+import { groundWelcomesAt, loadGroundWelcomes, GROUND_WELCOMES_REL } from "./ground-welcomes.mjs"; // POS-1628: main's committed ground welcomes
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REGISTRY_REL = "WORLD/settlement-publications.json";
@@ -77,7 +81,7 @@ function holdsAStandingMark(dir) {
  * Project the settlement's takes over the tree at `ref`, against `stakes` (main's escrow). Returns `{ acts, after, report }`: the acts in the
  * gate's shape, the projected tree's snapshot export, and what was asked. Throws ProjectionRefusal on anything it could not read.
  */
-export function projectTakes({ repo = join(HERE, ".."), ref = "HEAD", stakes, scratchParent = tmpdir() } = {}) {
+export function projectTakes({ repo = join(HERE, ".."), ref = "HEAD", stakes, welcomesAt = null, scratchParent = tmpdir() } = {}) {
   repo = resolve(repo);
   let sha;
   try { sha = git(repo, ["rev-parse", "--verify", `${ref}^{commit}`]); } catch (e) { refuse(`${ref} is not a commit in ${repo} (${String(e.stderr ?? e.message).trim().slice(0, 160)})`); }
@@ -96,13 +100,19 @@ export function projectTakes({ repo = join(HERE, ".."), ref = "HEAD", stakes, sc
       try { return JSON.parse(readFileSync(path, "utf8")); } catch (e) { refuse(`${rel} at ${sha} is unreadable (${e.message})`); }
     };
 
-    // THE FOLD, as the sweep folded main (§ foldRef): the tree's marks, terrain, last state and households, with the stakes it names.
+    // THE FOLD, as the sweep folded main (§ foldRef): the tree's marks, terrain, last state and households, with the stakes it names,
+    // and the settlement's ground welcomes (POS-1628) as MAIN committed them, like the escrow: the welcomes the last settlement sealed,
+    // bound to this tree's records and grounds, never a welcome a pull request writes for itself.
+    let welcomes;
+    try {
+      welcomes = welcomesAt ? groundWelcomesAt(repo, welcomesAt) : loadGroundWelcomes(join(scratch, GROUND_WELCOMES_REL));
+    } catch (e) { refuse(`the ground welcomes ${welcomesAt ? `at ${welcomesAt}` : `at ${sha}`} could not be read: ${e.message}`); }
     const marks = loadMarks(marksDir);
     const markIds = new Set(marks.map((m) => m.id));
     const prev = readJson("WORLD/world-state.json", null);
     const state = fold({
       marks, terrain: readJson("WORLD/skeleton.json"), stakes: rows.filter((s) => markIds.has(s.mark)), prev,
-      tick: Math.max(1, Number(prev?.tick ?? 0) + 1), households: readJson("WORLD/households.json", null)?.households ?? null,
+      tick: Math.max(1, Number(prev?.tick ?? 0) + 1), households: readJson("WORLD/households.json", null)?.households ?? null, welcomes,
     });
     if (state.errors?.length) refuse(`the tree at ${sha} folds with ${state.errors.length} error(s): ${JSON.stringify(state.errors[0]).slice(0, 200)}`);
     // the consent word rides the view (the sweep's § THE CONSENT WORD RIDES THE VIEW): the published shape drops it, and held/standing reads keep it
@@ -175,7 +185,8 @@ export function projectTakes({ repo = join(HERE, ".."), ref = "HEAD", stakes, sc
       withdrawn: [],
       reframed: reframed.map((row) => ({ id: row.id })),
     };
-    return { acts, after, report: { ref: sha, asked, taken: taken.length, from_home_rows: taken.filter((r) => r.class === "home").length, kept, reframed: reframed.length, stake_rows: rows.length } };
+    return { acts, after, report: { ref: sha, asked, taken: taken.length, from_home_rows: taken.filter((r) => r.class === "home").length, kept, reframed: reframed.length, stake_rows: rows.length,
+      welcomes: welcomes ? { at: welcomesAt ?? sha, seal: welcomes.seal.settlement, bound: state.groundWelcomes?.applied.length ?? 0, unbound: state.groundWelcomes?.unbound.length ?? 0 } : null } };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -185,14 +196,14 @@ function main(argv) {
   const opt = (name, fallback = null) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : fallback; };
   const stakesPath = opt("--stakes"), actsOut = opt("--acts-out"), afterOut = opt("--after-out");
   if (!stakesPath || !actsOut || !afterOut) {
-    console.error("usage: takes-projection.mjs --stakes <main's stakes.json> --acts-out <acts.json> --after-out <after.json> [--repo <world>] [--ref <commit>] [--json]");
+    console.error("usage: takes-projection.mjs --stakes <main's stakes.json> --acts-out <acts.json> --after-out <after.json> [--repo <world>] [--ref <commit>] [--welcomes-at <main>] [--json]");
     process.exit(2);
   }
   let out;
   try {
     let stakes;
     try { stakes = JSON.parse(readFileSync(stakesPath, "utf8")); } catch (e) { refuse(`${stakesPath} unreadable: ${e.message}`); }
-    out = projectTakes({ repo: opt("--repo", join(HERE, "..")), ref: opt("--ref", "HEAD"), stakes });
+    out = projectTakes({ repo: opt("--repo", join(HERE, "..")), ref: opt("--ref", "HEAD"), stakes, welcomesAt: opt("--welcomes-at") });
   } catch (e) {
     console.error(`takes-projection: ${e instanceof ProjectionRefusal ? e.message : `could not project: ${String(e?.stack ?? e).slice(0, 400)}`}`);
     process.exit(2);
@@ -201,7 +212,8 @@ function main(argv) {
   writeFileSync(resolve(afterOut), JSON.stringify(out.after) + "\n");
   const r = out.report;
   console.error(`takes-projection: ${r.taken} take(s) projected (${r.from_home_rows} from home rows), ${r.reframed} re-framed, ${r.kept.length} frame(s) kept — over ${r.ref}, `
-    + `${r.asked.rows} registry row(s) and ${r.asked.unregistered} unregistered mark(s) at ✦0 asked of unpublish-verdict.mjs, at main's committed escrow (${r.stake_rows} stake row(s)). NOT a town read.`);
+    + `${r.asked.rows} registry row(s) and ${r.asked.unregistered} unregistered mark(s) at ✦0 asked of unpublish-verdict.mjs, at main's committed escrow (${r.stake_rows} stake row(s))`
+    + `${r.welcomes ? `, with the ground welcomes committed at ${r.welcomes.at} (${r.welcomes.seal}: ${r.welcomes.bound} bound, ${r.welcomes.unbound} not)` : ", with no ground welcomes"}. NOT a town read.`);
   for (const row of out.acts.unpublished.slice(0, 20)) console.error(`  take\t${row.id}\t${row.class} row\t${row.why}`);
   for (const row of r.kept) console.error(`  kept\t${row.id}\t${row.because}`);
   if (argv.includes("--json")) console.log(JSON.stringify(r, null, 2));

@@ -57,7 +57,11 @@
 # settlement loads) over this pull request's marks, at main's committed escrow,
 # and writes the projected takes as acts in the gate's shape, with the projected
 # tree (the takes gone, re-framed so nothing standing moves). It decides
-# nothing and publishes nothing.
+# nothing and publishes nothing. The grounds read as the last settlement sealed
+# them (POS-1628): the ground welcomes main committed (WORLD/ground-welcomes.json,
+# a rule-3 seed or a holder's spoken welcome), bound to this tree's records, so a
+# welcomed mark at zero escrow is not projected as taken, and a welcome this pull
+# request writes for itself counts for nothing.
 #
 # WHAT IT CANNOT SAY. The households' pending claims are in the store, which a
 # `pull_request` token cannot reach, so nothing is laid as written or withdrawn;
@@ -134,10 +138,11 @@ jobs:
         run: node tools/rehearsal-stakes.mjs --ref "$(cat "$RUNNER_TEMP/main-now")" --out "$RUNNER_TEMP/stakes.json"
 
       # THE SETTLEMENT'S TAKES, PROJECTED over this merge's tree (HEAD) at main's
-      # escrow: the acts the gate judges, and the projected tree it judges them
-      # on. Exit 2 is "could not project", which is never a pass.
+      # escrow and main's ground welcomes: the acts the gate judges, and the
+      # projected tree it judges them on. Exit 2 is "could not project", which is
+      # never a pass.
       - name: the settlement's takes, projected — the unpublish rule over this tree at main's escrow
-        run: node tools/takes-projection.mjs --repo . --stakes "$RUNNER_TEMP/stakes.json" --acts-out "$RUNNER_TEMP/acts.json" --after-out "$RUNNER_TEMP/after.json"
+        run: node tools/takes-projection.mjs --repo . --stakes "$RUNNER_TEMP/stakes.json" --welcomes-at "$(cat "$RUNNER_TEMP/main-now")" --acts-out "$RUNNER_TEMP/acts.json" --after-out "$RUNNER_TEMP/after.json"
 
       # THE PAIR (POS-363's seam). Before is main as the merge sees it, read from
       # a scratch extraction at that commit; after is the projected tree the step

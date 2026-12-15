@@ -6658,7 +6658,12 @@ export function styleRules(test) {
  *  same (WLD-105 A20). */
 export function markTierOf(m, { homes, byId }) {
   if (homes.has(m.id)) return "home";
-  return markStanding(byId.get(m.id) ?? m, byId);
+  const full = byId.get(m.id) ?? m;
+  // THE FOLD'S PRINTED HOME (POS-1628): the fold judged this mark home on ground the page cannot see judged, a welcome the settlement
+  // sealed (WORLD/ground-welcomes.json) or a ground's own consent word, neither of which a published mark carries. Its `tier` is the
+  // fold's derived standing (never a resident's line), so it is the fold's word, read, not a second rule.
+  if (full?.tier === "home") return "home";
+  return markStanding(full, byId);
 }
 /** A mark's icons, the page's: what it is and its states (markIcons) from its class, the page's creature and thing classes and
  *  its stamps (effectiveWeight), plus whatever a page adds for itself (`yours`, `inside`, `ownStake`; a spectator passes none).

@@ -161,8 +161,17 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // (120851, 86901aee…, just above) plus POS-1563/a's halo rule and its two-line comment (+352, accounted above). Measured by this test's own
 // masked-emission route (/var/tmp/pos-1563-integrate/measure-style.mjs), which reproduced 86901aee…/120851 on the train at d6600df1 itself;
 // the merged tree's masked text is the train's plus exactly the halo rule, +352 (120851 -> 121203), nothing else moved.
-const PINNED_MASKED_STYLE_SHA256 = "862956cd72e3e62acdba8ffdbbb6b4bf64d21d4f0bd91363639629c20a036b6e";
-const PINNED_MASKED_STYLE_BYTES = 121203;
+// RE-PINNED FOR THE FACE UNDER AN OPEN PILL (lovelyloro, tools/face-over-open-pill.test.mjs), knowingly, an INTENDED change to STYLE over
+// main 05d2f0dd's 120150 (791e6713…): one rule added after `.wv-pill .wv-icw`, `.wv-pill-cap .wv-icw { pointer-events:none; cursor:inherit; }`
+// (62 bytes with its newline), and its 2-line comment above it (223 bytes): the cap is the pip, so its icon stands down for a resident standing there.
+// Net +285 (120150 -> 120435); nothing else moved. Measured by a separate one-off route (each tree's own mountViewer under a stub DOM, the two
+// foreign interpolations masked, hashed), which reproduced 791e6713…/120150 on main 05d2f0dd itself.
+// RE-PINNED FOR THE MERGE OF train/2026-w53 50707e20 INTO POS-1628 (World #517, which had taken main c7c66b79 with #521): both STYLE accounts
+// above, the train's (121203, 862956cd…: #491's zoom and #498's halo) and #521's (+285, the cap rule and its comment). Measured by the same
+// masked-emission route (/var/tmp/pos-1628/w53/measure-style.mjs), which reproduced 862956cd…/121203 on the train at 50707e20 and
+// 53d7fceb…/120435 on main c7c66b79; the merged tree's masked text is the train's plus exactly #521's three lines, +285 (121203 -> 121488).
+const PINNED_MASKED_STYLE_SHA256 = "977ac38d354c47aa722eab4cbb09e1860e3c8646a53687d7b795294343a3b75c";
+const PINNED_MASKED_STYLE_BYTES = 121488;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

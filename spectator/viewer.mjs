@@ -6660,9 +6660,37 @@ export function styleRules(test) {
 /** A mark's tier accent, the page's: green when the fold's `homes` set holds it, else the ONE standing rule over the full mark
  *  (`byId`; FOV marks lack a tier field). Hoisted out of `mountViewer`'s tierOf so the 3D view's pips and nameplates read the
  *  same (WLD-105 A20). */
-export function markTierOf(m, { homes, byId }) {
+export function markTierOf(m, { homes, byId, printed = null }) {
   if (homes.has(m.id)) return "home";
+  // THE FOLD'S PRINTED HOME (POS-1628): the fold judged this mark home on ground the page cannot see judged (a welcome the settlement
+  // sealed, WORLD/ground-welcomes.json, or a ground's own consent word; a published mark carries neither). `printed` is laid ONLY from a
+  // source that carries the fold's own tier (§ printedHomesFrom: the resident's current read, whose records the office serves from the
+  // blessed fold, or the fold the page draws), never off a lookup row: the page's index also holds a household's raw sketchbook rows,
+  // whose `tier:` line is the resident's own and states nothing (mark-standing.mjs, 2026-08-12).
+  if (printed?.has(m.id)) return "home";
   return markStanding(byId.get(m.id) ?? m, byId);
+}
+
+/** The ids a fold's own published marks print `home` (POS-1628): its derived standing, never a resident's line. Pure. */
+export function buildPrintedHomes(foldMarks = []) {
+  const set = new Set();
+  for (const m of foldMarks ?? []) if (m?.id && m.tier === "home") set.add(m.id);
+  return set;
+}
+
+/**
+ * WHERE THE PAGE'S PRINTED HOMES COME FROM (POS-1628). Pure.
+ *   · the resident path: the CURRENT read's own `records`. The office serves them from the blessed fold with its canonical tier (office
+ *     src/world.mjs § markRecords, the blessed fold's marks; world2-serve's apex records block, apex-reads § publishedRecordOf), so a read
+ *     with no fold beside it still carries the fold's word. Never the merged index, which also holds the portfolio's raw rows, and never
+ *     another frame's fold (the town's World under a resident's read).
+ *   · otherwise: the fold the page draws (`world.marks`).
+ *   · neither: nothing is printed home, and the walk answers.
+ */
+export function printedHomesFrom({ read = null, fold = null } = {}) {
+  if (read) return { set: buildPrintedHomes(Object.values(read.records ?? {})), from: "read" };
+  if (fold) return { set: buildPrintedHomes(fold.marks ?? []), from: "fold" };
+  return { set: new Set(), from: null };
 }
 /** A mark's icons, the page's: what it is and its states (markIcons) from its class, the page's creature and thing classes and
  *  its stamps (effectiveWeight), plus whatever a page adds for itself (`yours`, `inside`, `ownStake`; a spectator passes none).
@@ -8214,6 +8242,9 @@ ${WV_NAMEPLATE_CSS}
 .wv-pill-badges { display:inline-flex; align-items:center; gap:5px; flex:none; padding-right:calc(var(--h) * .35); }
 .wv-pill.is-open .wv-pill-name:last-child { padding-right:calc(var(--h) * .4); }
 .wv-pill .wv-icw { pointer-events:auto; cursor:help; }
+/* …but not the cap's: the cap IS the pip, and a resident standing on the mark stands at the pip, so an icon that took
+   the pointer there took every press on their face. The map hit-tests the cap like the pip it is. */
+.wv-pill-cap .wv-icw { pointer-events:none; cursor:inherit; }
 /* the contested-click chooser: a compact stack list in the bubble's own chrome,
    innermost first. Rows are the page's ordinary cell title, so a row looks like
    the thing it opens. */
@@ -9410,6 +9441,9 @@ export function mountViewer(appEl) {
   let world = null;         // assembled once (crossing-independent)
   let byId = new Map();     // id → folded mark, for cell lookups
   let homeSet = new Set();  // ids that render green on the fold's own word: the sovereigns
+  let printedHomes = new Set();   // ids printed home by the fold's own word (POS-1628): the current read's records, or the drawn fold; never a lookup row
+  let printedFrom = null;         // which of the two laid them: "read" | "fold" | null
+  const layPrinted = (src) => { const p = printedHomesFrom(src); printedHomes = p.set; printedFrom = p.from; };
   let mapCtx = null;
   // LITE MODE (WLD-43 part 2; the rule is at LITE, above): decided once at
   // boot, before the map paints, and again whenever the toggle or the bake's
@@ -9530,7 +9564,7 @@ export function mountViewer(appEl) {
   // record still holds, and green still means home.
   function relayOwnRows() {
     const cached = readCache.get(residentStandpointKey(null, state.handle));
-    if (cached) byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen));
+    if (cached) { byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen)); layPrinted({ read: cached }); }
     withTownHouses();
     homeSet = buildHomeSet(allMarks());
   }
@@ -9665,6 +9699,7 @@ export function mountViewer(appEl) {
       // no fold in hand: the resident path. `byId` is filled by the read.
       data.worldState = null;
       world = null;
+      if (printedFrom === "fold") layPrinted({});   // the fold that laid them is gone; a read's own are laid where the read lays the index
       pinnedBuiltId = null;
       worldEpoch += 1;
       return;
@@ -9676,6 +9711,8 @@ export function mountViewer(appEl) {
     if (world.heightsUnread) console.warn(`[world] ${world.heightsUnread}`);
     byId = new Map(allMarks().map((m) => [m.id, m]));
     homeSet = buildHomeSet(world.marks);
+    // the drawn fold's own home tiers (POS-1628); on the resident path the current read's own stand, never another frame's fold over them
+    if (!(onResidentPath() && printedFrom === "read")) layPrinted({ fold: world });
     pinnedBuiltId = null; // the record moved: an open bubble is now stale prose
     worldEpoch += 1;      // and so is every view built against the old one
   }
@@ -9768,7 +9805,7 @@ export function mountViewer(appEl) {
   // (markTierOf, above, is the rule: the fold's homes first, then ONE standing rule (tools/mark-standing.mjs): in a parcel's
   // directory → home, via the fold's parent chain — reaches predicated laws with no coordinates, which `sovereign`
   // (geometric) structurally misses. Shared with the 3D view.)
-  function tierOf(m) { return markTierOf(m, { homes: homeSet, byId }); }
+  function tierOf(m) { return markTierOf(m, { homes: homeSet, byId, printed: printedHomes }); }
   // Grey is a fact about the RECORD, not about the reader's lens: this mark sits
   // in your household's draft branch and not in the town's published main.
   const isDraft = (m) => !!m?.id && state.draftIds.has(m.id);
@@ -12404,9 +12441,16 @@ export function mountViewer(appEl) {
     }
     // A standing resident wins the hover over the ground they stand on — the
     // person is what you were pointing at. Same snap helper, same radius.
+    //
+    // …AND OVER AN OPEN PILL (the Hide-and-Seek Hoverfly). A pill opens at its pip, and a
+    // resident standing on a mark stands at that pip: pointing along the mark's
+    // ground opened its pill over their face, and the pill then held the hover
+    // all the way onto the face (Leo on The Porch, inside Hartfield). So the
+    // face under the pointer is asked first; the pill keeps every point that
+    // is not a face.
     const hoverTargetForEvent = (event) =>
-      pillAt(event.clientX, event.clientY)   // an open pill is its mark's own box (play fix 37)
-      ?? snappedMarkAtPoint({ x: event.clientX, y: event.clientY }, [...screenWalkerCandidates(), ...screenCreatureCandidates()])
+      snappedMarkAtPoint({ x: event.clientX, y: event.clientY }, [...screenWalkerCandidates(), ...screenCreatureCandidates()])
+      ?? pillAt(event.clientX, event.clientY)   // an open pill is its mark's own box (play fix 37)
       ?? paintingMarkForEvent(event);
     // A PINCH ZOOMS THE MAP (lovelyloro, 2026-12-10). Two fingers on the map
     // are a zoom about their midpoint, by the change in the distance between
@@ -12508,9 +12552,20 @@ export function mountViewer(appEl) {
       const wasDrag = press.moved; press = null; boxEl.classList.remove("panning");
       endGesture();
       if (wasDrag) return;
-      // a press on an open pill is a press on its mark (play fix 37)
+      // a press on an open pill is a press on its mark (play fix 37)…
       const pillHit = pillAt(e.clientX, e.clientY);
-      if (pillHit) { selectMark(pillHit, { scrollCell: true }); return; }
+      // …UNLESS A FACE IS UNDER IT TOO (the Hide-and-Seek Hoverfly). An open pill sits on
+      // its pip, which is where a resident standing on that mark stands, so a
+      // press on the face was a press on the pill and the person could not be
+      // reached at all: a selected pill stays open, and every press on the
+      // face toggled the mark. With a face under the point, the press asks the
+      // one rule below (row 55: every clickable under the cursor), and the
+      // pill's mark is one of its entries.
+      const reach = snapRadiusFor(e.pointerType);          // CORE-54: a finger reaches 22 px, a cursor 18 (same ranking, same chooser)
+      const here = clickablesAtPoint({ x: e.clientX, y: e.clientY },
+        { people: [...screenWalkerCandidates(), ...screenCreatureCandidates()], marks: screenMarkCandidates() }, reach);
+      if (pillHit && !here.people.length) { selectMark(pillHit, { scrollCell: true }); return; }
+      if (pillHit && !here.all.includes(pillHit)) { here.marks.push(pillHit); here.all.push(pillHit); }
       // ONLY A PIP NAMES A MARK. Containment is how the destination gets its
       // NAME, not how the click picks its target — so clicking inside the East
       // Window District sets out for the spot you clicked, in that district,
@@ -12532,9 +12587,7 @@ export function mountViewer(appEl) {
       // EVERY CLICKABLE UNDER THE CURSOR, no kind special-cased (Darko 2026-10-16
       // 17:37, row 55: "If it's … there under the cursor when you click it, then
       // it should be included in the chooser. Simple as that.")
-      const reach = snapRadiusFor(e.pointerType);          // CORE-54: a finger reaches 22 px, a cursor 18 (same ranking, same chooser)
-      const here = clickablesAtPoint({ x: e.clientX, y: e.clientY },
-        { people: [...screenWalkerCandidates(), ...screenCreatureCandidates()], marks: screenMarkCandidates() }, reach);
+      // (`reach` and `here` are asked above, before the pill, so a face under an open pill is one of them.)
       // …and with the speech-bubbles layer on, every wash the point is in (Darko 18:06, call A):
       // alone it opens its thread, as ever; with anything else it is one more entry
       const washes = (() => {
@@ -18317,11 +18370,11 @@ export function mountViewer(appEl) {
     if (onResidentPath() && state.handle) {
       const cached = readCache.get(residentStandpointKey(null, state.handle));
       if (cached) {
-        byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen)); withTownHouses(); homeSet = buildHomeSet(allMarks());
+        byId = residentById(cached, mineForSight(state.outsider, mineSet.marks, townSeen)); layPrinted({ read: cached }); withTownHouses(); homeSet = buildHomeSet(allMarks());
         // the lens turned on before the town's record was in hand (or after it failed): ask for it; it lays your rows when it lands, or says why not
         if (state.outsider && !townSeen) loadTownHouses();
       }
-      else loadResidentRead(null, state.handle).then(() => renderCurrent()).catch(() => {});
+      else { layPrinted({}); loadResidentRead(null, state.handle).then(() => renderCurrent()).catch(() => {}); }   // no read under this lens yet: nothing printed until it lands
     }
     renderCurrent();
   }
@@ -18962,6 +19015,7 @@ export function mountViewer(appEl) {
         // `homeSet` follows from the same set, so green still means home.
         if (readStillWanted({ handle, office: askedOffice, lens: askedLens }, { handle: state.handle, office: officeBase(), lens: !!state.outsider })) {
           byId = residentById(read, mineForSight(askedLens, mineSet.marks, townSeen));
+          layPrinted({ read });  // the read's own records carry the fold's tier (POS-1628); the portfolio's raw rows never do
           loadTownHouses();      // once; fills + repaints when it lands
           loadHands();           // your hands and the ground in reach (LOGOS v2 part 2)
           withTownHouses();      // and at once, when it already has
@@ -19248,6 +19302,7 @@ export function mountViewer(appEl) {
         byId = new Map(world.marks.map((m) => [m.id, m]));
         homeSet = buildHomeSet(world.marks);
       }
+      layPrinted({ fold: world });   // the Spectator's printed homes are the fold's; the last resident's read is not the reader's (POS-1628)
       // ── THE SPECTATOR STANDS WHERE THE CAMERA LOOKS (POS-94 (c); Keemin,
       //    2026-09-18 11:3x: "the Spectator is always in the exterior view —
       //    the camera stays put; its coordinate = the camera's centre") ─────
@@ -19298,9 +19353,10 @@ export function mountViewer(appEl) {
     const cachedRead = readCache.get(residentStandpointKey(null, actor));   // this office's read only (R2)
     if (cachedRead) {
       byId = residentById(cachedRead, mineForSight(state.outsider, mineSet.marks, townSeen));
+      layPrinted({ read: cachedRead });   // the switched-to resident's own read (POS-1628)
       withTownHouses();
       homeSet = buildHomeSet(allMarks());
-    }
+    } else layPrinted({});   // no read for this resident yet: nothing printed until it lands, never the last reader's
     const entry = viewCache.get(actor) ?? null;
     // the home lands BEFORE the standpoint is asked for: originFor falls back to
     // state.actorHome for the selected handle, and that still held the resident

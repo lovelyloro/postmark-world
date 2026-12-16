@@ -246,8 +246,12 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR THE MERGE OF train/2026-w53 d6600df1 (#510) INTO POS-1563 (World #498): the zoom's 120851 plus the halo rule's +352 = 121203, the
 // train's masked text plus exactly that rule; tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "862956cd72e3e62acdba8ffdbbb6b4bf64d21d4f0bd91363639629c20a036b6e";
-const PINNED_MASKED_STYLE_BYTES = 121203;
+// RE-PINNED FOR THE FACE UNDER AN OPEN PILL: the pill's cap icon takes no pointer, one added rule and its comment, +285 bytes (120150 -> 120435);
+// tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
+// RE-PINNED FOR THE MERGE OF train/2026-w53 50707e20 INTO POS-1628 (World #517): the train's 121203 plus #521's +285 = 121488, the train's
+// masked text plus exactly the cap rule; tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "977ac38d354c47aa722eab4cbb09e1860e3c8646a53687d7b795294343a3b75c";
+const PINNED_MASKED_STYLE_BYTES = 121488;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

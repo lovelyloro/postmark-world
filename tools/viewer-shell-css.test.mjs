@@ -170,8 +170,17 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // above, the train's (121203, 862956cd…: #491's zoom and #498's halo) and #521's (+285, the cap rule and its comment). Measured by the same
 // masked-emission route (/var/tmp/pos-1628/w53/measure-style.mjs), which reproduced 862956cd…/121203 on the train at 50707e20 and
 // 53d7fceb…/120435 on main c7c66b79; the merged tree's masked text is the train's plus exactly #521's three lines, +285 (121203 -> 121488).
-const PINNED_MASKED_STYLE_SHA256 = "977ac38d354c47aa722eab4cbb09e1860e3c8646a53687d7b795294343a3b75c";
-const PINNED_MASKED_STYLE_BYTES = 121488;
+// RE-PINNED FOR THE MAP THAT MOVES WITHOUT A DRAG (lovelyloro, tools/map-moves-without-a-drag.test.mjs), knowingly, an INTENDED change to STYLE over
+// train/2026-w53 fb9977d0's 121488 (977ac38d…): ten added lines right after the zoom pair's dimmed-at-the-end rule, nothing removed or moved: the move
+// buttons' own flex group `.wv-map-move` and its dimmed-at-the-edge rule (dressed exactly as `.wv-map-zoom`'s), with their one-line comment, and the map's
+// own focus ring, `.wv-minimap > svg:focus` (no outline for a click) and `:focus-visible` (the amber ring for a keyboard), with theirs; and the
+// control row's empty space given back to the map, `.wv-mapctl { pointer-events:none; }` and `.wv-mapctl > * { pointer-events:auto; }`, with their
+// two-line comment (a wrapped row's gaps were a dead strip over the map, and a second line of buttons made it taller). Ten added lines, +1004 bytes
+// (121488 -> 122492). Measured by a separate one-off route (/var/tmp/map-move/measure-style.mjs: each tree's own mountViewer under a stub DOM, the
+// two foreign interpolations masked, hashed), which reproduced 977ac38d…/121488 on the train at fb9977d0 itself; a line diff of the two masked
+// texts is exactly those ten lines.
+const PINNED_MASKED_STYLE_SHA256 = "982aa08e23401600c121192f347c4595c2577d2a6c459fac723279919eeac7b9";
+const PINNED_MASKED_STYLE_BYTES = 122492;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

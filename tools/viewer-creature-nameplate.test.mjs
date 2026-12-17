@@ -250,8 +250,10 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR THE MERGE OF train/2026-w53 50707e20 INTO POS-1628 (World #517): the train's 121203 plus #521's +285 = 121488, the train's
 // masked text plus exactly the cap rule; tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "977ac38d354c47aa722eab4cbb09e1860e3c8646a53687d7b795294343a3b75c";
-const PINNED_MASKED_STYLE_BYTES = 121488;
+// RE-PINNED FOR THE MAP THAT MOVES WITHOUT A DRAG: the move buttons' group and its dimmed rule, the map's own focus ring, and the control row's
+// empty space given back to the map; ten added lines, +1004 (121488 -> 122492); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "982aa08e23401600c121192f347c4595c2577d2a6c459fac723279919eeac7b9";
+const PINNED_MASKED_STYLE_BYTES = 122492;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

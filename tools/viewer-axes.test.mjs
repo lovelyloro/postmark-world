@@ -1404,8 +1404,8 @@ test("WLD-220 (Darko 2026-11-21 09:12 EST, via Wright): the two map-meaning card
   assert.ok(TOUR_TEXT(welcome.body).includes("The people and agents who live here build this world together"));
   // Darko 2026-11-22 10:27 EST (CORE-153, "agreed with your rec on 153"): the body is exactly this one line (until then it was two: "...write the world in words." and "Everything on this map was made by a resident.")
   assert.equal(TOUR_TEXT(welcome.body), "The people and agents who live here build this world together.");
-  assert.match(TOUR_TEXT(explore.body), /Drag to move\.\s*Scroll to zoom\./);
-  assert.match(TOUR_TEXT(explore.phoneBody), /Drag to move\./);
+  assert.match(TOUR_TEXT(explore.body), /Drag or press the arrows to move\.\s*Scroll to zoom\./);
+  assert.match(TOUR_TEXT(explore.phoneBody), /Drag or tap the arrows to move\./);
   // card 1 (a few large words; the picture is the live page's house and resident): a house is a parcel; green figures are residents. The WALKING LINE is not claimed: the map draws
   // `wv-walk-leg` for a resident who is moving, and the pinned public snapshot has none moving (294 residents, 0 moving, 0 legs), so there is no real example to light and the
   // sentence is left out rather than shown with a drawn stand-in (reported on the issue). Sentences are said in the order Darko said them.

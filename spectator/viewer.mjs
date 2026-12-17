@@ -3626,6 +3626,27 @@ export const MAX_ZOOM_IN = 60;
 // One press of + or − halves or doubles the width of the view (lovelyloro,
 // 2026-12-10): about six presses from the whole painting to the floor above.
 export const ZOOM_BUTTON_STEP = 2;
+// ONE PRESS OF A MOVE BUTTON (or an arrow key) glides the map by this share of what is on screen: far enough to bring new ground in,
+// near enough that what the reader was looking at is still in sight afterwards (lovelyloro, 2026-12-16)
+export const MAP_MOVE_STEP = 0.3;
+/** where one move goes, as shares of the view: up shows what is above (the camera goes north), and so on */
+export const MAP_MOVE_STEPS = Object.freeze({
+  up: [0, -MAP_MOVE_STEP], down: [0, MAP_MOVE_STEP], left: [-MAP_MOVE_STEP, 0], right: [MAP_MOVE_STEP, 0],
+});
+const ARROW_MOVES = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+/** Whether an arrow key should move the map, and which way ("up" | … | null). Only while the keyboard is ON the map: the painting
+ *  itself (it takes focus, and a click on it gives it), something drawn on it, or the zoom and move buttons. Never in a field, a
+ *  list, the column or a panel, where an arrow already means something; never with a modifier (those belong to the browser and
+ *  to screen readers). Pure, so it is asked directly. */
+export function mapArrowWanted(event, activeElement) {
+  const dir = ARROW_MOVES[event?.key];
+  if (!dir || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null;
+  const a = activeElement;
+  if (!a || typeof a.closest !== "function") return null;
+  if (a.closest(".wv-map-zoom, .wv-map-move")) return dir;
+  const map = a.closest(".wv-minimap > svg");
+  return map ? dir : null;
+}
 
 // The zoom-OUT ceiling: the viewport may never get wider than full.w times this.
 //
@@ -3842,8 +3863,10 @@ export const TOUR_SLIDES = [
     stage: "dot",
     pad: 26,
     title: "Look around",
-    body: "<b>Drag</b> to move.<br><b>Scroll</b> to zoom.<br><b>Click</b> a dot to read it.",
-    phoneBody: "<b>Drag</b> to move.<br><b>Pinch</b> to zoom.<br><b>Tap</b> a dot to read it.",
+    // …and since lovelyloro 2026-12-16 the map moves without a drag too (the Move buttons, and the arrow keys on the map), so the words name
+    // both ways: a reader who cannot drag is taught a way they can use
+    body: "<b>Drag</b> or press the <b>arrows</b> to move.<br><b>Scroll</b> to zoom.<br><b>Click</b> a dot to read it.",
+    phoneBody: "<b>Drag</b> or tap the <b>arrows</b> to move.<br><b>Pinch</b> to zoom.<br><b>Tap</b> a dot to read it.",
   },
   {
     // the last step names the way back: the ? is the control this step points at, so the tour never ends without saying how to get it again
@@ -7869,6 +7892,16 @@ ${WV_SEARCH_PILL_CSS}
 /* the zoom pair is its own flex item, so the row wraps it below the circles, whole, where both do not fit (lovelyloro, 2026-12-10) */
 .wv-map-zoom { display:flex; gap:6px; align-items:center; }
 .wv-map-zoom .ctl[aria-disabled="true"], .wv-map-zoom .ctl[aria-disabled="true"]:hover { color:rgba(232,197,106,.32); border-color:rgba(232,197,106,.16); background:rgba(13,15,19,.82); cursor:default; }
+/* the move buttons are their own flex item too, dressed as the zoom pair (and dimmed the same way at the edge of the ground) */
+.wv-map-move { display:flex; gap:6px; align-items:center; }
+.wv-map-move .ctl[aria-disabled="true"], .wv-map-move .ctl[aria-disabled="true"]:hover { color:rgba(232,197,106,.32); border-color:rgba(232,197,106,.16); background:rgba(13,15,19,.82); cursor:default; }
+/* THE ROW'S EMPTY SPACE IS THE MAP'S. The row is as wide as the pane once it wraps, and its gaps took the pointer, so a strip across the top of
+   the map answered no hover and no click; a second line of buttons made the strip taller. The row lets the pointer through, its controls keep it. */
+.wv-mapctl { pointer-events:none; }
+.wv-mapctl > * { pointer-events:auto; }
+/* the map itself takes the keyboard (arrow keys move it), so a keyboard can see that it is there */
+.wv-minimap > svg:focus { outline:none; }
+.wv-minimap > svg:focus-visible { outline:2px solid var(--amber, #e8c56a); outline-offset:-2px; }
 /* THE PILL SHRINKS BEFORE THE ROW WRAPS. The control row is a right-anchored
    flex row that wraps, so a fixed width would push the five circles onto a
    second line on a phone. The clamp gives the field the whole 14rem where there
@@ -8486,6 +8519,17 @@ const MARKUP = `
           <div class="wv-map-zoom" role="group" aria-label="Zoom">
             <button type="button" class="ctl wv-map-zoom-in" aria-label="Zoom in" title="zoom in">+</button>
             <button type="button" class="ctl wv-map-zoom-out" aria-label="Zoom out" title="zoom out">−</button>
+          </div>
+          <!-- MOVE WITHOUT A DRAG (lovelyloro, 2026-12-16). The map moved only by dragging, so anyone who cannot drag (a keyboard,
+               a switch, voice control, a hand that cannot hold a press) could not move it at all (WCAG 2.5.7 Dragging Movements,
+               2.1.1 Keyboard). Four buttons, the zoom pair's circles and reach, named for a screen reader, each one glide of
+               MAP_MOVE_STEP of what is on screen; and the arrow keys do the same while the keyboard is on the map itself
+               (mapArrowWanted). Their own group, so the row wraps it whole, as it does the zoom pair. -->
+          <div class="wv-map-move" role="group" aria-label="Move the map">
+            <button type="button" class="ctl" data-map-move="left" aria-label="Move left" title="move left">←</button>
+            <button type="button" class="ctl" data-map-move="up" aria-label="Move up" title="move up">↑</button>
+            <button type="button" class="ctl" data-map-move="down" aria-label="Move down" title="move down">↓</button>
+            <button type="button" class="ctl" data-map-move="right" aria-label="Move right" title="move right">→</button>
           </div>
         </div><div class="wv-dfilter-host" data-wv-keep>${displayControlsHTML().strip}${displayControlsHTML().panel}</div><div class="wv-spectator-coordinate" aria-live="polite" hidden></div><div class="wv-paint-tallies" hidden></div><div class="wv-bubbles"></div><!--
        THE PARCEL'S COLUMN hangs here, over the painting's right — the atlas's
@@ -11841,6 +11885,14 @@ export function mountViewer(appEl) {
     }
     boxEl.innerHTML = "";
     boxEl.appendChild(svg);
+    // THE MAP TAKES THE KEYBOARD (lovelyloro, 2026-12-16): a Tab stop of its own, saying which keys move it, so the arrow keys have
+    // somewhere to land; a click on the painting gives it focus too, so a laptop reader can click and then use them. Its role and its
+    // name are the sheet's own and are kept (read live, 2026-12-16: the town's sheet arrives as role="img", named "The ground of
+    // Postmark — the sea, the water, the terrain and the regions, without the houses"); a sheet that brings none is named "The map".
+    svg.setAttribute("tabindex", "0");
+    if (!svg.getAttribute("role")) svg.setAttribute("role", "img");
+    if (!svg.getAttribute("aria-label") && !svg.getAttribute("aria-labelledby")) svg.setAttribute("aria-label", "The map");
+    svg.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown ArrowLeft ArrowRight");
     boxEl.appendChild(stage);
     reattachOverlays();
     boxEl.classList.add("pannable");
@@ -11980,7 +12032,8 @@ export function mountViewer(appEl) {
       // before this: the frame pass's drawWalkers was 605 ms of a district
       // crossing and the whole of every 150–620 ms tick inside the tier.
       if (k !== lastMarkerK) { lastMarkerK = k; drawConversations(); drawWalkPreview(); }
-      if (view.w !== zoomEndsW) { zoomEndsW = view.w; markZoomEnds(); }   // the view's width moves only with the zoom, never with a pan
+      if (view.w !== zoomEndsW) { zoomEndsW = view.w; markZoomEnds(); }
+      markMoveEnds();   // a pan moves these (and a zoom can), so every pass asks; see markMoveEnds   // the view's width moves only with the zoom, never with a pan
       renderMarkHighlight();
       drawHousemateEdges(); // the edge is the camera's, so it follows every frame
       positionBubbles(); // the anchors are on the painting, so they move with it
@@ -12079,6 +12132,19 @@ export function mountViewer(appEl) {
       const atFloor = mapCtx.zoomK >= MAX_ZOOM_IN * (1 - 1e-6), atCeiling = view.w >= outerViewWidth() * (1 - 1e-6);
       if (inB.getAttribute("aria-disabled") !== String(atFloor)) inB.setAttribute("aria-disabled", String(atFloor));
       if (outB.getAttribute("aria-disabled") !== String(atCeiling)) outB.setAttribute("aria-disabled", String(atCeiling));
+    }
+    // THE MOVE BUTTONS SAY WHEN THEY CAN GO NO FURTHER, as the zoom pair does: at the edge of the ground a direction is
+    // aria-disabled (still focusable, so focus is never thrown off the row) and a screen reader hears why a press did nothing.
+    // Arithmetic on the view and the fence only, no layout read, so it is cheap enough for every frame pass; attributes are
+    // written only when they change.
+    function markMoveEnds() {
+      const still = view.w * 1e-4;
+      for (const b of root.querySelectorAll(".wv-map-move [data-map-move]")) {
+        const [fx, fy] = MAP_MOVE_STEPS[b.getAttribute("data-map-move")] ?? [0, 0];
+        const at = clampViewToBounds({ x: view.x + view.w * fx, y: view.y + view.h * fy, w: view.w, h: view.h }, fence);
+        const stuck = String(Math.abs(at.x - view.x) < still && Math.abs(at.y - view.y) < still);
+        if (b.getAttribute("aria-disabled") !== stuck) b.setAttribute("aria-disabled", stuck);
+      }
     }
     // ── THE PAN IS A TRANSFORM WHILE THE HAND IS DOWN (POS-228, 2026-09-26) ──
     //
@@ -12290,6 +12356,21 @@ export function mountViewer(appEl) {
       const c = at ?? paneMiddle();
       const next = zoomedView(k, c.x, c.y);
       if (next) { tweenTo(next, 200); zoomAim = next; }
+    };
+    // a move button's (or an arrow key's) pan: one step of what is on screen, glided like the zoom pair's, and chained the same way
+    // (a press during a glide first lands where the last press was going, so three quick presses are exactly three steps). The fence
+    // is the ground's own (clampViewToBounds, as every camera write): at the edge a press goes nowhere, and says so (markMoveEnds).
+    // Answers whether it moved.
+    mapCtx.panBy = (fx, fy) => {
+      const aim = mapCtx._tweening ? zoomAim : null;
+      stopTween(); mapCtx.settleGesture(); breakFollow();
+      if (aim) { Object.assign(view, aim); applyView(); }
+      const at = clampViewToBounds({ x: view.x + view.w * fx, y: view.y + view.h * fy, w: view.w, h: view.h }, fence);
+      const still = view.w * 1e-4;
+      if (Math.abs(at.x - view.x) < still && Math.abs(at.y - view.y) < still) return false;
+      const next = { x: at.x, y: at.y, w: view.w, h: view.h };
+      tweenTo(next, 200); zoomAim = next;
+      return true;
     };
     // drag = pan; a press that travels <6px selects by the painting's one hit
     // order: pip snap, then smallest containing non-ambient extent. Genuinely
@@ -18576,6 +18657,8 @@ export function mountViewer(appEl) {
     if (e.target.closest(".wv-map-home")) { mapCtx?.fitAll?.(); return; }
     if (e.target.closest(".wv-map-zoom-in")) { mapCtx?.zoomBy?.(1 / ZOOM_BUTTON_STEP); return; }
     if (e.target.closest(".wv-map-zoom-out")) { mapCtx?.zoomBy?.(ZOOM_BUTTON_STEP); return; }
+    const move = e.target.closest("[data-map-move]");
+    if (move) { const [fx, fy] = MAP_MOVE_STEPS[move.getAttribute("data-map-move")] ?? [0, 0]; mapCtx?.panBy?.(fx, fy); return; }
     const fbtn = e.target.closest(".wv-map-follow");
     if (fbtn) { if (!mapCtx) return; mapCtx.follow = !mapCtx.follow; fbtn.classList.toggle("on", mapCtx.follow); if (mapCtx.follow) mapCtx.lockOn(); return; }
     if (e.target.closest(".wv-outsider-toggle")) { toggleOutsider(); return; }
@@ -18849,6 +18932,9 @@ export function mountViewer(appEl) {
     }
     // the Filters panel is put away first (one press, one undo), focus back on its opener; Enter in the size field only applies it
     if (event.key === "Escape" && state.displayOpen) { event.preventDefault(); closeDisplayPanel({ refocus: true }); return; }
+    // the arrow keys move the map while the keyboard is on it (mapArrowWanted says when): one step, as the move buttons
+    const moveDir = mapArrowWanted(event, document.activeElement);
+    if (moveDir) { event.preventDefault(); const [fx, fy] = MAP_MOVE_STEPS[moveDir]; mapCtx?.panBy?.(fx, fy); return; }
     if (event.key === "Enter" && event.target?.matches?.("[data-dsel-size]")) { event.preventDefault(); typeDisplaySize(event.target.value); return; }
     // ── "/" OPENS THE SEARCH, BUT NEVER OUT OF SOMEBODY'S SENTENCE ────────
     //

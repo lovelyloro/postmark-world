@@ -305,10 +305,10 @@ async function onThePage(t, { viewport, phone }) {
   contained(s2, "step 4");
   if (phone) {
     // the map takes a pinch since lovelyloro 2026-12-10 (before it, a phone could not zoom the map at all)
-    assert.match(s2.text, /^Drag to move\.Pinch to zoom\.Tap a dot to read it\.$/);
+    assert.match(s2.text, /^Drag or tap the arrows to move\.Pinch to zoom\.Tap a dot to read it\.$/);
     assert.doesNotMatch(s2.text, /scroll|click|hover/i, "a phone is not told a wheel or a cursor");
   } else {
-    assert.match(s2.text, /^Drag to move\.Scroll to zoom\.Click a dot to read it\.$/);
+    assert.match(s2.text, /^Drag or press the arrows to move\.Scroll to zoom\.Click a dot to read it\.$/);
   }
   assert.equal(s2.scene.kind, "dot");
   assertLit(s2, "step 4", phone);
@@ -404,9 +404,9 @@ async function onAShortScreen(t, { viewport, phone }) {
     // THE TOUR'S INPUT MODE, in words, whatever the width: a touch screen is told drag, pinch and tap (844 x 390 and 360 x 560), a mouse its wheel (1440 x 480)
     if (i === 3) {
       if (phone) {
-        assert.match(s.text, /^Drag to move\.Pinch to zoom\.Tap a dot to read it\.$/, "a touch screen is told drag, pinch and tap");
+        assert.match(s.text, /^Drag or tap the arrows to move\.Pinch to zoom\.Tap a dot to read it\.$/, "a touch screen is told drag, pinch and tap");
         assert.doesNotMatch(s.text, /scroll|click|hover/i);
-      } else assert.match(s.text, /^Drag to move\.Scroll to zoom\.Click a dot to read it\.$/, "a cursor keeps its wheel and click");
+      } else assert.match(s.text, /^Drag or press the arrows to move\.Scroll to zoom\.Click a dot to read it\.$/, "a cursor keeps its wheel and click");
     }
     if (i === 0) welcomeW = s.geometry.card.w;
     if (i < 4) await press(".wv-tour-next");

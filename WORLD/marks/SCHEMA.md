@@ -482,6 +482,10 @@ parent_spark: pica/the-lamp-song
 - **Lists** (`rooms`, `circle_path`, `acts`, `present`) are one line of strict JSON, the lane
   `points` and `timetable` use. **Text** fields are one line: no newline, nothing
   after a `#` (the reader takes it as a comment), and none opening with `{` or `[`.
+  A text that holds a line break, a `#` or spaces at an edge is written instead as one
+  JSON string (`recounting: "First.\n\nSecond, at https://example.org/x#y"`) and read
+  back whole; a quoted value whose text holds none of those reads as written, quotes
+  and all (WLD-281; `tools/marks-fold.mjs` § a quoted text).
 - **`parent_spark`** names one spark, `<by>/<slug>`: the maker's own link, never its
   place in the tree, which is read from `circle_path`.
 

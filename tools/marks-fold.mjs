@@ -61,17 +61,25 @@ export const MARK_DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-
 export const isValidMarkDate = (s) => MARK_DATE_RE.test(String(s ?? ""));
 
 // ---------- a quoted text, read whole (WLD-281; decided by Platform, Jetto with Bevel, 2026-12-18) ----------
-// A text one bare line cannot carry (a line break, a `#`, spaces at either
-// edge) is written as one JSON string, and read back whole:
+// A text one bare line cannot carry is written as one JSON string, and read
+// back whole:
 //   recounting: "First paragraph.\n\nSecond, see https://example.org/x#y"
-// It is decoded ONLY when its decoded text needs it: holds a line break, a `#`
-// or spaces at an edge. Every other value reads exactly as it always did, a
-// quoted one with its quotes and escapes kept (the town already holds whole
-// JSON strings that read that way, in `derived_from:` lines). So two values
-// that look alike in a file can read differently, by what is inside the
-// quotes: that is the cost of adding no marker. A `#` after the closing quote
-// is the grammar's comment, as anywhere else. Returns undefined when the value
-// is not such a text, and the line reads by the rules below.
+// It is decoded ONLY when its decoded text needs it, which is either:
+//   1. it holds a line break, a `#` or spaces at an edge; or
+//   2. it would itself be decoded if written bare: it is, whole, a quoted
+//      JSON string this rule decodes. So the six characters "a\nb" (quotes and
+//      a real backslash) are written wrapped once more, "\"a\\nb\"", and read
+//      back exactly.
+// Every other value reads exactly as it always did, a quoted one with its
+// quotes and escapes kept (the town already holds whole JSON strings that read
+// that way, in `derived_from:` lines). So two values that look alike in a file
+// can read differently, by what is inside the quotes: that is the cost of
+// adding no marker. The writer's side is one line: write JSON.stringify(text)
+// when needsQuoting(text), else the text bare, so every text has one spelling
+// that reads back. A `#` after the closing quote is the grammar's comment, as
+// anywhere else. Returns undefined when the value is not such a text, and the
+// line reads by the rules below.
+export const needsQuoting = (s) => /[\r\n#]/.test(s) || s !== s.trim() || quotedText(s) !== undefined;
 function quotedText(valRaw) {
   const v = valRaw.trim();
   if (!v.startsWith('"')) return undefined;
@@ -83,7 +91,7 @@ function quotedText(valRaw) {
   if (end < 0 || !/^\s*(#.*)?$/.test(v.slice(end))) return undefined; // unclosed, or text after it: not one string
   let s;
   try { s = JSON.parse(v.slice(0, end)); } catch { return undefined; } // not a valid JSON string (a bad escape)
-  return /[\r\n#]/.test(s) || s !== s.trim() ? s : undefined;
+  return needsQuoting(s) ? s : undefined; // clause 2 recurses on a shorter text, so it ends
 }
 
 // ---------- tiny frontmatter parser (records are simple; keep it dependency-free) ----------
@@ -92,7 +100,7 @@ export function parseRecord(text, file) {
   if (!m) throw new Error(`${file}: no frontmatter block`);
   const fm = {}; const body = m[2].trim();
   for (const raw of m[1].split(/\r?\n/)) {
-    const quoted = raw.match(/^([A-Za-z_][\w-]*):\s*(".*)$/);
+    const quoted = raw.match(/^([A-Za-z_][\w-]*):\s*(".*)$/s); // `s`: U+2028/U+2029 are text inside a JSON string
     const text = quoted ? quotedText(quoted[2]) : undefined;
     if (text !== undefined) { fm[quoted[1]] = text; continue; } // a quoted text, whole and as written: never trimmed or made a number
     const line = raw.replace(/#.*$/, "").trimEnd();

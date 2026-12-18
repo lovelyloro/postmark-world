@@ -12,4 +12,4 @@ implements: []
 source: LOGOS/classes.md
 ---
 
-A pot stake is need with weight. At stake its household chooses: it comes home whole at the pot's next close, or it stays from close to close until changed to come home at the next one, still counting in full for that close. Saying nothing means it comes home at the next close. No household act takes it out by hand, and a once-only pot's one close returns it. The mass it lent sizes what the givers are minted; nothing burns.
+A pot stake is need with weight. At stake its household chooses: it comes home whole at the pot's next close, or it stays from close to close until changed to come home at the next one, still counting in full for that close. Saying nothing means it comes home at the next close. No household act takes it out by hand, and a once-only pot's one close returns it. Retiring a pot is its own act, and it sends home the stakes that stayed in it. The mass it lent sizes what the givers are minted; nothing burns.

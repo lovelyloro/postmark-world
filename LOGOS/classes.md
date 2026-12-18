@@ -191,12 +191,17 @@ The law, compressed:
   pot's next close, or it **stays** in the pot from close to close. A stake
   staked with no choice comes home at the next close, as before.
 - **A staying stake may be changed to come home at the next close.** It still
-  counts in full for that close, and nothing leaves the pot between closes.
-- **No household act takes a pot stake out by hand.** A household's pot stake
-  leaves the pot only at a close.
+  counts in full for that close, and changing it takes nothing out between closes.
+- **No household act takes a pot stake out by hand.**
 - **Unchanged:** a once-only pot's one close returns every stake on it, whatever
   was chosen; a stake comes home whole, and nothing burns; what the stakes lent
   sizes the givers' fresh mint, by the keeping law (§ The seam).
+- **Retiring a pot is its own act** (the founder, 2026-12-18, CORE-307/b): it
+  sends home the stakes that stayed in it. The founder, verbatim: *"like if the
+  pot gets retired completely? then yes, the stamps should go home. I think
+  "retire" should be its own thing that causes this, rather than flaky logic on
+  sendings stamps on the last close. so stamps by default return on close,
+  stamps that stay return on retire"*.
 - **The choice rides the stake, not the menu:** `pot-mode` stays the pot's one
   mode, so the paragraph above still holds and no door takes a mode argument.
 - **From when:** the first close after it is live, told in the weekly letter the

@@ -238,7 +238,7 @@ the close its household chose. At stake, a household chooses for each stake
 whether it comes home at the pot's next close or stays in the pot from close to
 close, and a stake with no choice comes home at the next close, as before. A
 staying stake may be changed to come home at the next close, and it still counts
-in full for that close; nothing leaves the pot between closes, and no household
+in full for that close; changing it takes nothing out between closes, and no household
 act takes a pot stake out by hand. Unchanged: a once-only pot's one close returns
 every stake on it, whatever was chosen; a stake comes home whole and nothing
 burns; and what the stakes lent sizes the fresh mint to the payers, as above. It
@@ -246,6 +246,9 @@ holds from the first close after it is live, January 2027's close at the start o
 February; December 2026's close returns every stake as before. The founder's
 words and the rest are in [classes.md](classes.md), in the stay-or-return
 paragraph under the stake taxonomy.)*
+
+*(Qualified 2026-12-18 at the founder's word, CORE-307/b: retiring a pot is its
+own act, and it sends home the stakes that stayed in it.)*
 
 **Filter 4 is the load-bearing one, and it is the design's sharpest idea: there
 is no exchange rate anywhere in this system.** Nobody can look up what a dollar

@@ -173,6 +173,36 @@ menu offers two. Conversion parameters ruled as dials the same night (owner:
 the town repo's `ECONOMY-DIALS.json § law_side.conversion`): the author's
 carve 0.5 · ballot stakes auto-return · the deliverer is paid liquid.
 
+**The pot stake's stay-or-return choice (the founder's rulings, 2026-12-17;
+POS-1305).** This qualifies the 2026-08-23 menu above and its 2026-09-14
+amendment for `pot`, whose words stand as they were ruled: "returns whole at its
+own published close" now reads as whole, at the close its household chose. The
+founder, verbatim: *"I think for 4, the better shape is to, at stake, let a
+household decide whether they want to keep the stamp in that pot month to month
+versus take it back at the month's close"*; *"we can't let the "take my stamps
+out" act exist as it can cause last minute pulls."*; and, to the two questions
+put to him the same day (may a staying stake be changed to come back at the next
+close, still counting in full for it; and does a stake with no choice come back,
+from the first close after this is live), *"Agreed on both."* The law, compressed:
+- **At stake, the household chooses** for that stake: it **comes home** at the
+  pot's next close, or it **stays** in the pot from close to close. A stake
+  staked with no choice comes home at the next close, as before.
+- **A staying stake may be changed to come home at the next close.** It still
+  counts in full for that close, and nothing leaves the pot between closes.
+- **No household act takes a pot stake out by hand.** A household's pot stake
+  leaves the pot only at a close.
+- **Unchanged:** a once-only pot's one close returns every stake on it, whatever
+  was chosen; a stake comes home whole, and nothing burns; what the stakes lent
+  sizes the givers' fresh mint, by the keeping law (§ The seam).
+- **The choice rides the stake, not the menu:** `pot-mode` stays the pot's one
+  mode, so the paragraph above still holds and no door takes a mode argument.
+- **From when:** the first close after it is live, told in the weekly letter the
+  Sunday before; on the road set for it, January 2027's close at the start of
+  February. December 2026's close returns every stake as before.
+
+`stake-pot` (version 3), `keeping-stake` (version 4), `pot-stakeable-slot` and
+`logos/the-stake/the-three-returns` say so.
+
 ---
 
 ## Instantiation — who may write an instance (ruled 2026-08-17)
@@ -2773,6 +2803,11 @@ the amendments that document enumerates. The law, compressed:
   reward minted fresh to the givers, the deliverer and the author. Nothing
   burns anywhere; the burn edge is dormant. The exchange-rate defence stands
   — the mint is priced against the posted need, never the dollars.
+- **Qualified 2026-12-17** (the founder's rulings, POS-1305): a pot stake comes
+  home whole at the close its household chose at stake, the next close or, for a
+  stake set to stay, the close it is later changed to; no choice means the next
+  close, and no household act takes it out by hand. The words and the rest stand
+  in the stay-or-return paragraph under the stake taxonomy, near this file's top.
 - **The funding quest** (`funding-quest extends bounty`) is a standing need
   with a dollar figure and a named beneficiary. **Keeping-stakes**
   (`keeping-stake extends stake`, to-class funding-quest) escrow on it; at
@@ -2862,6 +2897,9 @@ excluded from the genesis parity formula. `keeping-stake`'s body carries that
 sentence (version 2), and the noun "keeping-equity" is retired everywhere.
 **Superseded 2026-09-14:** the keeping close has no σ leg — nothing burns,
 every stake returns whole, and `keeping-stake` (version 3) says so.
+**Qualified 2026-12-17:** a stake comes home at the close its household chose
+(the stay-or-return paragraph under the stake taxonomy), whole and unburned, and
+`keeping-stake` (version 4) says so.
 **D1** — **`ownership`** (derived, RED): ownership is a READ, derived beside
 the tenses and never a tense; there is no fifth tense node and nothing is
 stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was

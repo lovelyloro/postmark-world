@@ -250,6 +250,11 @@ paragraph under the stake taxonomy.)*
 *(Qualified 2026-12-18 at the founder's word, CORE-307/b: retiring a pot is its
 own act, and it sends home the stakes set to stay in it.)*
 
+*(Qualified 2026-12-18 at the founder's word, CORE-307/c, "retire happens at a
+close": a retire takes effect at one of the pot's closes, and that close counts as
+any close does. A stake changed to come home comes home at it, counted in full as
+promised, and the stakes set to stay go home by the retire at that same close.)*
+
 **Filter 4 is the load-bearing one, and it is the design's sharpest idea: there
 is no exchange rate anywhere in this system.** Nobody can look up what a dollar
 buys, because the answer is a fact about the town's demonstrated wanting, at that

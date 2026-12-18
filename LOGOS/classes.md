@@ -202,6 +202,11 @@ The law, compressed:
   "retire" should be its own thing that causes this, rather than flaky logic on
   sendings stamps on the last close. so stamps by default return on close,
   stamps that stay return on retire"*.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c, verbatim: *"retire
+  happens at a close"*): a retire takes effect at one of the pot's closes, and
+  that close counts as any close does. A stake changed to come home comes home at
+  it, counted in full as promised, and the stakes set to stay go home by the
+  retire at that same close.
 - **The choice rides the stake, not the menu:** `pot-mode` stays the pot's one
   mode, so the paragraph above still holds and no door takes a mode argument.
 - **From when:** the first close after it is live, told in the weekly letter the
@@ -2819,6 +2824,10 @@ the amendments that document enumerates. The law, compressed:
   in the stay-or-return paragraph under the stake taxonomy, near this file's top.
 - **Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is
   its own act, and it sends home the stakes set to stay in it.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at
+  a close"*): a retire takes effect at one of the pot's closes, which counts as any
+  close does; a stake changed to come home comes home at it as promised, and the
+  stakes set to stay go home by the retire at that same close.
 - **The funding quest** (`funding-quest extends bounty`) is a standing need
   with a dollar figure and a named beneficiary. **Keeping-stakes**
   (`keeping-stake extends stake`, to-class funding-quest) escrow on it; at
@@ -2913,6 +2922,10 @@ every stake returns whole, and `keeping-stake` (version 3) says so.
 `keeping-stake` (version 4) says so.
 **Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is its
 own act, and it sends home the stakes set to stay in it.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at a
+close"*): a retire takes effect at one of the pot's closes, which counts as any
+close does; a stake changed to come home comes home at it as promised, and the
+stakes set to stay go home by the retire at that same close.
 **D1** — **`ownership`** (derived, RED): ownership is a READ, derived beside
 the tenses and never a tense; there is no fifth tense node and nothing is
 stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was

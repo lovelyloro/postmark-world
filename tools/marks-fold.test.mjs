@@ -271,7 +271,11 @@ test("WLD-281 · the writer's line round-trips every invented text the old rules
 
 test("WLD-281 · a quoted text holding U+2028 or U+2029 reads back whole (JSON.stringify leaves both raw)", () => {
   const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
-  for (const x of [`a${LS}b#c`, `first${PS}\nsecond`, ` ${LS} `, PS, `"a\\nb"${LS}`]) {
+  // the premise, unchanged: bare, the old line matcher does not read across either one, and the key is lost
+  assert.equal(rt("note", `a${LS}b`), undefined);
+  assert.equal(rt("note", `a${PS}b`), undefined);
+  // so each counts as a line break for needsQuoting, alone and in the interior (Bevel's FIX, 16:24Z)
+  for (const x of [`a${LS}b`, `a${PS}b`, `a${LS}b#c`, `first${PS}\nsecond`, ` ${LS} `, PS, `"a\\nb"${LS}`]) {
     assert.equal(needsQuoting(x), true, `${JSON.stringify(x)} needs quoting`);
     assert.ok(spell(x).includes(LS) || spell(x).includes(PS), "the premise: the written line carries the separator raw");
     assert.equal(rt("note", spell(x)), x, `${JSON.stringify(x)} reads back exactly`);

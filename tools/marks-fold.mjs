@@ -65,7 +65,8 @@ export const isValidMarkDate = (s) => MARK_DATE_RE.test(String(s ?? ""));
 // back whole:
 //   recounting: "First paragraph.\n\nSecond, see https://example.org/x#y"
 // It is decoded ONLY when its decoded text needs it, which is either:
-//   1. it holds a line break, a `#` or spaces at an edge; or
+//   1. it holds a line break (CR, LF, or U+2028/U+2029, which the bare line
+//      matcher below does not read across), a `#` or spaces at an edge; or
 //   2. it would itself be decoded if written bare: it is, whole, a quoted
 //      JSON string this rule decodes. So the six characters "a\nb" (quotes and
 //      a real backslash) are written wrapped once more, "\"a\\nb\"", and read
@@ -74,12 +75,16 @@ export const isValidMarkDate = (s) => MARK_DATE_RE.test(String(s ?? ""));
 // quotes and escapes kept (the town already holds whole JSON strings that read
 // that way, in `derived_from:` lines). So two values that look alike in a file
 // can read differently, by what is inside the quotes: that is the cost of
-// adding no marker. The writer's side is one line: write JSON.stringify(text)
-// when needsQuoting(text), else the text bare, so every text has one spelling
-// that reads back. A `#` after the closing quote is the grammar's comment, as
-// anywhere else. Returns undefined when the value is not such a text, and the
-// line reads by the rules below.
-export const needsQuoting = (s) => /[\r\n#]/.test(s) || s !== s.trim() || quotedText(s) !== undefined;
+// adding no marker. The writer's side chooses a TEXT's encoding in one line:
+// write JSON.stringify(text) when needsQuoting(text), else the text bare. That
+// is all it promises: a bare text still meets the rules below (a number-shaped
+// text reads as a number, a `{`/`[`-led one as a structure), and the writer's
+// own refusals for those, and for numbers, booleans and structures, still
+// apply. It is not a codec for every value. A `#` after the closing quote is
+// the grammar's comment, as anywhere else. Returns undefined when the value is
+// not such a text, and the line reads by the rules below.
+const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
+export const needsQuoting = (s) => /[\r\n#]/.test(s) || s.includes(LS) || s.includes(PS) || s !== s.trim() || quotedText(s) !== undefined;
 function quotedText(valRaw) {
   const v = valRaw.trim();
   if (!v.startsWith('"')) return undefined;

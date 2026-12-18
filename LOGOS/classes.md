@@ -180,10 +180,13 @@ own published close" now reads as whole, at the close its household chose. The
 founder, verbatim: *"I think for 4, the better shape is to, at stake, let a
 household decide whether they want to keep the stamp in that pot month to month
 versus take it back at the month's close"*; *"we can't let the "take my stamps
-out" act exist as it can cause last minute pulls."*; and, to the two questions
-put to him the same day (may a staying stake be changed to come back at the next
-close, still counting in full for it; and does a stake with no choice come back,
-from the first close after this is live), *"Agreed on both."* The law, compressed:
+out" act exist as it can cause last minute pulls."*; and *"Agreed on both."*,
+read as yes to both halves of the one message put to him the same day: (a) a
+household may change a staying stake to come back at the next close, the stamp
+still counting in full for that close and nothing leaving mid-month; (b) a stake
+with no choice made comes back at the close, as today, and the change starts at
+the first close after it is live, told in the weekly letter the Sunday before.
+The law, compressed:
 - **At stake, the household chooses** for that stake: it **comes home** at the
   pot's next close, or it **stays** in the pot from close to close. A stake
   staked with no choice comes home at the next close, as before.
@@ -198,7 +201,8 @@ from the first close after this is live), *"Agreed on both."* The law, compresse
   mode, so the paragraph above still holds and no door takes a mode argument.
 - **From when:** the first close after it is live, told in the weekly letter the
   Sunday before; on the road set for it, January 2027's close at the start of
-  February. December 2026's close returns every stake as before.
+  February. December 2026's close, at the start of January, returns every stake
+  as before.
 
 `stake-pot` (version 3), `keeping-stake` (version 4), `pot-stakeable-slot` and
 `logos/the-stake/the-three-returns` say so.

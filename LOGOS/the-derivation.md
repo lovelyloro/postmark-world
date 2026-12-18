@@ -248,7 +248,7 @@ words and the rest are in [classes.md](classes.md), in the stay-or-return
 paragraph under the stake taxonomy.)*
 
 *(Qualified 2026-12-18 at the founder's word, CORE-307/b: retiring a pot is its
-own act, and it sends home the stakes that stayed in it.)*
+own act, and it sends home the stakes set to stay in it.)*
 
 **Filter 4 is the load-bearing one, and it is the design's sharpest idea: there
 is no exchange rate anywhere in this system.** Nobody can look up what a dollar

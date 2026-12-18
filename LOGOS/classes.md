@@ -197,7 +197,7 @@ The law, compressed:
   was chosen; a stake comes home whole, and nothing burns; what the stakes lent
   sizes the givers' fresh mint, by the keeping law (§ The seam).
 - **Retiring a pot is its own act** (the founder, 2026-12-18, CORE-307/b): it
-  sends home the stakes that stayed in it. The founder, verbatim: *"like if the
+  sends home the stakes set to stay in it. The founder, verbatim: *"like if the
   pot gets retired completely? then yes, the stamps should go home. I think
   "retire" should be its own thing that causes this, rather than flaky logic on
   sendings stamps on the last close. so stamps by default return on close,
@@ -2817,6 +2817,8 @@ the amendments that document enumerates. The law, compressed:
   stake set to stay, the close it is later changed to; no choice means the next
   close, and no household act takes it out by hand. The words and the rest stand
   in the stay-or-return paragraph under the stake taxonomy, near this file's top.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is
+  its own act, and it sends home the stakes set to stay in it.
 - **The funding quest** (`funding-quest extends bounty`) is a standing need
   with a dollar figure and a named beneficiary. **Keeping-stakes**
   (`keeping-stake extends stake`, to-class funding-quest) escrow on it; at
@@ -2909,6 +2911,8 @@ every stake returns whole, and `keeping-stake` (version 3) says so.
 **Qualified 2026-12-17:** a stake comes home at the close its household chose
 (the stay-or-return paragraph under the stake taxonomy), whole and unburned, and
 `keeping-stake` (version 4) says so.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is its
+own act, and it sends home the stakes set to stay in it.
 **D1** — **`ownership`** (derived, RED): ownership is a READ, derived beside
 the tenses and never a tense; there is no fifth tense node and nothing is
 stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was

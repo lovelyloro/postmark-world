@@ -2657,7 +2657,13 @@ test("#5395: 'Show more conversations' reads the next page by the call the offic
   const h = fullRoomHarness();
   await h.reader.showRoom();
   byAttr(h.root, "data-room-next")[0].focus();
-  await press(h.root, "data-room-next");
+  // every focus from here on, in order: the button may hold focus while the page is read, but once the page lands focus goes straight to the new
+  // conversation, never back to the button first (on a host whose page scrolls smoothly that stop starts a scroll that carries the page past it)
+  const seen = [];
+  let active = doc.activeElement;
+  Object.defineProperty(doc, "activeElement", { configurable: true, get: () => active, set: (v) => { active = v; if (v) seen.push(v.attrs["data-key"]); } });
+  try { await press(h.root, "data-room-next"); } finally { delete doc.activeElement; doc.activeElement = active; }
+  assert.deepEqual(seen, ["room-next", "stub-70006"], `focus: the button while it reads, then the new conversation, and nothing between (${JSON.stringify(seen)})`);
   assert.deepEqual(h.calls, [["room", FULL_ROOM_ID, undefined], ["room", FULL_ROOM_ID, 70005]], "exactly the served `after`, nothing invented");
   assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "ten now, in the order they started, none twice");
   assert.equal(doc.activeElement?.attrs["data-key"], "stub-70006", "focus is on the first conversation the page added");

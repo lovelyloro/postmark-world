@@ -40,6 +40,8 @@
 // The words a visitor sees. A failure is still said plainly (a read that could not be made is never drawn as nothing said, and a partial
 // read never calls itself whole); only the machinery's vocabulary is gone.
 
+/** postmark#5395: how long the reader's live region stays hushed after a redraw the visitor caused by "More conversations in this room" */
+export const LIVE_HUSH_MS = 1000;
 export const READER_WORDS = Object.freeze({
   loading: "Reading the room…",
   loadingReplies: "Reading the replies…",
@@ -581,6 +583,9 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
   const nowMs = () => (typeof clock?.now === "function" ? clock.now() : Date.now());
   const timerSet = clock?.setInterval ?? doc.defaultView?.setInterval?.bind(doc.defaultView) ?? globalThis.setInterval;
   const timerClear = clock?.clearInterval ?? doc.defaultView?.clearInterval?.bind(doc.defaultView) ?? globalThis.clearInterval;
+  // postmark#5395: a one-shot timer for giving the live region back after a hushed redraw (a host or a test may hand one in on the same clock)
+  const hushSet = clock?.setTimeout ?? doc.defaultView?.setTimeout?.bind(doc.defaultView) ?? globalThis.setTimeout;
+  const clearHush = clock?.clearTimeout ?? doc.defaultView?.clearTimeout?.bind(doc.defaultView) ?? globalThis.clearTimeout;
   const W = { ...READER_WORDS, ...(labels ?? {}) };
   const uid = ++READER_UID;
   // the host may learn that the visitor can (or can no longer) act while the reader is open: both are read at draw time, never frozen at mount
@@ -609,6 +614,8 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     roomPages: [],
     roomPaging: null,        // null | "loading" | { failed: why } | "unserved" (an office or host that does not page: the bare ids, as before)
     roomFocus: null,         // the first stub a page added, to take focus once it is drawn
+    hushTimer: null,         // postmark#5395: the live region, hushed for one redraw the visitor caused, is given back when this fires
+    liveWas: null,           // and what it is given back as
     token: 0,                // a later request supersedes an earlier answer
     pronounsOpen: new Set(), // WLD-219: the bylines whose pronouns the visitor tapped open (by slot), kept through redraws
     held: null,              // WLD-219: { id, node, onLost } — the host's one speaking form, held under the line it replies to
@@ -1131,8 +1138,19 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
    *  the page past the new conversation after focus had moved to it (seen on the built Conversations page, whose html scrolls smoothly) */
   function drawPaged() {
     const k = keep();
-    if (state.roomFocus !== null && k.focus === "room-next") k.focus = null;
+    const moving = state.roomFocus !== null;
+    if (moving && k.focus === "room-next") k.focus = null;
+    // the reader redraws the whole room, and its box is a polite live region: unhushed, a screen reader could read every conversation listed
+    // again on each press. When focus is moving to the first new one, THAT is what is said (its name and first words), so the box is hushed
+    // for this one redraw and its live setting given back once the change has been heard; a press that moves no focus (a failure) is still said
+    if (moving) hushFor(LIVE_HUSH_MS);
     drawRoom(state.roomModel); restore(k); takeRoomFocus();
+  }
+  /** hush the reader's live region for `ms` (one redraw the visitor caused, whose news is where focus lands), then give back what it was */
+  function hushFor(ms) {
+    if (state.hushTimer) clearHush(state.hushTimer); else state.liveWas = root.getAttribute?.("aria-live") ?? "polite";
+    attr(root, "aria-live", "off");
+    state.hushTimer = hushSet(() => { state.hushTimer = null; attr(root, "aria-live", state.liveWas || "polite"); }, ms);
   }
   /** focus moves to the first conversation a page added, so a keyboard or a screen reader lands on what is new, never on the page's top */
   function takeRoomFocus() {
@@ -1522,6 +1540,7 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
   function destroy() {
     state.token++;
     stopAges();
+    if (state.hushTimer) { clearHush(state.hushTimer); state.hushTimer = null; }
     clearRoot();
     if (root.parentElement) root.parentElement.removeChild(root);
     settleHeld();

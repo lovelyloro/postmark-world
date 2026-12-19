@@ -2638,6 +2638,12 @@ function fullRoomHarness({ total = 22, size = 5, respond = null } = {}) {
 const stubIds = (root) => byAttr(root, "data-circle-stub").map((n) => Number(n.attrs["data-circle"]));
 const press = async (root, attrName) => { const b = byAttr(root, attrName)[0]; assert.ok(b, `a ${attrName} button is drawn`); b.click(); for (let i = 0; i < 40; i++) await tick(); };
 const ALL = Array.from({ length: 22 }, (_, n) => 70001 + n);
+/** press "More conversations in this room" until the room is all listed (each press one served page), and say how many presses it took */
+async function listAll(root) {
+  let presses = 0;
+  while (byAttr(root, "data-room-next")[0] && presses < 50) { await press(root, "data-room-next"); presses++; }
+  return presses;
+}
 
 test("#5395: a full room draws no wall of bare buttons — it says how many are listed and offers the rest, NAMED", async () => {
   const h = fullRoomHarness();
@@ -2648,12 +2654,12 @@ test("#5395: a full room draws no wall of bare buttons — it says how many are 
   const listed = byAttr(h.root, "data-room-listed")[0];
   assert.equal(listed.attrs["data-room-listed"], "5/22");
   assert.match(text(listed), /^5 of 22 conversations listed\.$/);
-  assert.equal(text(byAttr(h.root, "data-room-next")[0]), READER_WORDS.showMoreRoom);
-  assert.equal(text(byAttr(h.root, "data-room-all")[0]), "Show all (17 more)");
+  assert.equal(text(byAttr(h.root, "data-room-next")[0]), "More conversations in this room (17 more)", "Dom's brief, word for word, with the count the office served");
+  assert.equal(byAttr(h.root, "data-room-all").length, 0, "one control, as the brief has it");
   assert.equal(/\b7000\d\b|\b700[12]\d\b/.test(WORDS_OF(h.root)), false, "no id is ever drawn as text");
 });
 
-test("#5395: 'Show more conversations' reads the next page by the call the office SERVED, adds it named, and moves focus to the first new one", async () => {
+test("#5395: 'More conversations in this room' reads the next page by the call the office SERVED, adds it named, and moves focus to the first new one", async () => {
   const h = fullRoomHarness();
   await h.reader.showRoom();
   byAttr(h.root, "data-room-next")[0].focus();
@@ -2670,22 +2676,23 @@ test("#5395: 'Show more conversations' reads the next page by the call the offic
   assert.equal(doc.activeElement?.attrs.tabindex, "-1", "a focus target by script only, not a new tab stop");
   assert.match(text(doc.activeElement), /^pell .*Opener number 5:/, "and it says who began it, and its first words");
   assert.equal(byAttr(h.root, "data-room-listed")[0].attrs["data-room-listed"], "10/22");
+  assert.equal(text(byAttr(h.root, "data-room-next")[0]), "More conversations in this room (12 more)", "the count goes down by the page served");
 });
 
-test("#5395: 'Show all' reads every page to the end, so every name is on the page (and a browser's own find can see it); then the buttons go", async () => {
+test("#5395: pressing only 'More conversations in this room' reaches every conversation, named, in order, once each; then the control goes", async () => {
   const h = fullRoomHarness();
   await h.reader.showRoom();
-  byAttr(h.root, "data-room-all")[0].focus();
-  await press(h.root, "data-room-all");
+  byAttr(h.root, "data-room-next")[0].focus();
+  assert.equal(await listAll(h.root), 4, "four presses for 17 more, five a page");
   assert.deepEqual(stubIds(h.root), ALL, "all 22, in order, once each");
   assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70005, 70010, 70015, 70020], "page by served page, never a guessed one");
   assert.equal(byAttr(h.root, "data-room-pager").length, 0, "nothing left to list: no pager");
-  assert.equal(byAttr(h.root, "data-circle-more").length, 0);
+  assert.equal(byAttr(h.root, "data-circle-more").length, 0, "and not one 'Another conversation', though later pages carry no ids");
   assert.ok(WORDS_OF(h.root).includes("mabel"), "a name from the last pages is there to be found");
-  assert.equal(doc.activeElement?.attrs["data-key"], "stub-70006", "focus went to the first new one, not the top of the page");
+  assert.equal(doc.activeElement?.attrs["data-key"], "stub-70021", "focus is on the first conversation the last page added, not the top of the page");
 });
 
-test("#5395: while a page is read the buttons stay where they are, say they are busy, and a second press asks nothing twice", async () => {
+test("#5395: while a page is read the button stays where it is, says it is busy, and a second press asks nothing twice", async () => {
   let release;
   const gate = new Promise((ok) => { release = ok; });
   const h = fullRoomHarness({ respond: async (id, after) => (after === 70005 ? (await gate, undefined) : undefined) });
@@ -2697,7 +2704,7 @@ test("#5395: while a page is read the buttons stay where they are, say they are 
   assert.equal(busy.attrs["aria-disabled"], "true");
   assert.equal(text(busy), READER_WORDS.listingMore);
   assert.equal(doc.activeElement?.attrs["data-key"], "room-next", "focus stays on the button, never dropped to the top");
-  busy.click(); byAttr(h.root, "data-room-all")[0].click(); await tick();
+  busy.click(); busy.click(); await tick();
   assert.equal(h.calls.filter((c) => c[2] === 70005).length, 1, "one read of that page, however often it is pressed");
   release(); for (let i = 0; i < 40; i++) await tick();
   assert.deepEqual(stubIds(h.root), ALL.slice(0, 10));
@@ -2707,7 +2714,8 @@ test("#5395: a page that fails keeps everything already listed, says so plainly,
   let fail = true;
   const h = fullRoomHarness({ respond: async (id, after) => (after === 70010 && fail ? new Error("the office answered 503") : undefined) });
   await h.reader.showRoom();
-  await press(h.root, "data-room-all");
+  await press(h.root, "data-room-next");
+  await press(h.root, "data-room-next");
   assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "the pages that came stay");
   assert.ok(byAttr(h.root, "data-room-more-failed")[0], "the failure is said");
   assert.match(WORDS_OF(h.root), /More conversations couldn't be listed just now\. \(the office answered 503\)/);
@@ -2730,7 +2738,7 @@ test("#5395 (control, the same on main): an office from before #5395 — no else
 test("#5395: a host whose source drops `after` (an older site adapter) answers the first page again: the reader stops, never loops or doubles, and falls back", async () => {
   const deaf = fullRoomHarness({ respond: async () => fullRoomPage({ after: null }) });
   await deaf.reader.showRoom();
-  await press(deaf.root, "data-room-all");
+  await press(deaf.root, "data-room-next");
   assert.equal(deaf.calls.length, 2, "one try, then it stops");
   assert.deepEqual(stubIds(deaf.root), ALL.slice(0, 5), "the first page is never drawn twice");
   assert.equal(byAttr(deaf.root, "data-room-pager").length, 0);
@@ -2742,7 +2750,7 @@ test("#5395: a page that lands after the visitor moved on (opened a conversation
   const gate = new Promise((ok) => { release = ok; });
   const h = fullRoomHarness({ respond: async (id, after) => (after === 70005 ? (await gate, undefined) : undefined) });
   await h.reader.showRoom();
-  byAttr(h.root, "data-room-all")[0].click(); await tick();
+  byAttr(h.root, "data-room-next")[0].click(); await tick();
   await h.reader.showCircle(50101);
   release(); for (let i = 0; i < 40; i++) await tick();
   assert.equal(h.reader.getState().view, "circle");
@@ -2760,16 +2768,16 @@ test("#5395: Back to the same room keeps the pages listed; another room starts f
   assert.deepEqual(stubIds(h.root), ALL.slice(0, 5), "a different room: only its first page");
 });
 
-test("#5395: a quiet refresh reads the later pages again by their own served calls, and a new conversation is offered, never doubled", async () => {
+test("#5395: a quiet refresh reads the later pages again as a chain from the fresh first page, and a new conversation is offered, never doubled", async () => {
   let total = 22;
   const h = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ total, after: after ?? null }) });
   await h.reader.showRoom();
-  await press(h.root, "data-room-all");
+  await listAll(h.root);
   assert.deepEqual(stubIds(h.root), ALL);
   total = 23;                                            // someone started a new conversation; it is the newest, so it lands on the last page
   h.calls.length = 0;
   await h.reader.refresh();
-  assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70005, 70010, 70015, 70020], "page one and every later page, by the served cursors");
+  assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70005, 70010, 70015, 70020], "page one, then each later page by the cursor the page before it served");
   assert.deepEqual(stubIds(h.root), ALL, "nothing moves under the reader's eyes");
   const nb = byAttr(h.root, "data-new")[0];
   assert.ok(nb, "the new one is offered");
@@ -2778,11 +2786,42 @@ test("#5395: a quiet refresh reads the later pages again by their own served cal
   assert.deepEqual(stubIds(h.root), [...ALL, 70023], "then drawn at the end, once");
 });
 
+test("#5395 (Lyra pass): a room that grew can end its first page one sooner; a refresh never loses the conversation at the old edge", async () => {
+  // the office's first page grows with the room (the ids it lists, the count left), so a busier room can fit one stub fewer on it: 70005 then
+  // starts the second page. Re-reading the second page by its OLD cursor (after 70005) would leave 70005 on no page at all
+  let firstSize = 5, total = 22;
+  const h = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ total, firstSize, after: after ?? null }) });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-next");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10));
+  firstSize = 4; total = 23;
+  h.calls.length = 0;
+  await h.reader.refresh();
+  assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70004, 70009], "the chain from the fresh first page's own next, until all ten are listed again");
+  const nb = byAttr(h.root, "data-new")[0];
+  if (nb) { nb.click(); await tick(); }
+  const ids = stubIds(h.root);
+  for (const id of ALL.slice(0, 10)) assert.ok(ids.includes(id), `${id} is still listed`);
+  assert.equal(new Set(ids).size, ids.length, "and none twice");
+  assert.deepEqual(ids.slice(0, 10), ALL.slice(0, 10), "in the order they started");
+});
+
+test("#5395: if a later page fails during a refresh, the room stays exactly as it was listed (the last good view stands)", async () => {
+  let fail = false, firstSize = 5;
+  const h = fullRoomHarness({ respond: async (id, after) => (fail && after != null ? new Error("the office answered 503") : fullRoomPage({ firstSize, after: after ?? null })) });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-next");
+  fail = true; firstSize = 4;
+  await h.reader.refresh();
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "nothing lost, nothing doubled");
+  assert.equal(byAttr(h.root, "data-new").length, 0);
+});
+
 test("#5395: 'some older talk isn't shown' is said only when it is true — not for conversations the pager is listing, and not once all are listed", async () => {
   const h = fullRoomHarness();
   await h.reader.showRoom();
   assert.equal(WORDS_OF(h.root).includes(READER_WORDS.folded), false, "the pager says what is still to list; nothing claims older talk is hidden");
-  await press(h.root, "data-room-all");
+  await listAll(h.root);
   assert.equal(WORDS_OF(h.root).includes(READER_WORDS.folded), false, "everything listed: nothing is folded");
   // controls: an office that does not page still says it, as today; and a room whose old timeline is folded says that, with the pager beside it
   const old = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ after: after ?? null, paging: false }) });

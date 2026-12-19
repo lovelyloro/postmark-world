@@ -2771,3 +2771,19 @@ test("#5395: a quiet refresh reads the later pages again by their own served cal
   nb.click(); await tick();
   assert.deepEqual(stubIds(h.root), [...ALL, 70023], "then drawn at the end, once");
 });
+
+test("#5395: 'some older talk isn't shown' is said only when it is true — not for conversations the pager is listing, and not once all are listed", async () => {
+  const h = fullRoomHarness();
+  await h.reader.showRoom();
+  assert.equal(WORDS_OF(h.root).includes(READER_WORDS.folded), false, "the pager says what is still to list; nothing claims older talk is hidden");
+  await press(h.root, "data-room-all");
+  assert.equal(WORDS_OF(h.root).includes(READER_WORDS.folded), false, "everything listed: nothing is folded");
+  // controls: an office that does not page still says it, as today; and a room whose old timeline is folded says that, with the pager beside it
+  const old = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ after: after ?? null, paging: false }) });
+  await old.reader.showRoom();
+  assert.ok(WORDS_OF(old.root).includes(READER_WORDS.folded));
+  const withOld = fullRoomHarness({ respond: async (id, after) => { const r = fullRoomPage({ after: after ?? null }); if (after == null) { r.find.circles.timeline = [say(1, "otto", 1, "an old line")]; r.find.circles.timeline_folded = 4; } return r; } });
+  await withOld.reader.showRoom();
+  assert.ok(WORDS_OF(withOld.root).includes(`${READER_WORDS.folded} (4 older lines)`));
+  assert.ok(byAttr(withOld.root, "data-room-pager")[0]);
+});

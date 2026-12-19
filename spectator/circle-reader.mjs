@@ -408,6 +408,8 @@ export const READER_CSS = `
 [data-circle-reader] .cr-thread > .cr-view { display: block; margin: 0; padding: .35em .2em; min-height: 2.1em; border: 0; background: transparent; text-align: left; font-size: .9em; font-weight: 600; opacity: .9; }
 [data-circle-reader] .cr-thread > .cr-view:hover { text-decoration: underline; background: transparent; }
 [data-circle-reader] .cr-thread-note { margin: .3em 0; font-size: .9em; }
+/* postmark issue 5395: a conversation a page of the room just added takes focus; its ring stands clear of the words */
+[data-circle-reader] [data-circle-stub]:focus-visible { outline: 2px solid var(--cr-accent, currentColor); outline-offset: 3px; border-radius: 4px; }
 [data-circle-reader] .cr-context { margin: 0 0 .7em; padding: .4em .6em; border: 1px dashed var(--cr-rule, currentColor); border-radius: 4px; opacity: .92; }
 [data-circle-reader] .cr-context .cr-label { display: block; font-size: .82em; opacity: .85; margin-bottom: .25em; }
 [data-circle-reader] .cr-notice { margin: .5em 0; padding: .4em .6em; border-left: 3px solid var(--cr-accent, currentColor); font-size: .92em; overflow-wrap: anywhere; }
@@ -1001,7 +1003,12 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
       return;
     }
     if (m.empty) { root.appendChild(notice("none", W.none)); setState("room", { empty: true, ...shownOf(m) }); return; }
-    if (m.history === "folded" || m.timelineFolded) {
+    // postmark#5395: conversations still to be listed are said by the pager below, and once every page is listed nothing is folded for that reason,
+    // so "some older talk isn't shown" stands only for older talk (a folded timeline) or circles this view cannot list (an office that does not page)
+    const tailNow = roomTail(m);
+    const listedByPager = Boolean(tailNow.next) && state.roomPaging !== "unserved";
+    const allListed = !tailNow.next && !tailNow.moreCircles.length && state.roomPages.length > 0;
+    if (m.timelineFolded || (m.history === "folded" && !listedByPager && !allListed)) {
       root.appendChild(notice("folded", m.timelineFolded ? `${W.folded} (${plural(m.timelineFolded, "older line", "older lines")})` : W.folded));
     }
     // a signed-in default: the reader's own path first, exactly as served

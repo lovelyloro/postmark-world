@@ -1126,11 +1126,19 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
       if (!all) break;
       // every page as it lands, so a long room fills in while it reads; focus stays on the button until the first new one is there to take it
       if (firstNew !== null && state.roomFocus === null) state.roomFocus = firstNew;
-      const k = keep(); drawRoom(state.roomModel); restore(k); takeRoomFocus();
+      drawPaged();
     }
     if (state.roomPaging === "loading") state.roomPaging = null;
     if (firstNew !== null && state.roomFocus === null) state.roomFocus = firstNew;
-    const k = keep(); drawRoom(state.roomModel); restore(k); takeRoomFocus();
+    drawPaged();
+  }
+  /** draw what the pages hold, keeping the scroll; when focus is about to move to a conversation a page added, it goes there directly and never back to
+   *  the button first: a stop on the button (now below the new conversations) would start the host's smooth scroll toward it, and that scroll would carry
+   *  the page past the new conversation after focus had moved to it (seen on the built Conversations page, whose html scrolls smoothly) */
+  function drawPaged() {
+    const k = keep();
+    if (state.roomFocus !== null && /^room-(next|all)$/.test(k.focus ?? "")) k.focus = null;
+    drawRoom(state.roomModel); restore(k); takeRoomFocus();
   }
   /** focus moves to the first conversation a page added, so a keyboard or a screen reader lands on what is new, never on the page's top */
   function takeRoomFocus() {

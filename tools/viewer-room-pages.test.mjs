@@ -30,18 +30,18 @@ function columnSource() {
 
 test("#5395: the column's room source carries a served `after` to the office, and only then", () => {
   const { source, asked } = columnSource();
-  source.room("t1797000000000-wren");
-  source.room("t1797000000000-wren", 70005);
-  source.room("t1797000000000-wren", "70010");
-  source.room("t1797000000000-wren", null);
-  source.room("t1797000000000-wren", undefined);
+  source.room("t1797000000000-bramble-tess");
+  source.room("t1797000000000-bramble-tess", 70005);
+  source.room("t1797000000000-bramble-tess", "70010");
+  source.room("t1797000000000-bramble-tess", null);
+  source.room("t1797000000000-bramble-tess", undefined);
   source.room("t1797000000000-a room/with?odd&chars");
   assert.deepEqual(asked, [
-    "/world/conversations?room=t1797000000000-wren",
-    "/world/conversations?room=t1797000000000-wren&after=70005",
-    "/world/conversations?room=t1797000000000-wren&after=70010",
-    "/world/conversations?room=t1797000000000-wren",
-    "/world/conversations?room=t1797000000000-wren",
+    "/world/conversations?room=t1797000000000-bramble-tess",
+    "/world/conversations?room=t1797000000000-bramble-tess&after=70005",
+    "/world/conversations?room=t1797000000000-bramble-tess&after=70010",
+    "/world/conversations?room=t1797000000000-bramble-tess",
+    "/world/conversations?room=t1797000000000-bramble-tess",
     "/world/conversations?room=t1797000000000-a%20room%2Fwith%3Fodd%26chars",
   ]);
 });

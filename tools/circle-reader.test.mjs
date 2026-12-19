@@ -18,7 +18,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  modelOfRoom, modelOfCircle, shapeLines, linesOfBlocks, threadOf, linesOfThread, crumbsOf, createCircleReader, mountCircleReader, READER_CSS, READER_WORDS, whenOf, dateTimeOf, agoOf, AGO_WEEK,
+  modelOfRoom, modelOfCircle, shapeLines, linesOfBlocks, threadOf, linesOfThread, crumbsOf, createCircleReader, mountCircleReader, READER_CSS, READER_WORDS, LIVE_HUSH_MS, whenOf, dateTimeOf, agoOf, AGO_WEEK,
   LINK_FREE,
 } from "../spectator/circle-reader.mjs";
 import {
@@ -2617,7 +2617,7 @@ test("POS-1623 · the column hands its reader's state on to the host that asked 
 // at a time (`circles.elsewhere_next`); these pin what the reader does with that, and that it never does worse than before when it is absent.
 
 /** a reader on a full room whose office pages it by `after`; `respond(id, after)` may override an answer. Every call is recorded. */
-function fullRoomHarness({ total = 22, size = 5, respond = null } = {}) {
+function fullRoomHarness({ total = 22, size = 5, respond = null, clock = undefined } = {}) {
   const host = element("div");
   const scroller = element("div");
   scroller.collapses = true;
@@ -2632,7 +2632,7 @@ function fullRoomHarness({ total = 22, size = 5, respond = null } = {}) {
     },
     async circle(id) { calls.push(["circle", id]); return circle50101(); },
   };
-  const reader = createCircleReader({ doc, host, source, roomId: FULL_ROOM_ID, scroller });
+  const reader = createCircleReader({ doc, host, source, roomId: FULL_ROOM_ID, scroller, ...(clock ? { clock } : {}) });
   return { host, reader, root: reader.root, calls, source };
 }
 const stubIds = (root) => byAttr(root, "data-circle-stub").map((n) => Number(n.attrs["data-circle"]));
@@ -2815,6 +2815,43 @@ test("#5395: if a later page fails during a refresh, the room stays exactly as i
   await h.reader.refresh();
   assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "nothing lost, nothing doubled");
   assert.equal(byAttr(h.root, "data-new").length, 0);
+});
+
+test("#5395 (Lyra pass, screen readers): a press that moves focus hushes the reader's live region for that redraw, so the whole room is not read again; a failure is still said", async () => {
+  // the reader redraws the whole room and its box is aria-live=polite: unhushed, every press could have a screen reader read all that is listed again
+  const timers = [];
+  const clock = { now: () => 0, setInterval: () => 0, clearInterval: () => {}, setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length; }, clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].live = false; } };
+  const fire = () => { for (const t of timers) if (t.live) { t.live = false; t.fn(); } };
+  let fail = false;
+  const h = fullRoomHarness({ clock, respond: async () => (fail ? new Error("the office answered 503") : undefined) });
+  await h.reader.showRoom();
+  assert.equal(h.root.attrs["aria-live"], "polite", "as before: the box is a polite live region");
+  const seen = [];
+  const set = h.root.setAttribute.bind(h.root);
+  h.root.setAttribute = (k, v) => { if (k === "aria-live") seen.push(v); return set(k, v); };
+  await press(h.root, "data-room-next");
+  assert.deepEqual(seen, ["off"], "hushed BEFORE the room is redrawn");
+  assert.equal(doc.activeElement?.attrs["data-key"], "stub-70006", "and what is said is where focus lands: the first new one");
+  assert.equal(timers.filter((t) => t.live).length, 1);
+  assert.equal(timers.find((t) => t.live).ms, LIVE_HUSH_MS);
+  fire();
+  assert.equal(h.root.attrs["aria-live"], "polite", "given back once the change has been heard");
+  // a failure moves no focus: the box stays live, so "couldn't be listed" is said
+  fail = true; seen.length = 0;
+  await press(h.root, "data-room-next");
+  assert.deepEqual(seen, [], "never hushed for a failure");
+  assert.ok(byAttr(h.root, "data-room-more-failed")[0]);
+  // two presses close together: one timer, and the box is given back as it was, never left hushed
+  fail = false;
+  await press(h.root, "data-room-next");
+  await press(h.root, "data-room-next");
+  assert.equal(timers.filter((t) => t.live).length, 1, "the second press restarts the one timer");
+  fire();
+  assert.equal(h.root.attrs["aria-live"], "polite");
+  // destroy clears the timer
+  await press(h.root, "data-room-next");
+  h.reader.destroy();
+  assert.equal(timers.filter((t) => t.live).length, 0, "destroy leaves no timer behind");
 });
 
 test("#5395: 'some older talk isn't shown' is said only when it is true — not for conversations the pager is listing, and not once all are listed", async () => {

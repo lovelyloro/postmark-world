@@ -146,16 +146,17 @@ export const brokenRoom = () => { const r = roomFind(); r.find.history = "unavai
 export const FULL_ROOM_ID = "t20261205-current-hearth";
 const FULL_PEOPLE = ["bramble-tess", "otto", "mabel", "ivo", "sunny", "pell", "dace", "rook", "fern", "quill", "tamsin"];
 export const fullStub = (n) => stub(70001 + n, FULL_PEOPLE[n % FULL_PEOPLE.length], `Opener number ${n}: the kettle by the window is on, and there is room on the bench for anyone.`.slice(0, 80) + "…", 1 + (n % 4), 1 + (n % 3), iso(20 + n), iso(20 + n, 30));
-export function fullRoomPage({ total = 22, size = 5, after = null, paging = true } = {}) {
+export function fullRoomPage({ total = 22, size = 5, firstSize = size, after = null, paging = true } = {}) {
   const ids = Array.from({ length: total }, (_, n) => 70001 + n);
   const from = after == null ? 0 : ids.indexOf(Number(after)) + 1;
-  const here = ids.slice(from, from + size);
-  const left = ids.slice(from + size);
+  const here = ids.slice(from, from + (after == null ? firstSize : size));
+  const left = ids.slice(from + here.length);
   const circles = {
     room: { says: total * 2, people: FULL_PEOPLE.length, top_circles: total }, yours: null, lines: [], folded: [],
     elsewhere: here.map((id) => fullStub(id - 70001)),
-    ...(left.length ? { more_circles: left } : {}),
-    ...(paging && left.length ? { elsewhere_next: { room: FULL_ROOM_ID, after: here.at(-1) } } : {}),
+    // Dom's brief: the bare ids ride on the first page only; a paging office says how many are left, and says null when none are
+    ...(left.length && !(paging && after != null) ? { more_circles: left } : {}),
+    ...(paging ? { elsewhere_next: left.length ? { room: FULL_ROOM_ID, after: here.at(-1), remaining: left.length } : null } : {}),
     ...(paging && after != null ? { elsewhere_after: Number(after) } : {}),
     counts: { lines: 0, folded_branches: 0, folded_says: 0, elsewhere: total }, budget: { bytes: 8192, used: 8000 },
   };

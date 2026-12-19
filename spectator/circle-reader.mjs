@@ -42,6 +42,8 @@
 
 /** postmark#5395: how long the reader's live region stays hushed after a redraw the visitor caused by "More conversations in this room" */
 export const LIVE_HUSH_MS = 1000;
+/** postmark#5395: how long a later page of a room may take to answer before it is said plainly to have failed (Try again), never left "Listing…" */
+export const ROOM_PAGE_LIMIT_MS = 15000;
 export const READER_WORDS = Object.freeze({
   loading: "Reading the room…",
   loadingReplies: "Reading the replies…",
@@ -616,6 +618,7 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     roomFocus: null,         // the first stub a page added, to take focus once it is drawn
     hushTimer: null,         // postmark#5395: the live region, hushed for one redraw the visitor caused, is given back when this fires
     liveWas: null,           // and what it is given back as
+    refreshSeq: 0,           // postmark#5395: the newest background refresh; an older one that answers later never paints over it
     token: 0,                // a later request supersedes an earlier answer
     pronounsOpen: new Set(), // WLD-219: the bylines whose pronouns the visitor tapped open (by slot), kept through redraws
     held: null,              // WLD-219: { id, node, onLost } — the host's one speaking form, held under the line it replies to
@@ -1117,7 +1120,7 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
       const tail = roomTail(state.roomModel);
       if (!tail.next) break read;
       let answer;
-      try { answer = await source.room(tail.next.room, tail.next.after); } catch (e) { answer = { error: String(e?.message ?? e) }; }
+      try { answer = await roomPage(tail.next.room, tail.next.after); } catch (e) { answer = { error: String(e?.message ?? e) }; }
       if (mine !== state.token || state.view !== "room") return;      // a later navigation (a circle, Back, another room, destroy) supersedes this answer
       if (refused(answer, "room")) { state.roomPaging = { failed: whyOf(answer) }; break read; }
       const model = modelOfRoom(answer);
@@ -1145,6 +1148,13 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     // for this one redraw and its live setting given back once the change has been heard; a press that moves no focus (a failure) is still said
     if (moving) hushFor(LIVE_HUSH_MS);
     drawRoom(state.roomModel); restore(k); takeRoomFocus();
+  }
+  /** a later page of a room, read within ROOM_PAGE_LIMIT_MS (Facet, Dec 16: every new wait is bounded); past it, an error that says so. The read
+   *  itself cannot be called back (the source takes no signal), so a late answer is simply not used: it costs only the page, never what is listed */
+  function roomPage(room, after) {
+    let timer = null;
+    const late = new Promise((_, no) => { timer = hushSet(() => no(new Error(`no answer in ${Math.round(ROOM_PAGE_LIMIT_MS / 1000)} s`)), ROOM_PAGE_LIMIT_MS); });
+    return Promise.race([Promise.resolve().then(() => source.room(room, after)), late]).finally(() => clearHush(timer));
   }
   /** hush the reader's live region for `ms` (one redraw the visitor caused, whose news is where focus lands), then give back what it was */
   function hushFor(ms) {
@@ -1429,9 +1439,10 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     // or the host destroys the reader is dropped, never drawn over what they chose since
     const mine = state.token;
     if (state.view === "room") {
+      const seq = ++state.refreshSeq;
       let answer;
       try { answer = await source.room(state.roomId); } catch { return; }          // a failed background refresh leaves the last good view standing
-      if (mine !== state.token) return;
+      if (mine !== state.token || seq !== state.refreshSeq) return;
       if (refused(answer, "room")) return;
       let next = modelOfRoom(answer);
       // the replies the visitor opened are read again too (their first page and the pages they have already asked for), so what they see stays current
@@ -1441,12 +1452,12 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
         const pages = [];
         let a;
         try { a = await source.circle(id); } catch { reread.set(id, held); continue; }
-        if (mine !== state.token) return;
+        if (mine !== state.token || seq !== state.refreshSeq) return;
         if (refused(a, "circle")) { reread.set(id, held); continue; }              // a failed background read leaves what was shown standing
         pages.push(modelOfCircle(a));
         for (let i = 1; i < held.pages.length && pages[i - 1].next; i++) {
           try { a = await source.circle(pages[i - 1].next.circle, pages[i - 1].next.after); } catch { break; }
-          if (mine !== state.token) return;
+          if (mine !== state.token || seq !== state.refreshSeq) return;
           if (refused(a, "circle")) break;
           pages.push(modelOfCircle(a));
         }
@@ -1465,8 +1476,8 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
         for (let guard = 0; ask && guard < heldPages.length + 50; guard++) {
           if ([...oldIds].every((id) => covered.has(id)) && pagesAgain.length >= heldPages.length) break;
           let a;
-          try { a = await source.room(ask.room, ask.after); } catch { failed = true; break; }
-          if (mine !== state.token) return;
+          try { a = await roomPage(ask.room, ask.after); } catch { failed = true; break; }
+          if (mine !== state.token || seq !== state.refreshSeq) return;
           const pm = refused(a, "room") ? null : modelOfRoom(a);
           if (!pm || pm.unavailable || String(pm.elsewhereAfter) !== String(ask.after)) { failed = true; break; }
           pagesAgain.push({ room: ask.room, after: ask.after, model: pm });

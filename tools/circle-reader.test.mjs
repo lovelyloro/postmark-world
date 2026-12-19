@@ -18,7 +18,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  modelOfRoom, modelOfCircle, shapeLines, linesOfBlocks, threadOf, linesOfThread, crumbsOf, createCircleReader, mountCircleReader, READER_CSS, READER_WORDS, LIVE_HUSH_MS, whenOf, dateTimeOf, agoOf, AGO_WEEK,
+  modelOfRoom, modelOfCircle, shapeLines, linesOfBlocks, threadOf, linesOfThread, crumbsOf, createCircleReader, mountCircleReader, READER_CSS, READER_WORDS, LIVE_HUSH_MS, ROOM_PAGE_LIMIT_MS, whenOf, dateTimeOf, agoOf, AGO_WEEK,
   LINK_FREE,
 } from "../spectator/circle-reader.mjs";
 import {
@@ -2852,6 +2852,44 @@ test("#5395 (Lyra pass, screen readers): a press that moves focus hushes the rea
   await press(h.root, "data-room-next");
   h.reader.destroy();
   assert.equal(timers.filter((t) => t.live).length, 0, "destroy leaves no timer behind");
+});
+
+test("#5395 (Facet's lesson, every new wait is bounded): a page that never answers is said plainly at the limit, with Try again, never left 'Listing…'", async () => {
+  const timers = [];
+  const clock = { now: () => 0, setInterval: () => 0, clearInterval: () => {}, setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length; }, clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].live = false; } };
+  let stall = true;
+  const h = fullRoomHarness({ clock, respond: async (id, after) => (after != null && stall ? new Promise(() => {}) : undefined) });
+  await h.reader.showRoom();
+  byAttr(h.root, "data-room-next")[0].click();
+  for (let i = 0; i < 10; i++) await tick();
+  assert.equal(text(byAttr(h.root, "data-room-next")[0]), READER_WORDS.listingMore, "reading");
+  const limit = timers.find((t) => t.live && t.ms === ROOM_PAGE_LIMIT_MS);
+  assert.ok(limit, "the read has a limit");
+  limit.live = false; limit.fn();
+  for (let i = 0; i < 10; i++) await tick();
+  assert.match(WORDS_OF(h.root), /More conversations couldn't be listed just now\. \(no answer in 15 s\)/, "said plainly");
+  assert.equal(text(byAttr(h.root, "data-room-next")[0]), READER_WORDS.retry);
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 5), "what was listed stays");
+  stall = false;
+  await press(h.root, "data-room-next");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "and Try again works");
+});
+
+test("#5395: an older background refresh that answers after a newer one never paints its older room over it", async () => {
+  let total = 22, gate = null;
+  const h = fullRoomHarness({ respond: async (id, after) => { const r = fullRoomPage({ total, after: after ?? null }); if (gate && after != null) { const g = gate; gate = null; await g; } return r; } });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-next");
+  let release; gate = new Promise((ok) => { release = ok; });
+  const older = h.reader.refresh({ quiet: false });          // reads page one of the 22-room, then stalls on its later page
+  for (let i = 0; i < 10; i++) await tick();
+  total = 23;
+  await h.reader.refresh({ quiet: false });                   // the newer refresh, the 23-room, lands first
+  assert.ok(stubIds(h.root).length >= 10);
+  const newer = byAttr(h.root, "data-room-listed")[0].attrs["data-room-listed"];
+  assert.equal(newer, "10/23", "the newer room is shown");
+  release(); await older; for (let i = 0; i < 10; i++) await tick();
+  assert.equal(byAttr(h.root, "data-room-listed")[0].attrs["data-room-listed"], "10/23", "the older answer, late, changed nothing");
 });
 
 test("#5395: 'some older talk isn't shown' is said only when it is true — not for conversations the pager is listing, and not once all are listed", async () => {

@@ -23,7 +23,7 @@ import {
 } from "../spectator/circle-reader.mjs";
 import {
   TABLE, say, roomFind, circle50101, circle50105Page1, circle50105Page2, circle50106, forkedLines,
-  unavailableRoom, emptyRoom, foldedRoom, legacyRoom, brokenRoom, yoursRoom,
+  unavailableRoom, emptyRoom, foldedRoom, legacyRoom, brokenRoom, yoursRoom, fullRoomPage, FULL_ROOM_ID,
 } from "./circle-reader-fixtures.mjs";
 
 // ── the stand-in (innerHTML throws) ─────────────────────────────────────────
@@ -2609,4 +2609,165 @@ test("POS-1623 · the column hands its reader's state on to the host that asked 
     // the review of POS-1623's repair: each report names the reader that made it, the column's live one, so a host can refuse a closed or replaced reader's
     assert.ok(seen.length > 0 && seen.every(([, , r]) => r === host.__circleReader && r !== null), `${hook}: every report names the column's live reader`);
   }
+});
+
+// ── postmark#5395: a FULL room is NAMED a page at a time, never a wall of "Another conversation" ─────────────────────────────────
+// Current's report: on Dec 19 a room of 122 top circles drew 18 named conversations and 104 buttons all called "Another conversation"
+// (Dom Pidgey's cause: the office's first page ran out of room and sent the rest as bare ids). The office now serves the rest NAMED, a page
+// at a time (`circles.elsewhere_next`); these pin what the reader does with that, and that it never does worse than before when it is absent.
+
+/** a reader on a full room whose office pages it by `after`; `respond(id, after)` may override an answer. Every call is recorded. */
+function fullRoomHarness({ total = 22, size = 5, respond = null } = {}) {
+  const host = element("div");
+  const scroller = element("div");
+  scroller.collapses = true;
+  scroller.appendChild(host);
+  const calls = [];
+  const source = {
+    async room(id, after) {
+      calls.push(["room", id, after]);
+      const own = respond ? await respond(id, after) : undefined;
+      if (own !== undefined) { if (own instanceof Error) throw own; return own; }
+      return fullRoomPage({ total, size, after: after ?? null });
+    },
+    async circle(id) { calls.push(["circle", id]); return circle50101(); },
+  };
+  const reader = createCircleReader({ doc, host, source, roomId: FULL_ROOM_ID, scroller });
+  return { host, reader, root: reader.root, calls, source };
+}
+const stubIds = (root) => byAttr(root, "data-circle-stub").map((n) => Number(n.attrs["data-circle"]));
+const press = async (root, attrName) => { const b = byAttr(root, attrName)[0]; assert.ok(b, `a ${attrName} button is drawn`); b.click(); for (let i = 0; i < 40; i++) await tick(); };
+const ALL = Array.from({ length: 22 }, (_, n) => 70001 + n);
+
+test("#5395: a full room draws no wall of bare buttons — it says how many are listed and offers the rest, NAMED", async () => {
+  const h = fullRoomHarness();
+  await h.reader.showRoom();
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 5), "the first page's five, named");
+  assert.equal(byAttr(h.root, "data-circle-more").length, 0, "not one 'Another conversation' button");
+  assert.equal(WORDS_OF(h.root).includes(READER_WORDS.moreOne), false);
+  const listed = byAttr(h.root, "data-room-listed")[0];
+  assert.equal(listed.attrs["data-room-listed"], "5/22");
+  assert.match(text(listed), /^5 of 22 conversations listed\.$/);
+  assert.equal(text(byAttr(h.root, "data-room-next")[0]), READER_WORDS.showMoreRoom);
+  assert.equal(text(byAttr(h.root, "data-room-all")[0]), "Show all (17 more)");
+  assert.equal(/\b7000\d\b|\b700[12]\d\b/.test(WORDS_OF(h.root)), false, "no id is ever drawn as text");
+});
+
+test("#5395: 'Show more conversations' reads the next page by the call the office SERVED, adds it named, and moves focus to the first new one", async () => {
+  const h = fullRoomHarness();
+  await h.reader.showRoom();
+  byAttr(h.root, "data-room-next")[0].focus();
+  await press(h.root, "data-room-next");
+  assert.deepEqual(h.calls, [["room", FULL_ROOM_ID, undefined], ["room", FULL_ROOM_ID, 70005]], "exactly the served `after`, nothing invented");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "ten now, in the order they started, none twice");
+  assert.equal(doc.activeElement?.attrs["data-key"], "stub-70006", "focus is on the first conversation the page added");
+  assert.equal(doc.activeElement?.attrs.tabindex, "-1", "a focus target by script only, not a new tab stop");
+  assert.match(text(doc.activeElement), /^pell .*Opener number 5:/, "and it says who began it, and its first words");
+  assert.equal(byAttr(h.root, "data-room-listed")[0].attrs["data-room-listed"], "10/22");
+});
+
+test("#5395: 'Show all' reads every page to the end, so every name is on the page (and a browser's own find can see it); then the buttons go", async () => {
+  const h = fullRoomHarness();
+  await h.reader.showRoom();
+  byAttr(h.root, "data-room-all")[0].focus();
+  await press(h.root, "data-room-all");
+  assert.deepEqual(stubIds(h.root), ALL, "all 22, in order, once each");
+  assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70005, 70010, 70015, 70020], "page by served page, never a guessed one");
+  assert.equal(byAttr(h.root, "data-room-pager").length, 0, "nothing left to list: no pager");
+  assert.equal(byAttr(h.root, "data-circle-more").length, 0);
+  assert.ok(WORDS_OF(h.root).includes("mabel"), "a name from the last pages is there to be found");
+  assert.equal(doc.activeElement?.attrs["data-key"], "stub-70006", "focus went to the first new one, not the top of the page");
+});
+
+test("#5395: while a page is read the buttons stay where they are, say they are busy, and a second press asks nothing twice", async () => {
+  let release;
+  const gate = new Promise((ok) => { release = ok; });
+  const h = fullRoomHarness({ respond: async (id, after) => (after === 70005 ? (await gate, undefined) : undefined) });
+  await h.reader.showRoom();
+  const next = byAttr(h.root, "data-room-next")[0];
+  next.focus();
+  next.click(); await tick(); await tick();
+  const busy = byAttr(h.root, "data-room-next")[0];
+  assert.equal(busy.attrs["aria-disabled"], "true");
+  assert.equal(text(busy), READER_WORDS.listingMore);
+  assert.equal(doc.activeElement?.attrs["data-key"], "room-next", "focus stays on the button, never dropped to the top");
+  busy.click(); byAttr(h.root, "data-room-all")[0].click(); await tick();
+  assert.equal(h.calls.filter((c) => c[2] === 70005).length, 1, "one read of that page, however often it is pressed");
+  release(); for (let i = 0; i < 40; i++) await tick();
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10));
+});
+
+test("#5395: a page that fails keeps everything already listed, says so plainly, and Try again asks the SAME page", async () => {
+  let fail = true;
+  const h = fullRoomHarness({ respond: async (id, after) => (after === 70010 && fail ? new Error("the office answered 503") : undefined) });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-all");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "the pages that came stay");
+  assert.ok(byAttr(h.root, "data-room-more-failed")[0], "the failure is said");
+  assert.match(WORDS_OF(h.root), /More conversations couldn't be listed just now\. \(the office answered 503\)/);
+  const retry = byAttr(h.root, "data-room-next")[0];
+  assert.equal(text(retry), READER_WORDS.retry);
+  fail = false;
+  await press(h.root, "data-room-next");
+  assert.deepEqual(h.calls.filter((c) => c[2] === 70010).length, 2, "the same served cursor, asked again");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 15));
+  assert.equal(byAttr(h.root, "data-room-more-failed").length, 0, "and the failure line is gone once it worked");
+});
+
+test("#5395 (control, the same on main): an office from before #5395 — no elsewhere_next — is drawn exactly as it always was, the ids as buttons", async () => {
+  const old = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ after: after ?? null, paging: false }) });
+  await old.reader.showRoom();
+  assert.equal(byAttr(old.root, "data-room-pager").length, 0);
+  assert.equal(byAttr(old.root, "data-circle-more").length, 17, "the 17 left, exactly as today's page draws them");
+});
+
+test("#5395: a host whose source drops `after` (an older site adapter) answers the first page again: the reader stops, never loops or doubles, and falls back", async () => {
+  const deaf = fullRoomHarness({ respond: async () => fullRoomPage({ after: null }) });
+  await deaf.reader.showRoom();
+  await press(deaf.root, "data-room-all");
+  assert.equal(deaf.calls.length, 2, "one try, then it stops");
+  assert.deepEqual(stubIds(deaf.root), ALL.slice(0, 5), "the first page is never drawn twice");
+  assert.equal(byAttr(deaf.root, "data-room-pager").length, 0);
+  assert.equal(byAttr(deaf.root, "data-circle-more").length, 17, "the rest by id, as before: never worse than today");
+});
+
+test("#5395: a page that lands after the visitor moved on (opened a conversation) is dropped, never drawn over what they chose", async () => {
+  let release;
+  const gate = new Promise((ok) => { release = ok; });
+  const h = fullRoomHarness({ respond: async (id, after) => (after === 70005 ? (await gate, undefined) : undefined) });
+  await h.reader.showRoom();
+  byAttr(h.root, "data-room-all")[0].click(); await tick();
+  await h.reader.showCircle(50101);
+  release(); for (let i = 0; i < 40; i++) await tick();
+  assert.equal(h.reader.getState().view, "circle");
+  assert.equal(byAttr(h.root, "data-circle-stub").length, 0, "no room stubs drawn into the conversation view");
+});
+
+test("#5395: Back to the same room keeps the pages listed; another room starts from its own first page", async () => {
+  const h = fullRoomHarness();
+  await h.reader.showRoom();
+  await press(h.root, "data-room-next");
+  await h.reader.showCircle(50101);
+  await h.reader.showRoom();
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "the room as the visitor left it");
+  await h.reader.showRoom("t20261206-another-room");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 5), "a different room: only its first page");
+});
+
+test("#5395: a quiet refresh reads the later pages again by their own served calls, and a new conversation is offered, never doubled", async () => {
+  let total = 22;
+  const h = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ total, after: after ?? null }) });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-all");
+  assert.deepEqual(stubIds(h.root), ALL);
+  total = 23;                                            // someone started a new conversation; it is the newest, so it lands on the last page
+  h.calls.length = 0;
+  await h.reader.refresh();
+  assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70005, 70010, 70015, 70020], "page one and every later page, by the served cursors");
+  assert.deepEqual(stubIds(h.root), ALL, "nothing moves under the reader's eyes");
+  const nb = byAttr(h.root, "data-new")[0];
+  assert.ok(nb, "the new one is offered");
+  assert.match(text(nb), /^1 /);
+  nb.click(); await tick();
+  assert.deepEqual(stubIds(h.root), [...ALL, 70023], "then drawn at the end, once");
 });

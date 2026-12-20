@@ -1329,6 +1329,32 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     const f = unwrap(answer);
     return !(f.circles && typeof f.circles === "object") && (Array.isArray(f.live) || Array.isArray(f.closed));
   };
+  /**
+   * postmark#5395: the later named pages of the room on screen, read again as a CHAIN from a fresh first page's own next, never by the
+   * calls they were first served under. A room that grew can end its first page one conversation sooner (the ids it lists grew), and a
+   * page read by its old call would then start past that conversation and leave it on no page at all. The chain goes on until every
+   * conversation that was listed is listed again. Both paths that read a room's first page again use it: a refresh, and Back to the same
+   * room (Bevel on world#538: Back kept the old pages behind a shorter first page, and one conversation fell between them).
+   * { pages } on success; { failed } if any read fails or the chain cannot list them all again; { gone } if the visitor moved on.
+   */
+  async function rechain(first, held, oldIds, stillMine) {
+    const pages = [];
+    const covered = new Set(first.stubs.map((x) => String(x.circle)));
+    const all = () => [...oldIds].every((id) => covered.has(id));
+    let ask = first.elsewhereNext;
+    for (let guard = 0; ask && guard < held.length + 50; guard++) {
+      if (all() && pages.length >= held.length) break;
+      let a;
+      try { a = await roomPage(ask.room, ask.after); } catch { return stillMine() ? { failed: true } : { gone: true }; }
+      if (!stillMine()) return { gone: true };
+      const pm = refused(a, "room") ? null : modelOfRoom(a);
+      if (!pm || pm.unavailable || String(pm.elsewhereAfter) !== String(ask.after)) return { failed: true };
+      pages.push({ room: ask.room, after: ask.after, model: pm });
+      pm.stubs.forEach((x) => covered.add(String(x.circle)));
+      ask = pm.elsewhereNext;
+    }
+    return all() ? { pages } : { failed: true };
+  }
   async function showRoom(id) {
     if (id !== undefined && id !== null && String(id) !== String(state.roomId)) { state.roomPages = []; state.roomPaging = null; }
     if (id !== undefined && id !== null) state.roomId = id;
@@ -1342,7 +1368,17 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
     if (mine !== state.token) return;
     if (hostHoldsPlain && plainFeed(answer)) { state.roomModel = null; clearRoot(); setState("unavailable", { reason: "plain" }); settleHeld(); return; }
     if (refused(answer, "room")) { return failed(whyOf(answer)); }
-    state.roomModel = modelOfRoom(answer);
+    let model = modelOfRoom(answer);
+    // Back to the same room keeps the pages the visitor listed, read again as a chain from this fresh first page (as a refresh does);
+    // if that cannot be done, the room stays exactly as it was listed (the last good view), never a fresh first page glued to old pages
+    if (state.roomPages.length && state.roomModel) {
+      const held = state.roomPages.slice();
+      const oldIds = new Set(roomStubs(state.roomModel).map((x) => String(x.circle)));
+      const r = await rechain(model, held, oldIds, () => mine === state.token);
+      if (r.gone) return;
+      if (r.failed) model = state.roomModel; else state.roomPages = r.pages;
+    }
+    state.roomModel = model;
     drawRoom(state.roomModel);
     focusHeading();
   }
@@ -1471,21 +1507,9 @@ export function createCircleReader({ doc, host, source, roomId = null, canReply 
       const oldIds = new Set((state.roomModel ? roomStubs(state.roomModel) : []).map((x) => String(x.circle)));
       let pagesAgain = [];
       if (heldPages.length) {
-        const covered = new Set(next.stubs.map((x) => String(x.circle)));
-        let ask = next.elsewhereNext, failed = !ask;
-        for (let guard = 0; ask && guard < heldPages.length + 50; guard++) {
-          if ([...oldIds].every((id) => covered.has(id)) && pagesAgain.length >= heldPages.length) break;
-          let a;
-          try { a = await roomPage(ask.room, ask.after); } catch { failed = true; break; }
-          if (mine !== state.token || seq !== state.refreshSeq) return;
-          const pm = refused(a, "room") ? null : modelOfRoom(a);
-          if (!pm || pm.unavailable || String(pm.elsewhereAfter) !== String(ask.after)) { failed = true; break; }
-          pagesAgain.push({ room: ask.room, after: ask.after, model: pm });
-          pm.stubs.forEach((x) => covered.add(String(x.circle)));
-          ask = pm.elsewhereNext;
-        }
-        if (!failed && ![...oldIds].every((id) => covered.has(id))) failed = true;
-        if (failed) { next = state.roomModel; pagesAgain = heldPages; }
+        const r = await rechain(next, heldPages, oldIds, () => mine === state.token && seq === state.refreshSeq);
+        if (r.gone) return;
+        if (r.failed) { next = state.roomModel; pagesAgain = heldPages; } else pagesAgain = r.pages;
       }
       const freshStubs = [...next.stubs, ...pagesAgain.flatMap((pg) => pg.model.stubs)].filter((x, i, all) => !oldIds.has(String(x.circle)) && all.findIndex((y) => String(y.circle) === String(x.circle)) === i);
       const freshLines = [...reread.values()].flatMap((h) => h.pages.flatMap((p) => p.lines)).filter((l) => isId(l.id) && !state.shownRoom.has(String(l.id)));

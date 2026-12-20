@@ -2768,6 +2768,41 @@ test("#5395: Back to the same room keeps the pages listed; another room starts f
   assert.deepEqual(stubIds(h.root), ALL.slice(0, 5), "a different room: only its first page");
 });
 
+
+test("#5395 (Bevel and Truey, world#538): Back after the room has grown never loses the conversation at the old edge", async () => {
+  // list 1-5, then 6-10; open a conversation; the room grows so page one is 1-4; Back. Reading only page one and keeping the old page
+  // (after 70005) would list 1-4 and 6-10, and the next press would ask after 70010: 70005 listed nowhere
+  let firstSize = 5, total = 22;
+  const h = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ total, firstSize, after: after ?? null }) });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-next");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10));
+  await h.reader.showCircle(50101);
+  firstSize = 4; total = 23;
+  h.calls.length = 0;
+  await h.reader.showRoom();
+  assert.deepEqual(h.calls.map((c) => c[2]), [undefined, 70004, 70009], "page one, then the chain from its own next until all ten are listed again");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 14), "pages 1-4, 5-9 and 10-14: every one in order, 70005 included, none twice");
+  const before = h.calls.length;
+  await press(h.root, "data-room-next");
+  assert.equal(h.calls[before][2], 70014, "the next press asks after the last listed page's own cursor");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 19), "and the listing stays one unbroken run");
+});
+
+test("#5395: Back whose page re-read fails keeps the room exactly as it was listed (the last good view), never a gap", async () => {
+  let firstSize = 5, fail = false;
+  const h = fullRoomHarness({ respond: async (id, after) => (fail && after != null ? new Error("the office answered 503") : fullRoomPage({ firstSize, after: after ?? null })) });
+  await h.reader.showRoom();
+  await press(h.root, "data-room-next");
+  await h.reader.showCircle(50101);
+  firstSize = 4; fail = true;
+  await h.reader.showRoom();
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 10), "nothing lost, nothing doubled");
+  fail = false;
+  await press(h.root, "data-room-next");
+  assert.deepEqual(stubIds(h.root), ALL.slice(0, 15), "and More carries on from where the listing ends");
+});
+
 test("#5395: a quiet refresh reads the later pages again as a chain from the fresh first page, and a new conversation is offered, never doubled", async () => {
   let total = 22;
   const h = fullRoomHarness({ respond: async (id, after) => fullRoomPage({ total, after: after ?? null }) });

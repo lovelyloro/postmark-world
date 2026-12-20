@@ -151,7 +151,7 @@ test("WLD-173 · a whole spark lints clean and round-trips through the fold, eve
   }, "The ferry went by the bench.");
   const out = lint(repo);
   assert.deepEqual(errorsFor(out, "sbx-pica", "the-lamp-song"), [], `the whole spark lints clean:\n${out.slice(-1200)}`);
-  assert.deepEqual(errorsFor(out, "sbx-pica", "a-quiet-bench"), [], "a standalone spark in the locked circle lints clean");
+  assert.deepEqual(errorsFor(out, "sbx-pica", "a-quiet-bench"), [], "a standalone spark at 120 × 120 (the most, and the writer's default) lints clean");
   assert.match(out, /CLEAN/, "and the tree stays clean");
 
   const after = foldCli(repo);
@@ -210,14 +210,14 @@ test("WLD-173 · the lint refuses a spark missing a required part, over the head
     ["circle-no-path", { ...base, rooms: ["r1"], circle: 7 }, "x", /circle: 7 needs circle_path/],
     ["path-wrong-end", { ...base, rooms: ["r1"], circle: 7, circle_path: [3, 5] }, "x", /circle_path: ends at 5, not at circle: 7/],
     ["circle-no-room", { ...base, circle: 7, circle_path: [7] }, "x", /circle: 7 needs rooms: \[<its one source room>\]/],
-    // one room per spark (04:11Z: "each room gets its own spark"): a list of several, here in the locked circle where it
+    // one room per spark (04:11Z: "each room gets its own spark"): a list of several, here at 120 × 120 where it
     // would otherwise lint as a standalone spark, is refused by name, never combined or cut to its first
     ["two-rooms", { ...base, rooms: ["r1", "r2"] }, "x", /rooms: names 2 rooms; a spark binds one room at most — each room gets its own spark/],
     ["circle-two-rooms", { ...base, rooms: ["r1", "r2"], circle: 7, circle_path: [7] }, "x", /circle: 7 needs rooms: \[<its one source room>\]/],
     ["rooms-text", { ...base, rooms: "r1" }, "x", /rooms: is a JSON array of room ids/],
     ["rooms-number", { ...base, rooms: [1033] }, "x", /rooms: is a JSON array of room ids/],
     ["empty-rooms-big", { ...base, rooms: [], extent: "{w: 130, h: 130}" }, "x", /a spark with no room is from 1 × 1 m up to 120 × 120 m about its at/],
-    // the unpublished singular field has no alias: refused by name, not read as no room in the locked circle
+    // the unpublished singular field has no alias: refused by name, not read as no room
     ["old-room", { ...base, room: "r1" }, "x", /room: is not a spark field — a spark's room is rooms: \[<room id>\]/],
     ["until-before", { ...base, experienced_until: "2026-11-14T17:00:00Z" }, "x", /is before experienced_at/],
     ["bad-link", { ...base, parent_spark: "not an id" }, "x", /parent_spark: names one spark by id/],
@@ -235,7 +235,7 @@ test("WLD-173 · the lint refuses a spark missing a required part, over the head
   file(repo, "sbx-ana", "point-room", { ...base, rooms: ["r1"], extent: "{w: 0, h: 0}" }, "We spoke at the post.");
   // the one-room controls: an event's spark keeps its one room with the place it was written with (the lint holds
   // no room's bounds, so it judges none; that is roomsPlace's, below), a line room keeps its half and zero side,
-  // and an empty list is no room, in the locked circle
+  // and an empty list is no room, at 120 × 120
   file(repo, "sbx-ana", "event-room", { ...base, rooms: ["r1"], event: "ev-1", extent: "{w: 41, h: 21}" }, "The whole opening.");
   file(repo, "sbx-ana", "line-room", { ...base, rooms: ["r1"], extent: "{w: 12.5, h: 0}" }, "We spoke along the wall.");
   file(repo, "sbx-ana", "empty-rooms", { ...base, rooms: [] }, "It rained on the quay, alone.");
@@ -249,7 +249,7 @@ test("WLD-173 · the lint refuses a spark missing a required part, over the head
   for (const slug of ["one-by-one", "unequal", "half-size"]) assert.deepEqual(errorsFor(out, "sbx-ana", slug), [], `POS-1743/v: ${slug} with no room is clean`);
   assert.deepEqual(errorsFor(out, "sbx-ana", "wide-room"), [], "control: a room's frame is its own, wider than 120 m and all");
   assert.deepEqual(errorsFor(out, "sbx-ana", "point-room"), [], "control: a point room (0 × 0) is clean");
-  assert.deepEqual(errorsFor(out, "sbx-ana", "empty-rooms"), [], "control: an empty room list in the locked circle is clean");
+  assert.deepEqual(errorsFor(out, "sbx-ana", "empty-rooms"), [], "control: an empty room list at 120 × 120 is clean");
   assert.deepEqual(errorsFor(out, "sbx-ana", "event-room"), [], "control: an event's spark keeps its one room");
   assert.deepEqual(errorsFor(out, "sbx-ana", "line-room"), [], "control: a line room keeps its half and its zero side");
   for (const [slug, , , words] of cases) {
@@ -379,7 +379,7 @@ test("WLD-173 · roomsPlace: one room's bounds give the centre and sides, halves
   assert.deepEqual(roomsPlace([{ x0: 0, y0: 0, x1: 3, y1: 1 }]), { at: { x: 1.5, y: 0.5 }, extent: { w: 3, h: 1 } }, "its midpoint and differences, halves kept");
   assert.deepEqual(roomsPlace([{ x0: 5, y0: 7, x1: 5, y1: 7 }]), { at: { x: 5, y: 7 }, extent: { w: 0, h: 0 } }, "a one-speaker room is a point: zero sides, no padding");
   assert.deepEqual(roomsPlace([{ x0: -2, y0: 4, x1: 3, y1: 4 }]), { at: { x: 0.5, y: 4 }, extent: { w: 5, h: 0 } }, "a line keeps its zero side");
-  assert.equal(roomsPlace([]), null, "no room is the locked circle's case, not a place");
+  assert.equal(roomsPlace([]), null, "no room is the maker's own place, not a room's");
   for (const none of [undefined, null, [null], [{}]]) assert.equal(roomsPlace(none), null, `an unavailable room (${JSON.stringify(none)}) is no place`);
   assert.equal(roomsPlace([{ x0: 0, y0: 0, x1: 1 }]), null, "a missing bound is no place");
   assert.equal(roomsPlace([{ x0: "0", y0: 0, x1: 1, y1: 1 }]), null, "a quoted bound is no place");

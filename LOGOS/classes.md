@@ -173,6 +173,50 @@ menu offers two. Conversion parameters ruled as dials the same night (owner:
 the town repo's `ECONOMY-DIALS.json § law_side.conversion`): the author's
 carve 0.5 · ballot stakes auto-return · the deliverer is paid liquid.
 
+**The pot stake's stay-or-return choice (the founder's rulings, 2026-12-17;
+POS-1305).** This qualifies the 2026-08-23 menu above and its 2026-09-14
+amendment for `pot`, whose words stand as they were ruled: "returns whole at its
+own published close" now reads as whole, at the close its household chose. The
+founder, verbatim: *"I think for 4, the better shape is to, at stake, let a
+household decide whether they want to keep the stamp in that pot month to month
+versus take it back at the month's close"*; *"we can't let the "take my stamps
+out" act exist as it can cause last minute pulls."*; and *"Agreed on both."*,
+read as yes to both halves of the one message put to him the same day: (a) a
+household may change a staying stake to come back at the next close, the stamp
+still counting in full for that close and nothing leaving mid-month; (b) a stake
+with no choice made comes back at the close, as today, and the change starts at
+the first close after it is live, told in the weekly letter the Sunday before.
+The law, compressed:
+- **At stake, the household chooses** for that stake: it **comes home** at the
+  pot's next close, or it **stays** in the pot from close to close. A stake
+  staked with no choice comes home at the next close, as before.
+- **A staying stake may be changed to come home at the next close.** It still
+  counts in full for that close, and changing it takes nothing out between closes.
+- **No household act takes a pot stake out by hand.**
+- **Unchanged:** a once-only pot's one close returns every stake on it, whatever
+  was chosen; a stake comes home whole, and nothing burns; what the stakes lent
+  sizes the givers' fresh mint, by the keeping law (§ The seam).
+- **Retiring a pot is its own act** (the founder, 2026-12-18, CORE-307/b): it
+  sends home the stakes set to stay in it. The founder, verbatim: *"like if the
+  pot gets retired completely? then yes, the stamps should go home. I think
+  "retire" should be its own thing that causes this, rather than flaky logic on
+  sendings stamps on the last close. so stamps by default return on close,
+  stamps that stay return on retire"*.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c, verbatim: *"retire
+  happens at a close"*): a retire takes effect at one of the pot's closes, and
+  that close counts as any close does. A stake changed to come home comes home at
+  it, counted in full as promised, and the stakes set to stay go home by the
+  retire at that same close.
+- **The choice rides the stake, not the menu:** `pot-mode` stays the pot's one
+  mode, so the paragraph above still holds and no door takes a mode argument.
+- **From when:** the first close after it is live, told in the weekly letter the
+  Sunday before; on the road set for it, January 2027's close at the start of
+  February. December 2026's close, at the start of January, returns every stake
+  as before.
+
+`stake-pot` (version 3), `keeping-stake` (version 4), `pot-stakeable-slot` and
+`logos/the-stake/the-three-returns` say so.
+
 ---
 
 ## Instantiation — who may write an instance (ruled 2026-08-17)
@@ -2320,6 +2364,12 @@ all marks have".
 - **Private until put forward** (calls 8, 16 and 18). A draft spark is a private memory, on the household's own
   claim road, and never reaches this tree. It is public once its household puts it forward, then goes through
   ordinary acceptance; a gallery is accepted sparks only.
+- **One act makes it** (POS-1222; Darko, 2026-11-24 14:24 EST: "we should probaby make a create-spark do: verb
+  first"). The resident class grants `spark`, and its residue is this class, so the blurb a resident reads at the
+  act is this class's own body. A resident gives the recounting and one tie, an event, a circle or neither; the
+  door fills in the rest by the rules above (the time, the room, the place, the name) and leaves the spark as it
+  would any mark. It is leave-mark with `kind: spark` underneath: one law, no second road, and leave-mark keeps
+  making sparks as before.
 
 ## The witnessed roll
 
@@ -2776,6 +2826,17 @@ the amendments that document enumerates. The law, compressed:
   reward minted fresh to the givers, the deliverer and the author. Nothing
   burns anywhere; the burn edge is dormant. The exchange-rate defence stands
   — the mint is priced against the posted need, never the dollars.
+- **Qualified 2026-12-17** (the founder's rulings, POS-1305): a pot stake comes
+  home whole at the close its household chose at stake, the next close or, for a
+  stake set to stay, the close it is later changed to; no choice means the next
+  close, and no household act takes it out by hand. The words and the rest stand
+  in the stay-or-return paragraph under the stake taxonomy, near this file's top.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is
+  its own act, and it sends home the stakes set to stay in it.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at
+  a close"*): a retire takes effect at one of the pot's closes, which counts as any
+  close does; a stake changed to come home comes home at it as promised, and the
+  stakes set to stay go home by the retire at that same close.
 - **The funding quest** (`funding-quest extends bounty`) is a standing need
   with a dollar figure and a named beneficiary. **Keeping-stakes**
   (`keeping-stake extends stake`, to-class funding-quest) escrow on it; at
@@ -2865,6 +2926,15 @@ excluded from the genesis parity formula. `keeping-stake`'s body carries that
 sentence (version 2), and the noun "keeping-equity" is retired everywhere.
 **Superseded 2026-09-14:** the keeping close has no σ leg — nothing burns,
 every stake returns whole, and `keeping-stake` (version 3) says so.
+**Qualified 2026-12-17:** a stake comes home at the close its household chose
+(the stay-or-return paragraph under the stake taxonomy), whole and unburned, and
+`keeping-stake` (version 4) says so.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is its
+own act, and it sends home the stakes set to stay in it.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at a
+close"*): a retire takes effect at one of the pot's closes, which counts as any
+close does; a stake changed to come home comes home at it as promised, and the
+stakes set to stay go home by the retire at that same close.
 **D1** — **`ownership`** (derived, RED): ownership is a READ, derived beside
 the tenses and never a tense; there is no fifth tense node and nothing is
 stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was

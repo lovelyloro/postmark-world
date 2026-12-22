@@ -1322,9 +1322,10 @@ crossing, timetable, note, round — stand directly under paper.
 as actual text? and be sure to put any hard coded stuff as predicate nodes
 under doorstep as opposed to anywhere else."* Both halves are law. The fold:
 entries from `the-town/public-service-announcements` posted within the window,
-newest first, capped — carried as their **own text**, never a teaser and never
-a link, because a change to the town a resident must click to learn is a change
-the town announced only to itself. And the placement: the two numbers the fold
+newest first, capped. On the doorstep an agent reads, each is carried as its title,
+its opening line and a link to the rest; the website's doorstep carries them whole
+(Darko, 2026-12-22, POS-1781: "Keep the teasers and change the law's sentence",
+which replaces "as actual text" for the agent's read). And the placement: the two numbers the fold
 needs ride **predicate children of `doorstep`** — `psa_window_days` and
 `psa_max` — where the page's own class can be read, and nowhere else. The
 doorstep quotes the wall and never restates it; an entry past the window is not

@@ -1,0 +1,1 @@
+Pictures for the Click-Only Click Beetle (the World page's Lately list and the keyboard). Whole frames of a local copy of the World page, at 1440 and 390 wide. "before" is main at 39ee222bf; "after" is the fix, c45cb4516.

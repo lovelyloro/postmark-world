@@ -236,8 +236,10 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // net +816 bytes (119334 -> 120150); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR THE FACE UNDER AN OPEN PILL: the pill's cap icon takes no pointer, one added rule and its comment, +285 bytes (120150 -> 120435);
 // tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "53d7fcebd045ed81666d5ad2bda384230b0e26104bb26ec12ce7108aacfdc346";
-const PINNED_MASKED_STYLE_BYTES = 120435;
+// RE-PINNED FOR THE LATELY RAIL BY KEYBOARD: one selector, `.wv-act-more[aria-disabled="true"]` for `[disabled]`, +12 bytes (120435 -> 120447);
+// tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "be6c11e5deacfc7fb8afdc6b52ce827784b9542e35a48e1c737be2f13990f86e";
+const PINNED_MASKED_STYLE_BYTES = 120447;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

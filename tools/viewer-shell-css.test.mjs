@@ -141,8 +141,11 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // (62 bytes with its newline), and its 2-line comment above it (223 bytes): the cap is the pip, so its icon stands down for a resident standing there.
 // Net +285 (120150 -> 120435); nothing else moved. Measured by a separate one-off route (each tree's own mountViewer under a stub DOM, the two
 // foreign interpolations masked, hashed), which reproduced 791e6713…/120150 on main 05d2f0dd itself.
-const PINNED_MASKED_STYLE_SHA256 = "53d7fcebd045ed81666d5ad2bda384230b0e26104bb26ec12ce7108aacfdc346";
-const PINNED_MASKED_STYLE_BYTES = 120435;
+// RE-PINNED FOR THE LATELY RAIL BY KEYBOARD (lovelyloro, tools/lately-more-on-the-page.test.mjs), knowingly, an INTENDED change to STYLE over main's
+// 120435 (53d7fceb…): one selector, `.wv-act-more[disabled]` is `.wv-act-more[aria-disabled="true"]`, +12 bytes (120435 -> 120447), because a disabled button
+// lets go of the keyboard. The names wear the cards' own `.wv-pick`, so they add no CSS. Nothing else moved.
+const PINNED_MASKED_STYLE_SHA256 = "be6c11e5deacfc7fb8afdc6b52ce827784b9542e35a48e1c737be2f13990f86e";
+const PINNED_MASKED_STYLE_BYTES = 120447;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

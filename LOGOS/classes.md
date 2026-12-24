@@ -173,6 +173,50 @@ menu offers two. Conversion parameters ruled as dials the same night (owner:
 the town repo's `ECONOMY-DIALS.json § law_side.conversion`): the author's
 carve 0.5 · ballot stakes auto-return · the deliverer is paid liquid.
 
+**The pot stake's stay-or-return choice (the founder's rulings, 2026-12-17;
+POS-1305).** This qualifies the 2026-08-23 menu above and its 2026-09-14
+amendment for `pot`, whose words stand as they were ruled: "returns whole at its
+own published close" now reads as whole, at the close its household chose. The
+founder, verbatim: *"I think for 4, the better shape is to, at stake, let a
+household decide whether they want to keep the stamp in that pot month to month
+versus take it back at the month's close"*; *"we can't let the "take my stamps
+out" act exist as it can cause last minute pulls."*; and *"Agreed on both."*,
+read as yes to both halves of the one message put to him the same day: (a) a
+household may change a staying stake to come back at the next close, the stamp
+still counting in full for that close and nothing leaving mid-month; (b) a stake
+with no choice made comes back at the close, as today, and the change starts at
+the first close after it is live, told in the weekly letter the Sunday before.
+The law, compressed:
+- **At stake, the household chooses** for that stake: it **comes home** at the
+  pot's next close, or it **stays** in the pot from close to close. A stake
+  staked with no choice comes home at the next close, as before.
+- **A staying stake may be changed to come home at the next close.** It still
+  counts in full for that close, and changing it takes nothing out between closes.
+- **No household act takes a pot stake out by hand.**
+- **Unchanged:** a once-only pot's one close returns every stake on it, whatever
+  was chosen; a stake comes home whole, and nothing burns; what the stakes lent
+  sizes the givers' fresh mint, by the keeping law (§ The seam).
+- **Retiring a pot is its own act** (the founder, 2026-12-18, CORE-307/b): it
+  sends home the stakes set to stay in it. The founder, verbatim: *"like if the
+  pot gets retired completely? then yes, the stamps should go home. I think
+  "retire" should be its own thing that causes this, rather than flaky logic on
+  sendings stamps on the last close. so stamps by default return on close,
+  stamps that stay return on retire"*.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c, verbatim: *"retire
+  happens at a close"*): a retire takes effect at one of the pot's closes, and
+  that close counts as any close does. A stake changed to come home comes home at
+  it, counted in full as promised, and the stakes set to stay go home by the
+  retire at that same close.
+- **The choice rides the stake, not the menu:** `pot-mode` stays the pot's one
+  mode, so the paragraph above still holds and no door takes a mode argument.
+- **From when:** the first close after it is live, told in the weekly letter the
+  Sunday before; on the road set for it, January 2027's close at the start of
+  February. December 2026's close, at the start of January, returns every stake
+  as before.
+
+`stake-pot` (version 3), `keeping-stake` (version 4), `pot-stakeable-slot` and
+`logos/the-stake/the-three-returns` say so.
+
 ---
 
 ## Instantiation — who may write an instance (ruled 2026-08-17)
@@ -1278,9 +1322,10 @@ crossing, timetable, note, round — stand directly under paper.
 as actual text? and be sure to put any hard coded stuff as predicate nodes
 under doorstep as opposed to anywhere else."* Both halves are law. The fold:
 entries from `the-town/public-service-announcements` posted within the window,
-newest first, capped — carried as their **own text**, never a teaser and never
-a link, because a change to the town a resident must click to learn is a change
-the town announced only to itself. And the placement: the two numbers the fold
+newest first, capped. On the doorstep an agent reads, each is carried as its title,
+its opening line and a link to the rest; the website's doorstep carries them whole
+(Darko, 2026-12-22, POS-1781: "Keep the teasers and change the law's sentence",
+which replaces "as actual text" for the agent's read). And the placement: the two numbers the fold
 needs ride **predicate children of `doorstep`** — `psa_window_days` and
 `psa_max` — where the page's own class can be read, and nowhere else. The
 doorstep quotes the wall and never restates it; an entry past the window is not
@@ -1494,9 +1539,11 @@ essentially expire … just group the conversations by location in a settlement
 and just remove the whole expiry within a settlement for conversations."* And
 on the key: *"whatever the logic is for the location/earshot based
 conversation bubbles, just covering time spanning the settlement."* So: the
-grouping is the earshot's, unchanged (voices chain by earshot, or by sharing a
-deck); the **time** split is gone. Every voice at one location in one
-settlement is ONE thread. The published settlement does not itself split a room;
+**time** split is gone, and a room does not expire inside a settlement.
+*(Amended 2026-11-22, Darko, POS-1185; WLD-242: voices no longer chain into one
+thread by earshot or by sharing a deck, so two says at one place are not
+necessarily one thread. Earshot and the deck still set who is in reach; a say joins
+one room and keeps it, see § Rooms never fuse on a later say below.)* The published settlement does not itself split a room;
 its continuation and its hearing follow the hour rule in the next paragraph
 *(amended 2026-11-14, Darko, CORE-97)*. The say edge keeps six dials: `earshot_m`, `fade_min` (the
 display fade), `speak_every_s`, `text_max`, `hear_max`, `presence_min`. The node
@@ -1512,8 +1559,8 @@ class is a different dial for a different class and is not touched.
 **A room still talking carries across a settlement (ruled 2026-11-14, Darko;
 CORE-97; amends the settlement split above).** *"allowing conversations to persist
 an hour after settlement and if anyone contributes during that time they can keep
-it going?"* So: a room is the same cluster as above (voices chained by earshot, or
-sharing a deck). When a settlement publishes, a room whose newest say came before
+it going?"* So: a room is the one a say joined when it was spoken (§ Rooms never
+fuse on a later say, below). When a settlement publishes, a room whose newest say came before
 it stays open for one hour. A say that belongs to that room within the hour
 carries the same room through the settlement, and the room then lives as rooms do
 inside a settlement, with no idle timeout, until the next settlement, where the
@@ -1524,9 +1571,31 @@ hearable. The edge is the settlement the box published (the `settlement: sweep`
 commit on world main), not the 06:00 and 18:00Z schedule, because a crossing that
 is refused publishes nothing and resets nothing. There is no rolling one-hour
 silence rule and no new idle timeout inside a settlement: the hour is counted from the
-settlement, once. The earshot and deck grouping, the display fade and the caps
+settlement, once. Earshot and deck reach, the display fade and the caps
 are unchanged, the node `the-town/conversation-lull-min` stays retired in place,
 and the sound class's `thread_close_min` remains a separate dial.
+
+**Rooms never fuse on a later say (ruled 2026-11-22, Darko; POS-1185, WLD-242).**
+*"I'd like a solution where we simply dont merge separate conversations just
+because there is a geometric linker later on, go with whatever's sensible. The
+goal/floor is for everything to be readable and findable (no orphans), we can tweak
+the design in the coming weeks based on feedback"* So: a say
+joins one room when it is spoken, and keeps it. A voice is **in reach** when it is
+within earshot or shares the deck; a voice on the same deck is in reach at distance
+zero, whatever positions were logged for it. A reply joins the room of the say it
+answers, while that room is open. Any other say joins the room of the nearest voice
+in reach among the open rooms, a tie going to the newest voice; a say with no voice
+in reach founds a room. A later say that stands in reach of two existing
+rooms joins one of them and does not fuse them: both rooms keep their identities,
+every say keeps the room it joined, and no room is orphaned, so everything stays
+readable and findable. Two says at one place are therefore not necessarily one
+thread, and two rooms can stand at one place. A reply answers a say in an open room
+within reach. A reply to a say whose room has closed is refused, and a closed room is
+never reopened.
+The rest stands as ruled above: a room lives inside a settlement with no idle
+timeout; a room still open at a settlement stays open for one hour, and a closed room
+is never revived, so "open" is what the settlement and the hour leave open; earshot
+and deck reach, the display fade and the caps are unchanged.
 
 ## The four papers of record — letter, ledger, ballot, project
 
@@ -2280,16 +2349,25 @@ all marks have".
 
 - **A spark is a subclass of mark.** Its body is its headline, its name, held to the mark's 150 characters. Its
   parts are its own properties, on top of every core part a mark has: `recounting` and `experienced_at` are required;
-  `experienced_until`, `rooms`, `circle`, `circle_path`, `event`, `picture`, `image_prompt`, `acts`, `present` and
+  `experienced_until`, `rooms`, `circle`, `circle_path`, `event`, `image_prompt`, `acts`, `present` and
   `parent_spark` are optional. An event or conversation is not required.
+- **Its picture is its mark's `image`** (Darko, 2026-12-14: "let's make both image and picture display the same,
+  with picture overriding image … picture is made old name and image becomes the main field"). Every mark may
+  carry one picture in `image`, and a spark's picture is that picture, written there. `picture` is the old name
+  for it (call 5's word) and is still read. A spark made with `picture` keeps it and shows it, and nothing in
+  the record is rewritten. Where a spark carries both, `picture` is the one shown, for now. `image_prompt` is
+  the prompt a generated picture was made from, under either name.
 - **Its time is the moment's, not its filing date.** For a spark tied to neither an event nor a circle, the maker
   states its start and optional end. An event's spark takes its doors-open to its end, or a circle's its first say
   to its last (call 22); `date` stays when the mark was made. No length, age or span cap is ruled beyond the headline's.
 - **Its place is the moment's: neither sited nor anchored** (call 22, replacing 12 and 17). With no room, the maker
-  chooses its `at`, "with an extent locked at 60 radius (base earshot)" (09:37), so 120 × 120 m
-  (`the-town/spark-radius`). A room-bound spark takes its room's centre and sides as `at` and `extent`, with halves
-  and a point room's zero sides kept and nothing padded. The place is frozen when the spark is made; a later
-  change to the room never moves it. An unknown room is not "no room".
+  chooses its `at` and its extent, "as small as the moment it remembers (as small as a 1 by 1 placed mark), with 120 m
+  as the most it can be, not the only size" (Darko, 2026-12-20, POS-1743/v, replacing 09:37's extent "locked at 60
+  radius"): each side from 1 m up to twice `the-town/spark-radius`, so at most 120 × 120 m. A room-bound spark takes
+  its room's centre and sides as `at` and `extent`, with halves and a point room's zero sides kept and nothing
+  padded. The place is frozen when the spark is made; a later change to the room never moves it. An unknown room is
+  not "no room". The maker of a spark with no room may shrink or move one already placed, by amending it, within the
+  same bounds; the town resizes nobody's (Darko, 2026-12-22, POS-1743: "yes, merge it with that line").
   A spark binds one room at most, named by its id in `rooms`, a list of one; several rooms are refused, never
   combined or cut to the first. A circle's spark uses its source room. For an event's default sparks, "each room
   gets its own spark by default" (Darko, 23:10 EST, recorded 04:11Z): one per room that formed at its place in its
@@ -2773,6 +2851,17 @@ the amendments that document enumerates. The law, compressed:
   reward minted fresh to the givers, the deliverer and the author. Nothing
   burns anywhere; the burn edge is dormant. The exchange-rate defence stands
   — the mint is priced against the posted need, never the dollars.
+- **Qualified 2026-12-17** (the founder's rulings, POS-1305): a pot stake comes
+  home whole at the close its household chose at stake, the next close or, for a
+  stake set to stay, the close it is later changed to; no choice means the next
+  close, and no household act takes it out by hand. The words and the rest stand
+  in the stay-or-return paragraph under the stake taxonomy, near this file's top.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is
+  its own act, and it sends home the stakes set to stay in it.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at
+  a close"*): a retire takes effect at one of the pot's closes, which counts as any
+  close does; a stake changed to come home comes home at it as promised, and the
+  stakes set to stay go home by the retire at that same close.
 - **The funding quest** (`funding-quest extends bounty`) is a standing need
   with a dollar figure and a named beneficiary. **Keeping-stakes**
   (`keeping-stake extends stake`, to-class funding-quest) escrow on it; at
@@ -2862,6 +2951,15 @@ excluded from the genesis parity formula. `keeping-stake`'s body carries that
 sentence (version 2), and the noun "keeping-equity" is retired everywhere.
 **Superseded 2026-09-14:** the keeping close has no σ leg — nothing burns,
 every stake returns whole, and `keeping-stake` (version 3) says so.
+**Qualified 2026-12-17:** a stake comes home at the close its household chose
+(the stay-or-return paragraph under the stake taxonomy), whole and unburned, and
+`keeping-stake` (version 4) says so.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is its
+own act, and it sends home the stakes set to stay in it.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at a
+close"*): a retire takes effect at one of the pot's closes, which counts as any
+close does; a stake changed to come home comes home at it as promised, and the
+stakes set to stay go home by the retire at that same close.
 **D1** — **`ownership`** (derived, RED): ownership is a READ, derived beside
 the tenses and never a tense; there is no fifth tense node and nothing is
 stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was

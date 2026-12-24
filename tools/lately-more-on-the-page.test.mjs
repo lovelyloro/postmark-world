@@ -503,10 +503,11 @@ test("BY KEYBOARD: more keeps the keyboard while it waits, and hands it to the f
   assert.equal((await standing(page)).chip, "stake", "a last press that brings no name leaves the keyboard on the chip that is on");
 
   // twenty marks in the whole town: the last page is six of them, and the keyboard goes on from the first
+  let standingMarks = 20;
   await page.route((u) => /world-state/.test(u.pathname) || u.pathname === "/world/state", async (route) => {
     const res = await route.fetch();
     const body = await res.json();
-    body.marks = body.marks.filter((m) => m.date).slice(0, 20);
+    body.marks = body.marks.filter((m) => m.date).slice(0, standingMarks);
     await route.fulfill({ response: res, json: body });
   });
   await chooseKind(page, "mark");
@@ -516,6 +517,17 @@ test("BY KEYBOARD: more keeps the keyboard while it waits, and hands it to the f
   const ids = await nameIds(page);
   assert.equal(ids.length, 20, "the last page came");
   assert.equal((await standing(page)).id, ids[14], "and the keyboard is on the first name it brought");
+
+  // and a redraw nobody pressed: the town shrinks to one page while the keyboard stands on more
+  await chooseKind(page, "stake");
+  await chooseKind(page, "mark");   // back to its first page
+  await page.focus('.wv-act-kinds [data-act-kind="settlement"]');
+  for (let i = 0; i < 15; i++) await page.keyboard.press("Tab");
+  assert.equal((await standing(page)).more, true, "the premise: the keyboard is on more");
+  standingMarks = 10;
+  await page.evaluate(() => window.__pmViewer.reload());
+  assert.equal(await page.evaluate(() => document.querySelector(".wv-act-more").hidden), true, "the premise: the redraw took more away");
+  assert.equal((await standing(page)).chip, "mark", "the keyboard went to the chip that is on, not to the top of the page");
   await page.close();
 });
 

@@ -185,7 +185,16 @@ mark carrying open escrow is never returned while the stakes stand (it records a
 (`1 human = 1 household = N residents = up to N accounts`), so two residents of
 one house never consent to each other — including when they sign with different
 GitHub accounts, as cadaeic.space's two do. Law: `tools/consent.mjs`; gate:
-`tools/mark-lint.mjs` §8b; grain: `tools/households-project.mjs`.
+`tools/mark-lint.mjs` §8b; grain: `tools/households-project.mjs`. The record's
+own map is not the whole of what a printed World reads (POS-1628): a settlement
+prints `WORLD/ground-welcomes.json` beside the marks, the complete relation of
+which things each ground welcomes after spoken words, rule 3's seed and neutrals,
+and the fold reads every ground of that printed frame through it (an authored
+welcome it does not list is resolved away; an authored `opposed` stays). A read
+from git takes the relation, the records and the households all at the printout
+that printed it, the latest reachable `settlement: S<n> printout …` commit, never
+at a later tip, and refuses when there is none. No record is rewritten:
+`tools/ground-welcomes.mjs`.
 
 **⁷ `class:` — what a mark IS, and it never asks the kind (stated 2026-09-01).**
 The field names a class the law knows: the roster is the class-nodes standing in
@@ -473,8 +482,9 @@ parent_spark: pica/the-lamp-song
   room's bounds as a list of one), never the room's display point. A one-speaker
   room's bounds may keep a zero side (a point or a line) and are kept so, with no
   padding; such a spark is placed by where its points lie. With no `rooms`, or an
-  empty list, its `extent` is the locked circle, twice `the-town/spark-radius` (60 m),
-  about the maker's `at`. An unknown room is not "no room".
+  empty list, its `extent` is the maker's, about the maker's `at`: each side a finite
+  number from 1 up to twice `the-town/spark-radius` (60 m), so from 1 × 1 to 120 × 120
+  (POS-1743). An unknown room is not "no room".
 - **`present`:** the households with a public act at the place in its window (CORE-70
   call 4), as the Office spells a household.
 - **The circle:** `circle` (a say's act number) needs `circle_path` (its ancestry,
@@ -482,6 +492,11 @@ parent_spark: pica/the-lamp-song
 - **Lists** (`rooms`, `circle_path`, `acts`, `present`) are one line of strict JSON, the lane
   `points` and `timetable` use. **Text** fields are one line: no newline, nothing
   after a `#` (the reader takes it as a comment), and none opening with `{` or `[`.
+  A text that holds a line break, a `#` or spaces at an edge, or that is itself a quoted
+  text this rule would read, is written instead as one JSON string
+  (`recounting: "First.\n\nSecond, at https://example.org/x#y"`) and read back whole;
+  any other quoted value reads as written, quotes and all (WLD-281;
+  `tools/marks-fold.mjs` § a quoted text).
 - **`parent_spark`** names one spark, `<by>/<slug>`: the maker's own link, never its
   place in the tree, which is read from `circle_path`.
 

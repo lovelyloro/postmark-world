@@ -14612,7 +14612,8 @@ export function mountViewer(appEl) {
     throw new Error(`the office answered ${r.status}`);
   };
   const convoReaderSource = {
-    room: (roomId) => convoReaderRead(`/world/conversations?room=${encodeURIComponent(roomId)}`),
+    // postmark#5395: a full room's later NAMED page, by the `after` its own `circles.elsewhere_next` served (the reader passes only that)
+    room: (roomId, after) => convoReaderRead(`/world/conversations?room=${encodeURIComponent(roomId)}${after !== undefined && after !== null ? `&after=${encodeURIComponent(after)}` : ""}`),
     circle: (circleId, after) => convoReaderRead(`/world/conversations?circle=${encodeURIComponent(circleId)}${after !== undefined && after !== null ? `&after=${encodeURIComponent(after)}` : ""}`),
   };
   const convoWhen = (iso) => { const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(String(iso ?? "")); return m ? `${m[1]} ${m[2]}Z` : ""; };

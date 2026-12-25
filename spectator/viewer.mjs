@@ -894,30 +894,44 @@ export function sayEnvelope({ voice = SAY_VOICE.HUMAN, text = "", replyTo = null
 // two rules (postmark-site src/lib/say-once.mjs); the office keeps the key (postmark-office src/voices.mjs § THE RETRY KEY, POS-265, 30 minutes).
 
 /**
- * Could this answer have come AFTER the voice landed? No answer (`null`), one that could not be read (`unreadable`, officeCall's own word), or any 5xx
- * (the office writes the say, then composes the reply). Only the office's own readable refusal is a refusal. PURE.
+ * Could this answer have come AFTER the voice landed? No answer (`null`), one that could not be read (`unreadable`, officeCall's own word), any 5xx (the
+ * office writes the say, then composes the reply), and anything that is neither a receipt nor a refusal: JSON that parses is not yet an answer (`null`,
+ * `[]`, `{}`, a string). A receipt says `spoke: true`; a refusal is a bounce, a `defect`, or `spoke: false`. PURE. `body` is the say verb's own.
  */
-export const sayAnswerLost = (response) => !response || response.unreadable === true || Number(response.status) >= 500;
+export function sayAnswerLost(response) {
+  if (!response || response.unreadable === true || Number(response.status) >= 500) return true;
+  const b = response.body;
+  if (!b || typeof b !== "object" || Array.isArray(b)) return true;
+  if (b.error === "bounce" || servedText(b.defect) || b.spoke === false) return false;
+  return b.spoke !== true || Number(response.status) >= 400;
+}
 
-/** The sheet's words for it: what is known, and what to do. The last sentence is true because the same say carries the same key (sayKeeper). */
-export const SAY_UNSURE = "not sure that was said: the town's answer didn't reach this page, so your words may already be in the room. "
-  + "If you don't see them there, press \"say it\" again with the same words. They won't be said twice.";
+/** The sheet's words for it: what is known, and what to do. The last sentence is true because the same say carries the same key (sayKeeper), and only as far
+ *  as that goes: the office keeps a key 30 minutes, this page keeps it until it is left or reloaded, and a say changed in any way is another say. */
+export const SAY_UNSURE = "not sure that was said: this page got no clear answer from the town, so your words may already be in the room. "
+  + "If you don't see them there, press \"say it\" again without changing anything. Within half an hour of first sending them, and without leaving or "
+  + "reloading this page, they won't be said twice.";
 
 /**
- * The retry key of the one say not yet known to have landed. `keyed(envelope)` hands sayEnvelope's envelope back with a `nonce` where its door reads
- * one (the flat door's body, the apex's `args`): the same key while the very same say is sent again, a new one the moment anything in it differs.
- * `settle()` once it has landed, so the same words said again on purpose are a new say. A refused say spends no key.
+ * The retry keys of the says not yet known to have landed. `keyed(envelope)` hands sayEnvelope's envelope back with a `nonce` where its door reads
+ * one (the flat door's body, the apex's `args`): the same key while the very same say is sent again, another for a say that differs in anything.
+ * EACH SAY HAS ITS OWN: a second say sent while the first still waits neither takes nor clears the first one's key. `settle(envelope)`, the keyed one that
+ * was sent, once it has landed: that say's key goes and no other, so the same words said again on purpose are a new say. A refused say spends no key.
  */
 export function sayKeeper(mint = () => `world-say-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`}`) {
-  let held = null;
+  const held = new Map();   // the say, as sent → its key
   return {
     keyed(env) {
       if (!env?.door) return env;
       const sig = JSON.stringify(env);
-      if (held?.sig !== sig) held = { sig, nonce: mint() };
-      return env.door === SAY_DOOR.HUMAN ? { ...env, body: { ...env.body, nonce: held.nonce } } : { ...env, args: { ...env.args, nonce: held.nonce } };
+      if (!held.has(sig)) held.set(sig, mint());
+      const nonce = held.get(sig);
+      return env.door === SAY_DOOR.HUMAN ? { ...env, body: { ...env.body, nonce } } : { ...env, args: { ...env.args, nonce } };
     },
-    settle() { held = null; },
+    settle(env) {
+      const nonce = env?.body?.nonce ?? env?.args?.nonce;
+      for (const [sig, key] of held) if (key === nonce) held.delete(sig);
+    },
   };
 }
 
@@ -20041,6 +20055,7 @@ export function mountViewer(appEl) {
   }
 
   const sayKeys = sayKeeper();
+  let sayTurn = 0;                       // the newest say sent: a late answer to an older one leaves the newer one's words, reply and note alone
   async function sendSay(sheet) {
     const field = $(sheet, ".wv-say-text");
     const send = $(sheet, ".wv-say-send");
@@ -20052,6 +20067,7 @@ export function mountViewer(appEl) {
     answer.hidden = false;
     answer.className = "wv-act-answer";
     answer.textContent = "carrying it…";
+    const turn = ++sayTurn, sentReply = sayReplyTo;
     let rendered;
     try {
       // reply_to is ADDITIVE: absent unless a Reply was chosen, and exactly the id the office served on that line. WLD-219: the envelope is sayEnvelope's,
@@ -20067,11 +20083,14 @@ export function mountViewer(appEl) {
         : env.door === SAY_DOOR.HUMAN
           ? sayReceipt(await flatSay(env.body), { nameOf: residentName })
           : sayReceipt(await apexAct("say", env.args, env.handle, env.extra), { nameOf: residentName });
+      if (rendered.kind === "success") sayKeys.settle(env);      // it landed, whether or not this sheet is still open to say so
     } catch (error) {
       // a signed-out visitor never asked; anything else is a request that went and brought no answer back
       rendered = pmKey() ? sayReceipt(null) : { kind: "refusal", text: `the say door could not be reached — ${error.message}`, voices: [], listeners: [] };
     }
     if (!sheet.isConnected) return;
+    // an older say landed while a newer one waits, or stands unsure, in this sheet: the room shows it, and the sheet stays the newer one's
+    if (rendered.kind === "success" && turn !== sayTurn) { loadConversations().then(drawConversations).then(() => refreshConvoColumn()).catch(() => {}); return; }
     answer.className = `wv-act-answer ${rendered.kind}`;
     answer.textContent = rendered.text;
     // the office's own words about how the reply was linked ("linked by name", or why there is no act number), shown as served
@@ -20084,9 +20103,9 @@ export function mountViewer(appEl) {
       answer.insertAdjacentElement("afterend", p);
     }
     if (rendered.kind === "success") {
-      sayKeys.settle();
-      field.value = "";
-      sayReplyTo = null;                 // a reply is answered once; the next say starts clean
+      // words typed, or a reply chosen, while it was out are the next say's: only what was said leaves the box
+      if (field.value.trim() === text) field.value = "";
+      if (sayReplyTo === sentReply) sayReplyTo = null;                 // a reply is answered once; the next say starts clean
       renderReplyTarget(sheet);
       syncSayBox(sheet);
       homeColumn.refreshReader?.();     // the circle the reader had open takes the new say (offered, not pulled in)

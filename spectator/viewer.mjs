@@ -915,22 +915,37 @@ export const SAY_UNSURE = "not sure that was said: this page got no clear answer
 /**
  * The retry keys of the says not yet known to have landed. `keyed(envelope)` hands sayEnvelope's envelope back with a `nonce` where its door reads
  * one (the flat door's body, the apex's `args`): the same key while the very same say is sent again, another for a say that differs in anything.
- * EACH SAY HAS ITS OWN: a second say sent while the first still waits neither takes nor clears the first one's key. `settle(envelope)`, the keyed one that
- * was sent, once it has landed: that say's key goes and no other, so the same words said again on purpose are a new say. A refused say spends no key.
+ * EACH SAY HAS ITS OWN: a second say sent while the first still waits neither takes nor clears the first one's key.
+ * `answered(envelope, kind)` is called ONCE for every try that was `keyed`, whatever came back, and answers what is known of the SAY by now, which can be
+ * more than this one answer tells when two tries of it were out at once: "success" once ANY try's receipt has come (the office says a key's words once);
+ * else "unsure" while a try that was out beside this one is unsure (one try's refusal does not unsay another's lost answer); else its own kind.
+ * A key is let go when its say has landed AND no try of it is still out, so the same words said again on purpose after that are a new say. A refused say
+ * spends no key, so its key is kept and need not be.
  */
 export function sayKeeper(mint = () => `world-say-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`}`) {
-  const held = new Map();   // the say, as sent → its key
+  const held = new Map();   // the say, as sent → { nonce, out: tries not yet answered, landed, lost }
   return {
     keyed(env) {
       if (!env?.door) return env;
       const sig = JSON.stringify(env);
-      if (!held.has(sig)) held.set(sig, mint());
-      const nonce = held.get(sig);
+      if (!held.has(sig)) held.set(sig, { nonce: mint(), out: 0, landed: false, lost: false });
+      const say = held.get(sig), { nonce } = say;
+      // a try sent when none is out: the office reads a spent key before anything else, so its refusal, if one comes, is about a say that never landed
+      if (!say.out) say.lost = false;
+      say.out += 1;
       return env.door === SAY_DOOR.HUMAN ? { ...env, body: { ...env.body, nonce } } : { ...env, args: { ...env.args, nonce } };
     },
-    settle(env) {
+    answered(env, kind) {
       const nonce = env?.body?.nonce ?? env?.args?.nonce;
-      for (const [sig, key] of held) if (key === nonce) held.delete(sig);
+      for (const [sig, say] of held) {
+        if (say.nonce !== nonce) continue;
+        say.out -= 1;
+        if (kind === "success") say.landed = true;
+        if (kind === "unsure") say.lost = true;
+        if (say.landed && say.out <= 0) held.delete(sig);
+        return say.landed ? "success" : say.lost ? "unsure" : kind;
+      }
+      return kind;
     },
   };
 }
@@ -20035,7 +20050,7 @@ export function mountViewer(appEl) {
       + `<div class="wv-act-row"><textarea class="wv-say-text" rows="3" maxlength="500" placeholder="say something where you stand…"></textarea></div>`
       + `<div class="wv-act-row"><span class="wv-say-count wv-quiet">0 / 500</span>`
       + `<button type="button" class="wv-say-send" disabled>say it</button></div>`
-      + `<p class="wv-act-answer" role="status" hidden></p>`
+      + `<p class="wv-act-answer" role="status" hidden></p><div class="wv-say-others" role="status"></div>`
       + `<div class="wv-say-heard" hidden></div>`;
     host.appendChild(sheet);
     renderReplyTarget(sheet);          // hidden: the new sheet has no target
@@ -20058,7 +20073,22 @@ export function mountViewer(appEl) {
   }
 
   const sayKeys = sayKeeper();
-  let sayTurn = 0;                       // the newest say sent: a late answer to an older one leaves the newer one's words, reply and note alone
+  let sayNewest = null;                  // the newest say's key: a late answer to another say leaves this one's words, reply and note alone
+  let sayShown = null;                   // { nonce, kind }: whose answer the sheet's answer line holds
+  const sayNow = (text) => sayEnvelope({ voice: sayVoice, text, replyTo: sayReplyTo ? sayReplyTo.id : null, beside: sayBeside, actAs: state.handle });
+  /** What became of a line the box no longer holds, under the box, with its words. One line a say; none (`words` null) once it is known to have landed. */
+  function sayOther(sheet, nonce, words, rendered = null) {
+    const list = $(sheet, ".wv-say-others");
+    if (!list) return;
+    for (const p of [...list.children]) if (p.dataset.say === nonce) p.remove();
+    if (words === null) return;
+    const p = document.createElement("p");
+    p.className = "wv-say-note-linked wv-say-note-other";
+    p.dataset.say = nonce;
+    p.textContent = rendered.kind === "unsure" ? `your other line may not have been said: “${words}” — look for it in the room.`
+      : `your other line wasn't said: “${words}” — ${rendered.text}`;
+    list.append(p);
+  }
   async function sendSay(sheet) {
     const field = $(sheet, ".wv-say-text");
     const send = $(sheet, ".wv-say-send");
@@ -20070,8 +20100,8 @@ export function mountViewer(appEl) {
     answer.hidden = false;
     answer.className = "wv-act-answer";
     answer.textContent = "carrying it…";
-    const turn = ++sayTurn, sentReply = sayReplyTo;
-    let rendered;
+    const sentReply = sayReplyTo, sent = JSON.stringify(sayNow(text));
+    let rendered, env = null, nonce = null;
     try {
       // reply_to is ADDITIVE: absent unless a Reply was chosen, and exactly the id the office served on that line. WLD-219: the envelope is sayEnvelope's,
       // so "yourself" always names its resident (`with`), and the resident's own voice goes out exactly as it always did. POS-1602: "yourself" through
@@ -20080,24 +20110,40 @@ export function mountViewer(appEl) {
       // which apexAct flattens), so the one reader below reads either, and both hand the act's answer to actAnswered once (the creatures that answered
       // it, the held reads). Who heard it is said by name, as the heard lines are (residentName).
       // The envelope carries the say's retry key (sayKeeper), and either door's whole response is read by sayReceipt: a lost answer is not a refusal.
-      const env = sayKeys.keyed(sayEnvelope({ voice: sayVoice, text, replyTo: sayReplyTo ? sayReplyTo.id : null, beside: sayBeside, actAs: state.handle }));
+      env = sayKeys.keyed(sayEnvelope({ voice: sayVoice, text, replyTo: sayReplyTo ? sayReplyTo.id : null, beside: sayBeside, actAs: state.handle }));
+      sayNewest = nonce = env.body?.nonce ?? env.args?.nonce ?? "";
+      sayShown = null;
+      sayOther(sheet, nonce, null);       // sent again by hand: its old note goes
       rendered = env.refused
         ? { kind: "refusal", text: env.refused, voices: [], listeners: [] }
         : env.door === SAY_DOOR.HUMAN
           ? sayReceipt(await flatSay(env.body), { nameOf: residentName })
           : sayReceipt(await apexAct("say", env.args, env.handle, env.extra), { nameOf: residentName });
-      if (rendered.kind === "success") sayKeys.settle(env);      // it landed, whether or not this sheet is still open to say so
     } catch (error) {
       // a signed-out visitor never asked; anything else is a request that went and brought no answer back
       rendered = pmKey() ? sayReceipt(null) : { kind: "refusal", text: `the say door could not be reached — ${error.message}`, voices: [], listeners: [] };
     }
+    // what is known of the SAY by now, whether or not this sheet is still open to say so: another try of it may have had the receipt, or lost it
+    const known = sayKeys.answered(env, rendered.kind);
+    if (known !== rendered.kind) rendered = known === "success" ? worldSayAnswer({ spoke: true, duplicate: true }) : sayReceipt({ status: 504, body: { defect: rendered.text } });
     if (!sheet.isConnected) return;
-    // an older say landed while a newer one waits, or stands unsure, in this sheet: the room shows it, and the sheet stays the newer one's
-    if (rendered.kind === "success" && turn !== sayTurn) { loadConversations().then(drawConversations).then(() => refreshConvoColumn()).catch(() => {}); return; }
+    // WHOSE THE SHEET IS. The answer line and the box are the newest say's; a failure standing over its own words keeps them until they are sent again.
+    const ours = nonce === sayNewest, boxed = JSON.stringify(sayNow(field.value.trim())) === sent;
+    if (rendered.kind === "success") {
+      sayOther(sheet, nonce, null);
+      const told = sayShown?.nonce === nonce && sayShown.kind === "success";       // said already, by the other try's receipt
+      if (!ours || told) { loadConversations().then(drawConversations).then(() => refreshConvoColumn()).catch(() => {}); return; }
+    } else if (!ours || !boxed) {
+      // the box holds something else by now, so "press say it again" would send that instead: this line is told apart, by its words
+      sayOther(sheet, nonce, text, rendered);
+      if (ours) { answer.hidden = true; answer.textContent = ""; syncSayBox(sheet); }
+      return;
+    }
+    sayShown = { nonce, kind: rendered.kind };
     answer.className = `wv-act-answer ${rendered.kind}`;
     answer.textContent = rendered.text;
     // the office's own words about how the reply was linked ("linked by name", or why there is no act number), shown as served
-    const linkedNote = $(sheet, ".wv-say-note-linked");
+    const linkedNote = $(sheet, ".wv-say-note-linked:not(.wv-say-note-other)");
     if (linkedNote) linkedNote.remove();
     if (rendered.kind === "success" && rendered.notes?.length) {
       const p = document.createElement("p");

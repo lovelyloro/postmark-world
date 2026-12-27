@@ -1587,10 +1587,11 @@ export function interiorFurniture({ room, children = [], limit = INTERIOR_BUDGET
 // TWO IMAGE CONTRACTS, and the difference is not cosmetic. A mark-cell mounts
 // its picture on a real node by property assignment, so it could carry the
 // shelf's ABSOLUTE url safely. An SVG <image href> is built by string
-// concatenation, and safeAvatarUrl refuses anything with a protocol or a host on
+// concatenation, and safeAvatarUrl admits only a rooted same-origin path or the
+// literal TOWN_MEDIA_DOOR prefix, refusing every other protocol and host on
 // purpose — escaping is the wrong tool for a URL. So art bound for the floor is
-// reduced to its same-origin PATH, which is both what that whitelist accepts and
-// what makes the local rig's /media proxy serve it. The shelf test still gates
+// reduced to its same-origin PATH, which is what that whitelist accepts as a
+// path and what the local rig's /shelf/ proxy serves. The shelf test still gates
 // it: a URL that is not on the shelf never becomes a path.
 // ONE ADDRESS PER PICTURE (POS-1930, Jetto 2026-12-27): the cell asks for that
 // same PATH too. When it asked for the absolute url, a picture shown both on a

@@ -143,7 +143,8 @@ const answerSay = (door, body, authorized) => {
 // `keys`: each say's retry key (viewer sayKeeper), kept apart so a test compares the say itself; `landed`: the words on the record; `lose`: the office takes
 // the say, writes it, and its answer never gets back ("drop" the connection, "page" a gateway's 504, "trip" the office's own 500; `{ raw }`, a 200 whose
 // JSON says nothing about the say); `hold`: by the say's words, a promise that keeps its answer until the test lets it go; `turns`: what becomes
-// of each say in the order they come, { end, gate }: "said", "refused", "lost" (it lands, its answer doesn't), or "never" (dropped before the office has it)
+// of each say in the order they come, { end, gate }: "said", "refused", "lost" (it lands, its answer doesn't), "never" (dropped before the office has it),
+// or "early" (refused before the office reads the key: a sign-in refused as 401, office src/server.mjs, so a spent key says nothing of it)
 const OFFICE = { says: [], takes: 0, full: false, roomReads: [], keys: [], spent: new Set(), landed: [], lose: null, hold: {}, turns: [] };   // takes: the held-read refresh an answered act asks for (loadHands, fresh), counted
 // postmark#5395: with `full`, the room is a FULL one the office pages: 40 conversations, 10 named a page, the rest named by `elsewhere_next`
 const fullRoomBody = (after) => {
@@ -177,6 +178,7 @@ async function bootStubOffice() {
         const turn = OFFICE.turns.shift();
         if (turn) {
           // as the office does, a spent key is read before anything else; a second receipt can be lost like a first one
+          if (turn.end === "early") return turn.gate.then(() => send({ error: "bounce", code: 401, defect: "that key is not a house's: sign in again" }, 401));
           const spent = OFFICE.spent.has(key), again = { ...(answer.result ?? answer), duplicate: true, nonce: key };
           if (!spent && (turn.end === "said" || turn.end === "lost")) { OFFICE.spent.add(key); OFFICE.landed.push(holder.text); }
           return turn.gate.then(() => {
@@ -728,6 +730,50 @@ test("a say the box no longer holds is told apart, by its words: typed past, sen
   const d = await send("Six.", "said"), e = await send("Six.", "said"); d(); await shows("six", (s) => /^said at/.test(s.told)); e(); await page.waitForTimeout(600);
   assert.match((await see()).told, /^said at/, "the second receipt adds nothing");
   assert.deepEqual(OFFICE.landed, ["One.", "Three.", "Four.", "Five.", "Six."]);
+  assert.deepEqual(page.__errors, [], "no page errors");
+  await page.close();
+});
+
+// BEVEL'S THIRD READ OF #572: one try AFTER another. A lands and its answer is lost; A is sent again once that answer is in, and this try is refused
+// before the office reads its key (a sign-in refused as 401, office src/server.mjs): that refusal is about this try, so A stays "may not have been said"
+// until a receipt settles it. Then followed, A is in the room once. The matrix above can't see this: its office always reads a spent key first.
+test("one try after another: a later try refused before the office reads the key never calls a lost line unsaid; followed, it is said once", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const page = await openViewer();
+  const text = () => page.locator(".wv-say-sheet .wv-say-text");
+  const see = () => page.evaluate(() => { const s = document.querySelector(".wv-say-sheet"), a = s.querySelector(".wv-act-answer");
+    return { box: s.querySelector(".wv-say-text").value, told: a.hidden ? "" : a.textContent, others: [...s.querySelectorAll(".wv-say-note-other")].map((p) => p.textContent) }; });
+  const shows = (what, ok) => t.waitFor(async () => assert.ok(ok(await see()), `${what}: ${JSON.stringify(await see())}`), { interval: 50, timeout: 10_000 });
+  const send = async (words, end) => {
+    let go; OFFICE.turns.push({ end, gate: new Promise((r) => { go = r; }) });
+    await text().fill(words); await press(page, ".wv-say-sheet .wv-say-send"); await t.waitFor(() => assert.equal(OFFICE.turns.length, 0), { interval: 20, timeout: 5_000 });
+    return go;
+  };
+  const MAYBE = (words) => `your other line may not have been said: “${words}” — look for it in the room.`;
+  for (const voice of [1, 2]) for (const first of ["lost", "never"]) {
+    const at = `voice ${voice}, first ${first}`, A = `Early ${voice} ${first} a.`, C = `Early ${voice} ${first} c.`;
+    Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: null, hold: {}, turns: [] });
+    await press(page, '.wv-actions [data-action-verb="say"]'); await page.waitForSelector(".wv-say-sheet .wv-say-text");
+    await press(page, `.wv-say-sheet .wv-say-who-opt:nth-child(${voice})`);
+    // the first answer is lost
+    (await send(A, first))(); await shows(`${at}: lost`, (s) => /^not sure that was said/.test(s.told) && s.box === A);
+    // sent again once that is in; words typed while it waits; this try is refused before its key is read
+    const early = await send(A, "early"); await text().fill("Typed while it waited."); early();
+    await shows(`${at}: told apart`, (s) => s.others.length === 1 && s.box === "Typed while it waited.");
+    assert.equal((await see()).others[0], MAYBE(A), `${at}: never "wasn't said": A may be in the room`);
+    // followed: A typed and sent again is the same say, in the room once
+    (await send(A, "said"))(); await shows(`${at}: settled`, (s) => /^said/.test(s.told) && !s.others.length);
+    assert.deepEqual(OFFICE.landed, [A], `${at}: said once`);
+    assert.equal(new Set(OFFICE.keys).size, 1, `${at}: one key for every try`);
+    // the same with nothing typed: the answer line stays unsure, with the office's words for the try, and never "refused"
+    (await send(C, first))(); await shows(`${at}: C lost`, (s) => /^not sure that was said/.test(s.told));
+    (await send(C, "early"))(); await shows(`${at}: C early`, (s) => s.box === C && /that key is not a house's/.test(s.told));
+    assert.match((await see()).told, /^not sure that was said/, `${at}: the early refusal is not the say's last word`);
+    (await send(C, "said"))(); await shows(`${at}: C said`, (s) => /^said/.test(s.told) && s.box === "");
+    assert.deepEqual(OFFICE.landed, [A, C], `${at}: each said once`);
+    await press(page, ".wv-say-sheet .wv-act-close");
+  }
+  OFFICE.turns = [];
   assert.deepEqual(page.__errors, [], "no page errors");
   await page.close();
 });

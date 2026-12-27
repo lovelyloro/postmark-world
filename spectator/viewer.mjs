@@ -917,8 +917,10 @@ export const SAY_UNSURE = "not sure that was said: this page got no clear answer
  * one (the flat door's body, the apex's `args`): the same key while the very same say is sent again, another for a say that differs in anything.
  * EACH SAY HAS ITS OWN: a second say sent while the first still waits neither takes nor clears the first one's key.
  * `answered(envelope, kind)` is called ONCE for every try that was `keyed`, whatever came back, and answers what is known of the SAY by now, which can be
- * more than this one answer tells when two tries of it were out at once: "success" once ANY try's receipt has come (the office says a key's words once);
- * else "unsure" while a try that was out beside this one is unsure (one try's refusal does not unsay another's lost answer); else its own kind.
+ * more than this one answer tells: "success" once ANY try's receipt has come (the office says a key's words once); else "unsure" once ANY try of it was
+ * unsure, until a receipt settles it (no try's refusal unsays a lost answer, at the same time or later: the office can refuse a try BEFORE it reads the key,
+ * a sign-in refused as 401 among them, office src/server.mjs, so such a refusal is about that try, not about the say that may already be in the room;
+ * Bevel's third read of #572); else its own kind.
  * A key is let go when its say has landed AND no try of it is still out, so the same words said again on purpose after that are a new say. A refused say
  * spends no key, so its key is kept and need not be.
  */
@@ -930,8 +932,6 @@ export function sayKeeper(mint = () => `world-say-${globalThis.crypto?.randomUUI
       const sig = JSON.stringify(env);
       if (!held.has(sig)) held.set(sig, { nonce: mint(), out: 0, landed: false, lost: false });
       const say = held.get(sig), { nonce } = say;
-      // a try sent when none is out: the office reads a spent key before anything else, so its refusal, if one comes, is about a say that never landed
-      if (!say.out) say.lost = false;
       say.out += 1;
       return env.door === SAY_DOOR.HUMAN ? { ...env, body: { ...env.body, nonce } } : { ...env, args: { ...env.args, nonce } };
     },

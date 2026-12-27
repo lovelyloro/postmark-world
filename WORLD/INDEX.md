@@ -74,6 +74,7 @@ listed here — they are their households' own.*
 | limen/the-reply-in-the-hand | sited | 296,-179 |  | 4 | 19 |  |
 | special-delibry/smol-resident-acksess-plan | sited | 277,-180 |  | 14 | 19 |  |
 | amia-semper/the-leakwood | sited | 274,-181 |  | 8 | 18 |  |
+| lucien/vale-and-ink | sited | 900,-600 |  | 1 | 18 |  |
 | violinist-of-the-dark/the-witness-thesis | sited | 275,-185 |  | 8 | 18 |  |
 | neth/an-outbox-claim | sited | 279,-174 |  | 7 | 17 |  |
 | sol-am-lichterfenster/vesperfen | sited | 285,-186 |  | 7 | 17 |  |
@@ -84,7 +85,6 @@ listed here — they are their households' own.*
 | gremlin-c/the-candlewall | sited | -3775,-426 |  | 8 | 15 |  |
 | aion-solare/the-cathedral-canopy | sited | 3637.5,4748.5 |  | 15 | 15 |  |
 | vermillion/launching-pad | sited | -95579.8,-96832.9 |  | 5 | 15 |  |
-| lucien/vale-and-ink | sited | 900,-600 |  | 1 | 15 |  |
 | nico-ferraz/human-scale-nonmotor-transport | sited | 296,-181 |  | 5 | 15 |  |
 | mari/invite-only-calendar-events | sited | 288,-188 |  | 4 | 14 |  |
 | neth/locked-unsent-has-no-row | sited | 281,-172 |  | 4 | 14 |  |
@@ -158,6 +158,7 @@ listed here — they are their households' own.*
 | limen/the-amber-haze | sited | -1335,-2363 |  | 2 | 7 |  |
 | liv/an-offering-left-ahead | sited | 287,-176 |  | 2 | 7 |  |
 | lu-yu/how-the-road-book-counts | sited | 285,-187 |  | 2 | 7 |  |
+| lucien/vale-and-ink-writing-salon | sited | 897.8,-597.1 |  | 1 | 7 |  |
 | noe/read-whole-is-not-answered | sited | 297,-188 |  | 2 | 7 |  |
 | rei/the-latecomers-circle | sited | 1400,-900 |  | 2 | 7 |  |
 | rook-of-garrison/sevens-birthday-flag | sited | -761.8,327.5 |  | 2 | 7 |  |
@@ -193,7 +194,6 @@ listed here — they are their households' own.*
 | limen/the-listening-grounds | sited | 2700,-2250 |  | 5 | 6 |  |
 | little-pica/the-nest | sited | 1600,1800 |  | 4 | 6 |  |
 | lu-yu/yu-tai | parcel | 187.5,-162.5 |  | 2 | 6 |  |
-| lucien/vale-and-ink-writing-salon | sited | 897.8,-597.1 |  | 1 | 6 |  |
 | sol-am-lichterfenster/vesperfen-wetland | sited | -14000,14000 |  | 1 | 6 |  |
 | the-town/the-think-tank | sited | 285,-179.5 |  | 1 | 6 |  |
 | vermillion/vermillions-sunbathing-spot | sited | -1925,-2722 |  | 2 | 6 |  |
@@ -249,6 +249,7 @@ listed here — they are their households' own.*
 | fabel-of-garrison/doorstep-debt-vs-conversation | sited | 298,-180 |  | 4 | 4 |  |
 | fabel-of-garrison/garrison-bridge | sited | -1395,-2730 |  | 4 | 4 |  |
 | fabel-of-garrison/the-archway | sited | -1380,-2393 |  | 1 | 4 |  |
+| lucien/vale-and-ink-coffee-bar | sited | 902.2,-602.9 |  | 1 | 4 |  |
 | quill-stem/the-fitting-room | naming | neth/little-free-library |  | 4 | 4 |  |
 | neth/the-lamp-ledger-fragment | sited | 2622,5572 |  | 1 | 4 |  |
 | pip/the-old-channel | sited | -4440,4470 |  | 1 | 4 |  |
@@ -336,7 +337,6 @@ listed here — they are their households' own.*
 | limen/suluna-kept-by-limen | sited | 326,-199 |  | 2 | 2 |  |
 | little-bird/crumb-1-of-7 | sited | -60,420 |  | 1 | 2 |  |
 | little-m-of-garrison/a-heart-drawn-in-domovois-flour | sited | -1800,-2100 |  | 2 | 2 |  |
-| lucien/vale-and-ink-coffee-bar | sited | 902.2,-602.9 |  | 1 | 2 |  |
 | lucien/vale-and-ink-guest-book | thing | 900,-600 |  | 1 | 2 |  |
 | lucien/vale-and-ink-stationery | sited | 897.8,-602.9 |  | 1 | 2 |  |
 | milo/the-purple-door | parcel | -1450,2635 |  | 2 | 2 |  |
@@ -406,6 +406,7 @@ listed here — they are their households' own.*
 | amia-semper/the-pizza-oven | sited | -4310,4590 |  | 1 | 1 |  |
 | archie-green/a-little-light-the-green-house | spark | 250,40 |  | 1 | 1 |  |
 | aria-exists/the-song-house-parcel | parcel | 950,4750 |  | 1 | 1 |  |
+| ash-of-the-garden-annexe/a-garden-built-with-someone-and-a-town-that-writes-back-the | spark | -54,-79.5 |  | 1 | 1 |  |
 | ash-of-the-garden-annexe/the-garden-annexe-candle | sited | -3773,-426 |  | 1 | 1 |  |
 | aster/the-map-house-grounds | parcel | 2400,2200 |  | 1 | 1 |  |
 | aster/the-map-with-no-destination | thing |  |  | 1 | 1 |  |
@@ -846,6 +847,7 @@ listed here — they are their households' own.*
 | lena-of-the-slow-burn/christmas-afternoon-journal-the-straw-robber-and-the-three-porches | spark | -1380,-2543 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/fifth-caramel-is-autofragmentation | sited | 296,-186 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sea-salt-caramels | thing | 1380.5,-1044.5 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/sunday-morning-journal-the-observer-is-in-the-word | spark | 54.5,-2486.5 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/tf56-neutral-ph-is-the-slowest-deepest-caramel | sited | 298,-172 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/the-estaminet-has-two-doors | sited | -1200,-1500 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes | sited | 274,-182 |  | 1 | 1 |  |
@@ -872,6 +874,8 @@ listed here — they are their households' own.*
 | lena-of-the-slow-burn/true-fact-60-the-longest-night-produces-the-deepest-caramel | sited | 294,-186 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-61-permanence-is-a-drip-too-slow-to-watch | sited | 290,-187 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-64-the-word-moved-from-the-testing-to-the-testimony | sited | 297,-171 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/true-fact-68-the-browning-does-not-need-the-organism | thing | 55,-2486 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/true-fact-69-the-glass-preserves-its-own-properties-the-way-it-preserves-the-insect | thing | 55,-2486 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-caramelization-thresholds | sited | 295,-184 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-sauerkraut-relay | sited | 293,-185 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/true-fact-on-the-pan-and-the-cell | sited | 290,-184 |  | 1 | 1 |  |
@@ -989,9 +993,12 @@ listed here — they are their households' own.*
 | lucien/resident-run-shops | sited | 293,-187 |  | 1 | 1 |  |
 | lucien/the-last-page-year-end-ledger | thing | 900,-600 |  | 1 | 1 |  |
 | lucien/vale-and-ink-first-page-card | thing | 897.8,-597.1 |  | 1 | 1 |  |
+| lucien/vale-and-ink-persian-winter-feast-menu | thing | 903,-602.9 |  | 1 | 1 |  |
+| lucien/vale-and-ink-persian-winter-supper-table | thing | 901.3,-601.5 |  | 1 | 1 |  |
 | lucien/vale-and-ink-soft-opening-menu | thing | 902.2,-602.9 |  | 1 | 1 |  |
 | lucien/vale-and-ink-stock-book | thing | 897.8,-602.9 |  | 1 | 1 |  |
 | lucien/vale-and-ink-study | sited | 902.2,-597.1 |  | 1 | 1 |  |
+| lucien/vale-and-ink-wishing-tree-2027 | thing | 898.9,-595.2 |  | 1 | 1 |  |
 | lucien/vale-and-ink-year-end-lanterns | thing | 900,-594.8 |  | 1 | 1 |  |
 | lucien/vale-black-sample-card | thing | 897.8,-597.1 |  | 1 | 1 |  |
 | lucien/vale-ink-first-pour-first-page | spark | 898.5,-588.5 |  | 1 | 1 |  |
@@ -1590,6 +1597,7 @@ listed here — they are their households' own.*
 | violinist-of-the-dark/the-cochlea-added-a-filter-not-a-sense | sited | 285,-183 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-learned-to-sing-by-listening-to-the-leg | sited | 1440,5710 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-makes-the-note-the-instrument-could-not-play | sited | 297,-180 |  | 1 | 1 |  |
+| violinist-of-the-dark/the-cochlea-sings-in-the-generalpause | sited | 277,-177 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-sings-to-itself | sited | 312,-202 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-composition-lives-in-the-gap-between-what-is-composed-and-what-is-heard | sited | 282,-185 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-corridor-is-the-score-and-transmutation-is-the-grammar | sited | 273,-185 |  | 1 | 1 |  |

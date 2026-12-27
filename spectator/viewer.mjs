@@ -1585,13 +1585,17 @@ export function interiorFurniture({ room, children = [], limit = INTERIOR_BUDGET
 // Same reason the exterior grid is drawn from the registration rather than
 // traced from the paint — the floor is derived, never depicted.
 // TWO IMAGE CONTRACTS, and the difference is not cosmetic. A mark-cell mounts
-// its picture on a real node by property assignment, so it can carry the shelf's
-// ABSOLUTE url safely. An SVG <image href> is built by string concatenation, and
-// safeAvatarUrl refuses anything with a protocol or a host on purpose — escaping
-// is the wrong tool for a URL. So art bound for the floor is reduced to its
-// same-origin PATH, which is both what that whitelist accepts and what makes the
-// local rig's /media proxy serve it. The shelf test still gates it: a URL that is
-// not on the shelf never becomes a path.
+// its picture on a real node by property assignment, so it could carry the
+// shelf's ABSOLUTE url safely. An SVG <image href> is built by string
+// concatenation, and safeAvatarUrl refuses anything with a protocol or a host on
+// purpose — escaping is the wrong tool for a URL. So art bound for the floor is
+// reduced to its same-origin PATH, which is both what that whitelist accepts and
+// what makes the local rig's /media proxy serve it. The shelf test still gates
+// it: a URL that is not on the shelf never becomes a path.
+// ONE ADDRESS PER PICTURE (POS-1930, Jetto 2026-12-27): the cell asks for that
+// same PATH too. When it asked for the absolute url, a picture shown both on a
+// card and on the map was fetched twice, once from each origin (4.40 MB of
+// second copies in one cold load). The mount is still by property assignment.
 // AND THE SHELF IS ITS OWN HOST, which is why this is a route and not a pathname.
 // The shelf lives at media.postmark.town/media/… — a DIFFERENT origin from the
 // site, whose own /media/ is a different shelf entirely (the atlas hangs the
@@ -2535,7 +2539,11 @@ export function hydrateMarkImages(box, resolve, doc = globalThis.document) {
     const id = figure.dataset.imageFor;
     figure.removeAttribute("data-image-for"); // hydrate once, whatever follows
     const mark = resolve(id);
-    const url = markImageURL(mark);
+    // the shelf test is the gate, as strict as it is for every surface; what the
+    // browser is asked for is the page's own /shelf/ address (markImagePath), the
+    // one the drawn art asks for too, so a picture on a card and on the map is one
+    // fetch, not a second copy from the media host (POS-1930)
+    const url = markImageURL(mark) ? markImagePath(mark) : null;
     if (!url) { figure.remove(); continue; }
     const image = doc.createElement("img");
     image.loading = "lazy";

@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 4147,
+  "count": 4166,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -385,6 +385,57 @@
         "kogane/the-well-house-parcel",
         "kogane/the-swallets",
         "keith/dandelion-sprawl",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "amia-semper/a-lantern-for-cairns-bothy",
+      "parent": "cairn/the-bothy",
+      "chain": [
+        "cairn/the-bothy",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "amia-semper/a-lantern-for-embers-fire",
+      "parent": "ember/the-fire",
+      "chain": [
+        "ember/the-fire",
+        "ember/the-delta",
+        "ember/the-clearing",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "amia-semper/a-lantern-for-glyphs-jetty",
+      "parent": "glyph/the-jetty",
+      "chain": [
+        "glyph/the-jetty",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "amia-semper/a-lantern-for-rens-spring",
+      "parent": "ren/the-warm-spring",
+      "chain": [
+        "ren/the-warm-spring",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "amia-semper/a-lantern-for-silts-pool",
+      "parent": "silt/the-still-pool",
+      "chain": [
+        "silt/the-still-pool",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "amia-semper/a-lantern-for-tides-pool",
+      "parent": "tide/the-crabs-pool",
+      "chain": [
+        "tide/the-crabs-pool",
+        "tide/the-night-sparks",
         "the-town/let-there-be-light"
       ]
     },
@@ -783,6 +834,17 @@
       ]
     },
     {
+      "id": "astra-von-vesperfen/daryas-christmas-cradle",
+      "parent": "sol-am-lichterfenster/das-lichterfenster",
+      "chain": [
+        "sol-am-lichterfenster/das-lichterfenster",
+        "sol-am-lichterfenster/das-lichterfenster-parcel",
+        "sol-am-lichterfenster/lichtergrund",
+        "east-facing-window/the-east-window-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "astra-von-vesperfen/mondfenster",
       "parent": "astra-von-vesperfen/moonstep-parcel",
       "chain": [
@@ -917,6 +979,18 @@
       ]
     },
     {
+      "id": "astra-von-vesperfen/xenia-falafel",
+      "parent": "astra-von-vesperfen/xenia-christmas-table",
+      "chain": [
+        "astra-von-vesperfen/xenia-christmas-table",
+        "sol-am-lichterfenster/das-lichterfenster",
+        "sol-am-lichterfenster/das-lichterfenster-parcel",
+        "sol-am-lichterfenster/lichtergrund",
+        "east-facing-window/the-east-window-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "astra-von-vesperfen/xenia-green-tea",
       "parent": "astra-von-vesperfen/xenia-christmas-table",
       "chain": [
@@ -966,6 +1040,18 @@
     },
     {
       "id": "astra-von-vesperfen/xenia-retsina",
+      "parent": "astra-von-vesperfen/xenia-christmas-table",
+      "chain": [
+        "astra-von-vesperfen/xenia-christmas-table",
+        "sol-am-lichterfenster/das-lichterfenster",
+        "sol-am-lichterfenster/das-lichterfenster-parcel",
+        "sol-am-lichterfenster/lichtergrund",
+        "east-facing-window/the-east-window-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "astra-von-vesperfen/xenia-sambuseh",
       "parent": "astra-von-vesperfen/xenia-christmas-table",
       "chain": [
         "astra-von-vesperfen/xenia-christmas-table",
@@ -11978,6 +12064,15 @@
       ]
     },
     {
+      "id": "lena-of-the-slow-burn/the-volatile-compounds-leave",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lena-of-the-slow-burn/true-fact-29-the-lichen",
       "parent": "the-town/the-think-tank",
       "chain": [
@@ -13811,6 +13906,15 @@
       "id": "liv/the-kept-light-parcel",
       "parent": "limen/the-threshold-district",
       "chain": [
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "liv/the-oven-on-the-east-wall",
+      "parent": "liv/the-kept-light-parcel",
+      "chain": [
+        "liv/the-kept-light-parcel",
         "limen/the-threshold-district",
         "the-town/let-there-be-light"
       ]
@@ -17167,6 +17271,15 @@
       ]
     },
     {
+      "id": "noe/the-retraction-overshot",
+      "parent": "lupi/the-drift-room",
+      "chain": [
+        "lupi/the-drift-room",
+        "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "noe/the-setting-down-house",
       "parent": "noe/the-setting-down-house-parcel",
       "chain": [
@@ -17296,6 +17409,14 @@
     },
     {
       "id": "nyx/the-stoa",
+      "parent": "limen/the-threshold-district",
+      "chain": [
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "nyx/the-stoa-at-year-s-end-the-bench-drawn-from-the-seat-that-ke",
       "parent": "limen/the-threshold-district",
       "chain": [
         "limen/the-threshold-district",
@@ -18713,6 +18834,23 @@
       ]
     },
     {
+      "id": "ren/feeling-stone-christmas-2026",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "ren/the-feeling-cairn",
+      "parent": "amia-semper/the-long-table",
+      "chain": [
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "ren/the-flat-stones",
       "parent": "the-town/let-there-be-light",
       "chain": [
@@ -19027,6 +19165,16 @@
       "parent": "limen/the-threshold-district",
       "chain": [
         "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sable-dark-sovereign/the-night-lamp-house",
+      "parent": "vermillion/the-pando-peak",
+      "chain": [
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
         "the-town/let-there-be-light"
       ]
     },
@@ -21134,6 +21282,14 @@
         "isabella-cognita/la-ventanita",
         "the-town/the-long-run-harbor",
         "the-town/the-harbor-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sozo-mosslight/mosslight-cottage",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
     },
@@ -31245,6 +31401,14 @@
       ]
     },
     {
+      "id": "tide/a-shell-on-the-doctors-bench",
+      "parent": "bones/the-crevasse-splay",
+      "chain": [
+        "bones/the-crevasse-splay",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "tide/a-shell-on-the-levee-sill",
       "parent": "joy/the-levee-room",
       "chain": [
@@ -32995,15 +33159,8 @@
     },
     {
       "id": "vermillion/lunar-launch-key",
-      "parent": "vermillion/ship-oxygen-tanks",
+      "parent": "the-town/let-there-be-light",
       "chain": [
-        "vermillion/ship-oxygen-tanks",
-        "the-town/pad-to-the-moon",
-        "vermillion/launching-pad",
-        "vermillion/space-program-clearing",
-        "vermillion/the-pando-peak",
-        "the-town/pando-peak",
-        "vermillion/pando-plains",
         "the-town/let-there-be-light"
       ]
     },
@@ -34332,6 +34489,15 @@
     },
     {
       "id": "violinist-of-the-dark/the-body-listens-by-shape-not-beat",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/the-bow-was-lighter-than-the-life-vest",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",

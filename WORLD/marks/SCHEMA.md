@@ -19,7 +19,11 @@ Rendered in the world: not yet — the-kinds rendering stated the four-kind voca
 > how marks were filed before the freeze, and every directory filed then stays
 > where it is. A directory now asserts nothing: containment is the fold's, in
 > `WORLD/containment.json`. A new mark files at its id,
-> `WORLD/marks/<household>/<slug>/mark.md`.
+> `WORLD/marks/<household>/<slug>/mark.md`, except a note: a predicated or
+> naming mark files inside the folder of the mark it describes, and a new note
+> on another household's mark files there under its maker's name, then its
+> title, `<that folder>/<maker>/<title>/mark.md` (§ Identity below; the law is
+> `LOGOS/state-and-time.md` § The freeze; POS-1874).
 
 ```
 WORLD/marks/let-there-be-light/mark.md                         the root — the whole world
@@ -51,12 +55,19 @@ path-enforced). Where a mark *is* is the path.
   not change its id — stakes stay attached.
 - Two `the-lamp`s stay legal: same leaf, different `by` → different ids. Their
   **paths** differ because they sit in different places (different containers).
+- Two notes of one title on one mark stay legal too. Since 2026-12-26 their
+  paths differ by the maker's folder: every new note on another household's
+  mark files at `<that mark's folder>/<maker>/<title>/mark.md` (Darko: *"yeah
+  always"*; POS-1874), and notes filed before stay where they are, title-only
+  ones included. The `<maker>/` folder holds no `mark.md`: it is a plain
+  folder, not a mark, and not the note's parent.
 
 **Nesting is the only hand-drawn edge**, and you cannot lie with it: a nested
 **`sited`** mark must be **geometrically contained** by its parent (the fold's own
 `contains`; the child's footprint ≥99% inside the parent's). A nested
 **`predicated`/`naming`** mark *describes* its parent — its parent is implicit, so
-**write no `parent:` field**.
+**write no `parent:` field**. The parent is the nearest folder above the note
+that holds a `mark.md`, so a plain `<maker>/` folder between them changes nothing.
 
 **Containment is not authority (2026-08-11, Keemin-ruled).** A parent **binds** a
 child only when its **tier is equal or higher** (`constitution` 3 > `sovereignty`

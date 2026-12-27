@@ -252,8 +252,10 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // masked text plus exactly the cap rule; tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR THE MAP THAT MOVES WITHOUT A DRAG: the move buttons' group and its dimmed rule, the map's own focus ring, and the control row's
 // empty space given back to the map; ten added lines, +1004 (121488 -> 122492); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "982aa08e23401600c121192f347c4595c2577d2a6c459fac723279919eeac7b9";
-const PINNED_MASKED_STYLE_BYTES = 122492;
+// RE-PINNED FOR A PLACE'S OWN FOCUS RING: `.wv-far-art-hit:focus-visible` and one rule beside it, +444 (122492 -> 122936); tools/viewer-shell-css.test.mjs
+// carries the account. CREATURE_CSS and both of its neighbours are untouched.
+const PINNED_MASKED_STYLE_SHA256 = "b544590da463d7cc97e7c021453fcfb080819b07b9fd7430a55958d2d328350e";
+const PINNED_MASKED_STYLE_BYTES = 122936;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

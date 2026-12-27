@@ -1,0 +1,1 @@
+Pictures for the Dead-Doorbell Dobsonfly (World map). "before" is the town's main, "after" is the fix. Taken from a test copy of the World page with the town's public marks; the pale ground is a plain test sheet.

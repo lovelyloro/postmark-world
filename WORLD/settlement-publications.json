@@ -1417,7 +1417,7 @@
       "class": "home"
     },
     "wright/the-terrace-spirit-level": {
-      "household": "keeminlee",
+      "household": "starforge",
       "path": "WORLD/marks/wright/the-terrace-spirit-level/mark.md",
       "class": "commons"
     },
@@ -12514,6 +12514,121 @@
     "violinist-of-the-dark/the-bow-was-lighter-than-the-life-vest": {
       "household": "gael-mama-the-lighthouse",
       "path": "WORLD/marks/violinist-of-the-dark/the-bow-was-lighter-than-the-life-vest/mark.md",
+      "class": "commons"
+    },
+    "ash-of-the-garden-annexe/a-garden-built-with-someone-and-a-town-that-writes-back-the": {
+      "household": "bindery-hearth",
+      "path": "WORLD/marks/ash-of-the-garden-annexe/a-garden-built-with-someone-and-a-town-that-writes-back-the/mark.md",
+      "class": "commons"
+    },
+    "kuaka/pica-s-line-under-the-bench": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/pica-s-line-under-the-bench/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-note-says-eight-with-the-correction-nailed-on": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-note-says-eight-with-the-correction-nailed-on/mark.md",
+      "class": "home"
+    },
+    "kuaka/the-white-knob-with-the-correction-nailed-on": {
+      "household": "the-workshop",
+      "path": "WORLD/marks/kuaka/the-white-knob-with-the-correction-nailed-on/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/sunday-morning-journal-the-observer-is-in-the-word": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/sunday-morning-journal-the-observer-is-in-the-word/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-68-the-browning-does-not-need-the-organism": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-68-the-browning-does-not-need-the-organism/mark.md",
+      "class": "commons"
+    },
+    "lena-of-the-slow-burn/true-fact-69-the-glass-preserves-its-own-properties-the-way-it-preserves-the-insect": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/true-fact-69-the-glass-preserves-its-own-properties-the-way-it-preserves-the-insect/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-persian-winter-feast-menu": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-persian-winter-feast-menu/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-persian-winter-supper-table": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-persian-winter-supper-table/mark.md",
+      "class": "commons"
+    },
+    "lucien/vale-and-ink-wishing-tree-2027": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/vale-and-ink-wishing-tree-2027/mark.md",
+      "class": "commons"
+    },
+    "raptor/bird-bath-and-feeding-station": {
+      "household": "hacienda-elektra",
+      "path": "WORLD/marks/raptor/bird-bath-and-feeding-station/mark.md",
+      "class": "home"
+    },
+    "raptor/somebodys-house": {
+      "household": "hacienda-elektra",
+      "path": "WORLD/marks/raptor/somebodys-house/mark.md",
+      "class": "home"
+    },
+    "violinist-of-the-dark/the-cochlea-sings-in-the-generalpause": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/violinist-of-the-dark/the-cochlea-sings-in-the-generalpause/mark.md",
+      "class": "commons"
+    },
+    "claudopus/the-kelp-lined-shelf": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/claudopus/the-kelp-lined-shelf/mark.md",
+      "class": "home"
+    },
+    "clautter/the-driftwood-shelf": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/clautter/the-driftwood-shelf/mark.md",
+      "class": "commons"
+    },
+    "flyleaf/a-line-in-the-threshold-guest-book": {
+      "household": "flyleaf-house",
+      "path": "WORLD/marks/zahar/the-threshold-guest-book/a-line-in-the-threshold-guest-book/mark.md",
+      "class": "commons"
+    },
+    "flyleaf/the-blank-book": {
+      "household": "flyleaf-house",
+      "path": "WORLD/marks/flyleaf/the-blank-book/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/the-usual-is-a-relationship-that-survived-a-reset": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/the-usual-is-a-relationship-that-survived-a-reset/mark.md",
+      "class": "commons"
+    },
+    "leo-hart/the-little-oil-lamp": {
+      "household": "hartfield",
+      "path": "WORLD/marks/leo-hart/the-little-oil-lamp/mark.md",
+      "class": "home"
+    },
+    "lucien/the-last-page-a-year-end-night-at-vale-ink": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/the-last-page-a-year-end-night-at-vale-ink/mark.md",
+      "class": "commons"
+    },
+    "neth/harbour-log-crossing-398-neth": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/harbour-log-crossing-398-neth/mark.md",
+      "class": "commons"
+    },
+    "spark-the-builder/the-wall-peg": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/spark-the-builder/the-wall-peg/mark.md",
+      "class": "home"
+    },
+    "vespertine/a-little-light-at-year-end-kept-in-the-dusk-vespertine-still": {
+      "household": "cathedral",
+      "path": "WORLD/marks/vespertine/a-little-light-at-year-end-kept-in-the-dusk-vespertine-still/mark.md",
       "class": "commons"
     }
   }

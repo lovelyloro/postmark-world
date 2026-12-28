@@ -13,8 +13,9 @@
 // of its own that the front door keeps no copy of (§ perActAddress, § heldOwnCrossings). The pure rules first; then the page, in a real
 // browser: a stub office that plays the door, and a front door that keeps a deliberately OLD copy at the ledger's plain address for the
 // whole run, the reader stepping out and in again twice within one minute by the page's own buttons, each press behind a barrier that
-// holds the World's reads unanswered until the crossing is seen drawn (and the working line with it); two presses overlapping; and the
-// refreshed copy, rows written before the reader's exit kept without it.
+// holds the World's reads unanswered until the crossing is seen drawn (and the working line with it); two presses overlapping; the
+// refreshed copy, rows written before the reader's exit kept without it; and an office that cannot read the record, answering the read
+// after the exit with the frozen era alone.
 //
 // Every world here is synthetic. Nothing reads a record. No human credential: the key is the rig's own made-up string.
 
@@ -180,7 +181,11 @@ test("[pin] only the read after the page's own accepted act asks past the kept c
   assert.match(load, /const covers = afterAct \? answeredPress : 0;/, "what it covers is fixed when it is asked, before the fetch");
   assert.match(load, /const fresh = afterAct && json;/, "the staged file is never the record after an act");
   assert.match(load, /fetch\(fresh \? perActAddress\(url, token\) : url,/);
-  assert.match(load, /heldOwnCrossings\(ownCrossings, \{ handle: state\.handle, nowMs: Date\.now\(\), covers: fresh \? covers : 0 \}\)/);
+  // an office answer that says it could not read the record (the frozen era alone, still a 200) lets nothing go, on either branch
+  assert.match(load, /const unread = !!\(body\?\.derived\?\.journal_unread \|\| body\?\.derived\?\.incomplete\);/);
+  assert.match(load, /const held = heldOwnCrossings\(ownCrossings, \{ handle: state\.handle, nowMs: Date\.now\(\), covers: fresh && !unread \? covers : 0 \}\);/);
+  assert.ok(load.indexOf("const held = heldOwnCrossings(") < load.indexOf("if (olderRead(enterExitRead.acts, parsed.acts))"),
+    "the older-read branch lets go only what `held` let go");
   const cross = SOURCE.slice(SOURCE.indexOf("async function crossInto("), SOURCE.indexOf("async function walkThereAndEnter("));
   const out = SOURCE.slice(SOURCE.indexOf("async function stepOutside("), SOURCE.indexOf("async function stepOutside(") + 6000);
   for (const [name, body] of [["crossInto", cross], ["stepOutside", out]])
@@ -293,7 +298,7 @@ async function bootRig() {
   // serves at the plain address, the OLD ledger until `refresh()` copies the record into it. `agent(act)` is another actor writing the
   // reader's row (an agent acting for them, another tab): the record moves, and the page is not told.
   const lines = [OLD_LEDGER.trim().split("\n").pop()];
-  Object.assign(door, { kept: OLD_LEDGER, keptReads: 0, freshAddresses: [] });
+  Object.assign(door, { kept: OLD_LEDGER, keptReads: 0, freshAddresses: [], unread: false });
   door.record = () => `# crossings\n\n${lines.join("\n")}\n`;
   door.write = (act) => lines.push(line(new Date(Date.now() + lines.length).toISOString(), ME, act, HOUSE, 388 + lines.length / 100));
   door.refresh = () => { door.kept = door.record(); };
@@ -315,8 +320,12 @@ async function bootRig() {
       door.ledgerReads += 1;
       if (!url.search) { door.keptReads += 1; const text = door.kept; return answerRead(() => send({ ledger: text }), "ledger"); }
       door.freshAddresses.push(url.search);
-      const text = door.record();
-      return answerRead(Object.assign(() => send({ ledger: text }), { fresh: true }), "ledger");
+      // AN OFFICE THAT CANNOT READ THE RECORD (`door.unread`) still answers 200, with the frozen era alone and says so, in the shape
+      // src/enter-exit-ledger.mjs § servedEnterExitLedger gives it (`derived.journal_unread`, `incomplete: true`)
+      const answer = door.unread
+        ? { ledger: OLD_LEDGER, derived: { frozen_acts: 1, journal_acts: 0, journal_unread: "the passage record could not be read (rig)", incomplete: true } }
+        : { ledger: door.record() };
+      return answerRead(Object.assign(() => send(answer), { fresh: true }), "ledger");
     }
     if (url.pathname === "/world/apex" && req.method === "GET") { const inside = door.inside; return void setTimeout(() => answerRead(() => send(readFor(inside)), "standpoint"), READ_DELAY_MS); }
     if (url.pathname === "/world/apex" && req.method === "POST") {
@@ -638,6 +647,42 @@ test("THE REFRESHED COPY (desktop): rows written before the reader's exit, kept 
     assert.ok(await tickRead(rig.door.keptReads), "a crossings tick read the copy holding the later move");
     await until(page, isInside, [HOUSE], 20_000);
     await shot(page, "refreshed-c-inside-after-the-later-move");
+    assert.deepEqual(rig.door.acts.map((a) => a.act), ["exit"]);
+    assert.deepEqual(rig.door.refused, [], "the exit was not refused");
+    assert.equal(rig.door.freshAddresses.length, 1, "one read past the kept copy, for the one accepted press");
+    assert.deepEqual(errors, [], "no page error");
+  } finally {
+    await page.close().catch(() => {});
+  }
+});
+
+// AN OFFICE THAT CANNOT READ THE RECORD (the independent review and the lead review of 4744b6e9, confirmed on the page): the read after
+// the exit reaches the office, which answers 200 with the frozen era alone (the reader inside) and says so in `derived`. Before, that
+// answer let the exit go and painted the reader back inside. It is not the record after the act: the exit stays drawn.
+test("AN OFFICE THAT CANNOT READ THE RECORD (desktop): its frozen-only answer to the read after the exit never paints the reader back", { timeout: 240_000 }, async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  const rig = await bootRig();
+  const { page, errors } = await openPage(rig, { width: 1500, height: 950 });
+  try {
+    await until(page, isInside, [HOUSE], 90_000);
+    await readsSettled(page);
+    const insideChip = (await seen(page)).chip;
+    rig.door.unread = true;
+    rig.door.hold("ledger");
+    await page.locator(`.wv-int-exit-btn[data-mark="${HOUSE}"]:visible`).first().click({ timeout: 60_000 });
+    await until(page, isOutside, [HOUSE], 20_000);
+    const from = Date.now();
+    while (!rig.door.held.some((r) => r.fresh) && Date.now() - from < 10_000) await sleep(50);
+    assert.ok(rig.door.held.some((r) => r.fresh), "the read after the exit asked past the kept copy, and is held");
+    assert.match(String((await seen(page)).working), /stepped outside: the office has recorded it/, "while it travels, the line says so");
+    // the office's answer lands: the frozen era alone, the reader inside, flagged as unread
+    rig.door.release();
+    await until(page, () => !document.querySelector("#wv-crossing-working"), null, 30_000);
+    await sleep(1500);
+    const after = await seen(page);
+    assert.deepEqual([after.scene, after.exitButton], [false, false], "outside: no room scene, no way out of it");
+    assert.notEqual(after.chip, insideChip, `the chip no longer names the house (${after.chip})`);
+    await shot(page, "unread-a-outside-after-the-frozen-answer");
     assert.deepEqual(rig.door.acts.map((a) => a.act), ["exit"]);
     assert.deepEqual(rig.door.refused, [], "the exit was not refused");
     assert.equal(rig.door.freshAddresses.length, 1, "one read past the kept copy, for the one accepted press");

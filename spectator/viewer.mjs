@@ -20417,12 +20417,16 @@ export function mountViewer(appEl) {
         const r = await fetch(fresh ? perActAddress(url, token) : url, { credentials: "same-origin", cache: "no-store" });
         if (!r.ok) continue;
         // the office answers JSON carrying the ledger text; a file IS the text
-        const text = json ? String((await r.json())?.ledger ?? "") : await r.text();
+        const body = json ? await r.json() : null;
+        const text = json ? String(body?.ledger ?? "") : await r.text();
         if (json && !text) continue;   // an office that answered with no ledger is not an answer
         const parsed = parseEnterExitLedger(text);
+        // AN OFFICE THAT COULD NOT READ THE RECORD says so in its answer (src/enter-exit-ledger.mjs: `derived.journal_unread`, with
+        // `incomplete: true`) and serves the frozen era alone, still a 200. That is not the record after your act: it lets no answer go.
+        const unread = !!(body?.derived?.journal_unread || body?.derived?.incomplete);
         // POS-1812: the reader's own answered crossings stay beside the ledger until the read asked after them lands; then the record
         // wins (§ heldOwnCrossings). Let go even when the read is older than the one held: the newer one holds them too.
-        const held = heldOwnCrossings(ownCrossings, { handle: state.handle, nowMs: Date.now(), covers: fresh ? covers : 0 });
+        const held = heldOwnCrossings(ownCrossings, { handle: state.handle, nowMs: Date.now(), covers: fresh && !unread ? covers : 0 });
         // AN OLDER READ NEVER LANDS OVER A NEWER ONE (§ olderRead): the 30 s tick's read and the read after an act can overlap, and the
         // older answer can arrive last; the page keeps the newer record it holds rather than painting the reader back
         if (olderRead(enterExitRead.acts, parsed.acts)) {

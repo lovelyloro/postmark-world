@@ -37,7 +37,7 @@ test("pins: the crossings' landing drops the reads they made stale, never on the
   assert.match(body, /const kept = enterExitEpoch > 0 \? \[\.\.\.readCache\.keys\(\)\] : \[\];/);
   assert.match(body, /const stacksBefore = new Map\(kept\.map\([\s\S]*?enterStackOf\(h\)\]\)\);\s*enterExitLedger = \{/, "the stacks are read before the new acts land");
   assert.match(body, /for \(const k of readsAcrossThresholds\(kept, \(h\) => stacksBefore\.get\(h\), enterStackOf\)\) readCache\.delete\(k\);/);
-  const load = SOURCE.slice(SOURCE.indexOf("async function loadEnterExitLedger()"), SOURCE.indexOf("function renderEnterExitPanel()"));
+  const load = SOURCE.slice(SOURCE.indexOf("async function loadEnterExitLedger("), SOURCE.indexOf("function renderEnterExitPanel()"));
   assert.match(load, /enterExitRead = \{ acts: parsed\.acts[\s\S]*?landCrossings\(\);/, "the ledger's read lands through it");
   const own = SOURCE.slice(SOURCE.indexOf("function ownCrossingAnswered("), SOURCE.indexOf("function crossingWorking("));
   assert.match(own, /landCrossings\(\);/, "and so does the reader's own answered crossing");

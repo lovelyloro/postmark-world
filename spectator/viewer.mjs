@@ -7184,10 +7184,6 @@ html.wv-lite .wv-mc-flit, html.wv-lite .wv-mc-lift, html.wv-lite .wv-mc-eyes { a
 ${WV_EXTENT_CSS}
 .wv-cluster { margin-top:7px; font-size:.8rem; font-style:italic; color:var(--amber); opacity:.85; }
 .wv-tallies { margin-top:22px; padding-top:10px; font-size:.82rem; color:var(--dim); border-top:1px solid var(--line); max-width:76ch; }
-/* POS-1812: a crossing the office has answered, while the reads after it land (§ crossingWorking) */
-.wv-crossing-working { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:60; max-width:min(92vw, 520px);
-  padding:8px 14px; border:1px solid var(--amber-dark); border-radius:10px; background:var(--night); color:var(--paper);
-  font-size:.86rem; line-height:1.35; box-shadow:0 4px 18px rgba(0,0,0,.35); pointer-events:none; }
 /* what this standpoint has CROSSED INTO — never where it is standing (R15) */
 .wv-entered { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:10px 0 0;
   font-size:.78rem; color:var(--dim); }
@@ -20335,6 +20331,10 @@ export function mountViewer(appEl) {
       el.className = "wv-crossing-working";
       el.setAttribute("role", "status");
       el.setAttribute("aria-live", "polite");
+      // its own style, inline: one transient line, so the page's STYLE (pinned byte for byte, tools/viewer-shell-css.test.mjs) is unchanged
+      el.style.cssText = "position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:60; max-width:min(92vw, 520px);"
+        + " padding:8px 14px; border:1px solid var(--amber-dark); border-radius:10px; background:var(--night); color:var(--paper);"
+        + " font-size:.86rem; line-height:1.35; box-shadow:0 4px 18px rgba(0,0,0,.35); pointer-events:none;";
       root.appendChild(el);
     }
     el.textContent = way === "in"

@@ -833,6 +833,13 @@ or the town's never does, whatever it was first filed as."*
   old it is, or what a list says about it. On its household's own ground, or
   on the town's, it stays with no stamp behind it. On the commons it stays
   while at least one stamp stands behind it.
+- **A stamp that lands just too late counts at the next settlement.** A mark
+  can leave the commons because its stamp landed after the settlement had
+  already read the stamp ledger. If the stamp is still behind the mark at the
+  next settlement that can read the ledger, the mark goes back where it stood,
+  with the same words, and nobody has to ask. If that settlement finds no
+  stamp, the mark stays gone. A mark removed for any other reason doesn't come
+  back this way.
 - **A held thing is not judged while it is held** (POS-688; § Published is
   not placed below). It is published but unplaced, so it stands on no ground.
   Set down, it is judged where it now stands, for its owner, as the drop

@@ -9243,7 +9243,10 @@ export function ownCrossingActs(acts, { handle, within, at, iso = new Date().toI
  *  every reader folds them; the office's own rows, whatever their number), and each answer, in order, has landed at the act after which
  *  the chain is its `within`; only the later answers are kept. Any act past the last one landed (another tab, an agent, a
  *  walk-there-and-enter) is the record moving on: it wins, and nothing is kept. Nothing is kept for another reader, or past
- *  OWN_CROSSING_HOLD_MS. `null` for none. Pure. */
+ *  OWN_CROSSING_HOLD_MS. `null` for none. Pure.
+ *  ITS LIMIT: rows of yours written just BEFORE your answer, read without it (a copy refreshed between them), read the same as your
+ *  answer and a later move; the office's answer does not say which rows it wrote, so the record wins there until a read holds the
+ *  answer (tools/own-crossing-answer.test.mjs, the refreshed copy). */
 export function heldOwnCrossings(own, readActs, { handle, nowMs = Date.now() } = {}) {
   if (!own?.pending?.length || own.handle !== handle) return null;
   if (own.pending.some((p) => !(nowMs - p.atMs <= OWN_CROSSING_HOLD_MS))) return null;
@@ -11001,10 +11004,11 @@ export function mountViewer(appEl) {
       // A passage says where it set you down (row 68 (b)): the body goes there
       // in the same render that mounts the room, never a poll later.
       if (answer.landed?.recorded) { walkState.walkers = placeLanded(walkState.walkers, state.handle, answer.landed); walkState.selfLive = null; }
-      if (ownCrossingAnswered(answer)) { crossingWorking("in"); renderCurrent(); }
+      const press = ownCrossingAnswered(answer) ? crossingWorking("in") : 0;
+      if (press) renderCurrent();
       await loadEnterExitLedger();
       renderCurrent();
-      crossingSettled();
+      crossingSettled(press);
     } catch (err) {
       if (button) { button.disabled = false; button.textContent = label ?? "enter"; }
       clearSheet();
@@ -11080,7 +11084,8 @@ export function mountViewer(appEl) {
       const rim = rimPointOf(room, originFor(state.handle));
       const frameRim = () => mapCtx?.setView?.(mapCtx.frameOn(rim, { keepZoom: true }), true);
       const drawn = ownCrossingAnswered(answer);
-      if (drawn) { crossingWorking("out"); renderCurrent(); frameRim(); }
+      const press = drawn ? crossingWorking("out") : 0;
+      if (drawn) { renderCurrent(); frameRim(); }
       await loadEnterExitLedger();
       renderCurrent();
       // AND THE VIEW COMES OUT TO THE RIM — the VIEW, not the resident.
@@ -11117,7 +11122,7 @@ export function mountViewer(appEl) {
       // here, after the read (an office whose answer names no `within`), so a
       // reader who pans while the read runs is not pulled back.
       if (!drawn) frameRim();
-      crossingSettled();
+      crossingSettled(press);
     } catch (err) {
       if (button) { button.disabled = false; button.textContent = label ?? "↤ step outside"; }
       // said beside the button that was pressed — the room card's exit row since
@@ -20342,7 +20347,10 @@ export function mountViewer(appEl) {
   /** STILL WORKING, SAID PLAINLY (POS-1812: "it either hangs on what looks like a call"). The act took a second or two; the reads that
    *  follow it (the ledger, then what you can see from where you now stand) take a few more, and nothing on the page said so once the
    *  button had gone. A status line says it from the answer until those reads have landed (§ crossingSettled). Not a second door: it
-   *  says what the office already answered and what the page is still reading, nothing else. */
+   *  says what the office already answered and what the page is still reading, nothing else. Each press that shows it owns it, by
+   *  number, and the line is the latest press's: a second press made while the first one's reads still run takes it over, and only
+   *  its own settling removes it (§ crossingSettled). Returns that number. */
+  let workingPress = 0;
   function crossingWorking(way) {
     let el = root.querySelector("#wv-crossing-working");
     if (!el) {
@@ -20360,12 +20368,17 @@ export function mountViewer(appEl) {
     el.textContent = way === "in"
       ? "You're inside: the office has recorded it. Reading the room…"
       : "You've stepped outside: the office has recorded it. Reading what you can see…";
+    workingPress += 1;
+    return workingPress;
   }
   /** …until the reads it was waiting on have landed: the ledger (awaited by the caller) and, when the render asks one, the reader's own
    *  read from the new standpoint. A render asks it within a moment (stepping out, the telling asks what you can see); a room entered may
    *  ask none (its pane draws from what the page holds). So the line waits a short moment for that read to be asked, and then for it to
-   *  land if it was; it never says the page is reading what it is not. */
-  async function crossingSettled() {
+   *  land if it was; it never says the page is reading what it is not. `press` is the number crossingWorking gave this press (0 for a
+   *  press that showed no line): a press whose line a later press has taken over leaves it alone, so the line stays while the later
+   *  press's reads run. */
+  async function crossingSettled(press) {
+    if (!press || press !== workingPress) return;
     const key = residentStandpointKey(null, state.handle);
     const askedBy = Date.now() + 1000;
     let pending = readPending.get(key);
@@ -20374,6 +20387,7 @@ export function mountViewer(appEl) {
       pending = readPending.get(key);
     }
     if (pending) { try { await pending; } catch { /* the pane says what failed */ } }
+    if (press !== workingPress) return;                       // a later press took the line over while this one's reads landed
     root.querySelector("#wv-crossing-working")?.remove();   // gone, not hidden: a `hidden` the page's own styles can outrank
   }
   async function loadEnterExitLedger() {

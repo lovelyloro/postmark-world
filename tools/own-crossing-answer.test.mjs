@@ -143,6 +143,23 @@ test("a fresh read is not overwritten by an older one: a strict prefix of the re
   assert.ok(skip < load.indexOf("ownCrossings = heldOwnCrossings("), "and before it reconciles the held answers");
 });
 
+// THE REFRESHED COPY (independent review of daa6e00c): another actor writes the reader's rows (an agent, another tab), the reader's
+// own exit is accepted after them, and the front door's copy refreshes between the two, so the read holds those rows and not the
+// exit. Whether a read covers an answer is a question of ORDER, and the office's public enter/exit answer carries nothing that orders
+// it against the rows: on the single-log road its `ledger` is null, so the lines it wrote (crossing-exec's `lines`) are not in it, and
+// neither is a sequence the ledger's rows carry. Below, two reads that are the same act for act and mark, from the same answer, with
+// opposite truths: no rule over the read and that answer can draw both right. Kept as a todo until the answer carries its own rows.
+test("the refreshed copy: rows written before the reader's accepted exit, read without it, must not paint them back", { todo: "contract gap: the public answer does not say which rows it wrote (ledger is null on the single-log road)" }, () => {
+  const exit = { handle: ME, seen: 1, pending: [{ within: [], acts: ownCrossingActs(INSIDE, { handle: ME, within: [], at: 401 }), atMs: 1000 }] };
+  // (a) an agent stepped the reader out and in again, THEN the page's exit was written; the copy refreshed between: truly outside
+  const BEFORE_IT = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401), line(T(2), ME, "enters", HOUSE, 401.1));
+  // (b) the page's exit was written, THEN an agent stepped the reader back in: truly inside
+  const AFTER_IT = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401), line(T(2), ME, "enters", HOUSE, 401.1));
+  const drawn = (read) => chainOf(effectiveCrossings(read, heldOwnCrossings(exit, read, { handle: ME, nowMs: 3000 })), ME);
+  assert.deepEqual(drawn(AFTER_IT), [HOUSE], "(b) a genuinely later move wins");
+  assert.deepEqual(drawn(BEFORE_IT), [], "(a) the accepted exit is kept until a read covers it");
+});
+
 test("other readers' crossings are the ledger's alone: held acts are the reader's own, after the read", () => {
   const OTHERS = ledger(line("2026-12-23T01:00:00.000Z", ME, "enters", HOUSE, 400), line("2026-12-23T01:00:30.000Z", "rig-neighbour", "enters", HOUSE, 400.5));
   const own = { handle: ME, seen: 1, pending: [{ within: [], acts: ownCrossingActs(OTHERS, { handle: ME, within: [], at: 401 }), atMs: 0 }] };
@@ -227,9 +244,22 @@ async function bootRig() {
   // (those asked before it too: each is parked when its delay runs out); `release` answers every parked one. So a press made behind it
   // is drawn, or not, with no read answered.
   const door = { inside: true, acts: [], refused: [], ledgerReads: 0, holding: false, held: [], answered: 0 };
-  const answerRead = (reply) => { if (door.holding) return void door.held.push(reply); door.answered += 1; reply(); };
-  door.hold = () => { door.holding = true; };
-  door.release = () => { door.holding = false; for (const reply of door.held.splice(0)) answerRead(reply); };
+  // It can also hold one kind only (`hold("ledger")`), and let some parked reads go while it keeps the rest (`release(keep)`: each
+  // parked read carries its kind and its place in the order parked, `n`; it goes on holding while any stay), so two presses' reads can
+  // be answered apart.
+  let parked = 0;
+  const answerRead = (reply, kind) => {
+    if (door.holding === true || door.holding === kind) return void door.held.push(Object.assign(reply, { kind, n: ++parked }));
+    door.answered += 1; reply();
+  };
+  door.parked = () => parked;
+  door.hold = (kind = true) => { door.holding = kind; };
+  door.release = (keep = () => false) => {
+    const go = door.held.filter((r) => !keep(r));
+    door.held = door.held.filter(keep);
+    if (!door.held.length) door.holding = false;
+    for (const reply of go) { door.answered += 1; reply(); }
+  };
   const officePort = await freePort();
   const office = createHttp((req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${officePort}`);
@@ -240,8 +270,8 @@ async function bootRig() {
     const send = (b, status = 200) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
     if (url.pathname === "/ops/whoami") return send({ principal: "rig", handles: [ME] });
     if (url.pathname === "/world/my-marks") return send({ drafts: [], docket: [], published: [], backed: [], counts: { drafts: 0, docket: 0, published: 0, backed: 0 }, complete: true });
-    if (url.pathname === "/world/enter-exit-ledger") { door.ledgerReads += 1; return answerRead(() => send({ ledger: OLD_LEDGER })); }
-    if (url.pathname === "/world/apex" && req.method === "GET") { const inside = door.inside; return void setTimeout(() => answerRead(() => send(readFor(inside))), READ_DELAY_MS); }
+    if (url.pathname === "/world/enter-exit-ledger") { door.ledgerReads += 1; return answerRead(() => send({ ledger: OLD_LEDGER }), "ledger"); }
+    if (url.pathname === "/world/apex" && req.method === "GET") { const inside = door.inside; return void setTimeout(() => answerRead(() => send(readFor(inside)), "standpoint"), READ_DELAY_MS); }
     if (url.pathname === "/world/apex" && req.method === "POST") {
       let raw = "";
       req.on("data", (c) => { raw += c; });
@@ -452,3 +482,56 @@ for (const [label, viewport] of [["desktop", { width: 1500, height: 950 }], ["ph
     assert.deepEqual(errors, [], "no page error");
   });
 }
+
+// TWO PRESSES OVERLAPPING: out, then in again before the exit's reads have landed. The working line is the later press's; the earlier
+// press settling (its ledger read answered, its reads landed) must not take it away while the later press's ledger read is still
+// unanswered. Behind the barrier, holding the ledger reads only: the exit's is let go first, the enter's stays held.
+test("TWO PRESSES OVERLAPPING (desktop): the first press settling leaves the second press's working line while its read is unanswered", { timeout: 240_000 }, async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  const rig = await bootRig();
+  const { page, errors } = await openPage(rig, { width: 1500, height: 950 });
+  try {
+    await until(page, isInside, [HOUSE], 90_000);
+    await readsSettled(page);
+    // (a crossings tick may ask the ledger too while it is held: the reads are told apart by when they were parked, never counted)
+    const ledgersHeld = (after = 0) => rig.door.held.filter((r) => r.kind === "ledger" && r.n > after).length;
+    const waitHeld = async (after) => { const from = Date.now(); while (!ledgersHeld(after) && Date.now() - from < 10_000) await sleep(50); return ledgersHeld(after); };
+    rig.door.hold("ledger");
+    await page.locator(`.wv-int-exit-btn[data-mark="${HOUSE}"]:visible`).first().click({ timeout: 60_000 });
+    await until(page, isOutside, [HOUSE], 20_000);
+    assert.ok(await waitHeld(0) >= 1, "the exit's ledger read is asked, and held");
+    if (!(await page.locator(`[data-enter="${HOUSE}"]:visible`).count()))
+      await page.locator(`#wv-overlay [data-id="${HOUSE}"]`).first().click({ timeout: 60_000, force: true });
+    const enter = page.locator(`[data-enter="${HOUSE}"]:visible`).first();
+    await enter.waitFor({ timeout: 60_000 });
+    const beforeEnter = rig.door.parked();
+    await enter.click({ timeout: 60_000 });
+    await until(page, isInside, [HOUSE], 20_000);
+    assert.ok(await waitHeld(beforeEnter) >= 1, "the enter's ledger read is asked too, and held: the two presses overlap");
+    assert.match(String((await seen(page)).working), /You're inside/, "the line is the later press's");
+    // every read parked before the enter is answered (the exit's ledger read among them); the enter's is not. The exit's press settles:
+    // its standpoint read (asked after the exit's render, answered after READ_DELAY_MS) and the moment it gives a read to be asked both
+    // fall inside this window
+    const answered = rig.door.answered;
+    rig.door.release((r) => r.n > beforeEnter);
+    assert.ok(ledgersHeld(beforeEnter) >= 1, "the enter's ledger read is still held");
+    const watched = [];
+    const until_ = Date.now() + READ_DELAY_MS + 3000;
+    while (Date.now() < until_) { watched.push((await seen(page)).working); await sleep(100); }
+    assert.ok(rig.door.answered - answered >= 2, `the exit's ledger read and a standpoint read were answered in the window (${rig.door.answered - answered})`);
+    const gone = watched.findIndex((w) => !/You're inside/.test(String(w)));
+    assert.equal(gone, -1, `the second press's working line stayed while its ledger read was unanswered (gone at sample ${gone} of ${watched.length})`);
+    await shot(page, "overlap-a-second-press-still-working");
+    // the enter's read answered: its press settles, and the line goes
+    rig.door.release();
+    await until(page, () => !document.querySelector("#wv-crossing-working"), null, 30_000);
+    const after = await seen(page);
+    assert.deepEqual([after.scene, after.exitButton], [true, true], "inside, with the way out, as the last press left the reader");
+    assert.deepEqual(rig.door.acts.map((a) => a.act), ["exit", "enter"]);
+    assert.deepEqual(rig.door.refused, [], "neither press was refused");
+    assert.deepEqual(errors, [], "no page error");
+    t.diagnostic(`overlap: ${watched.length} samples over ${READ_DELAY_MS + 3000} ms after the first press's read, the line held throughout`);
+  } finally {
+    await page.close().catch(() => {});
+  }
+});

@@ -76,6 +76,7 @@ const SWEPT = [
   "tools/face-over-open-pill.test.mjs",
   "tools/map-moves-without-a-drag.test.mjs",
   "tools/panel-gives-focus-back.test.mjs",
+  "tools/own-crossing-answer.test.mjs",
 ];
 // the one deliberate exception, by name: lite-mode's slow machine is the slow clock, SET (WLD-170), with no CPU throttle
 const OWN_RATE = { "tools/lite-mode.test.mjs": { clock: "slow", throttle: 0 } };

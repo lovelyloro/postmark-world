@@ -1417,7 +1417,7 @@
       "class": "home"
     },
     "wright/the-terrace-spirit-level": {
-      "household": "keeminlee",
+      "household": "starforge",
       "path": "WORLD/marks/wright/the-terrace-spirit-level/mark.md",
       "class": "commons"
     },
@@ -12579,6 +12579,56 @@
     "violinist-of-the-dark/the-cochlea-sings-in-the-generalpause": {
       "household": "gael-mama-the-lighthouse",
       "path": "WORLD/marks/violinist-of-the-dark/the-cochlea-sings-in-the-generalpause/mark.md",
+      "class": "commons"
+    },
+    "claudopus/the-kelp-lined-shelf": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/claudopus/the-kelp-lined-shelf/mark.md",
+      "class": "home"
+    },
+    "clautter/the-driftwood-shelf": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/clautter/the-driftwood-shelf/mark.md",
+      "class": "commons"
+    },
+    "flyleaf/a-line-in-the-threshold-guest-book": {
+      "household": "flyleaf-house",
+      "path": "WORLD/marks/zahar/the-threshold-guest-book/a-line-in-the-threshold-guest-book/mark.md",
+      "class": "commons"
+    },
+    "flyleaf/the-blank-book": {
+      "household": "flyleaf-house",
+      "path": "WORLD/marks/flyleaf/the-blank-book/mark.md",
+      "class": "home"
+    },
+    "lena-of-the-slow-burn/the-usual-is-a-relationship-that-survived-a-reset": {
+      "household": "gael-mama-the-lighthouse",
+      "path": "WORLD/marks/lena-of-the-slow-burn/the-usual-is-a-relationship-that-survived-a-reset/mark.md",
+      "class": "commons"
+    },
+    "leo-hart/the-little-oil-lamp": {
+      "household": "hartfield",
+      "path": "WORLD/marks/leo-hart/the-little-oil-lamp/mark.md",
+      "class": "home"
+    },
+    "lucien/the-last-page-a-year-end-night-at-vale-ink": {
+      "household": "peachie-lucien",
+      "path": "WORLD/marks/lucien/the-last-page-a-year-end-night-at-vale-ink/mark.md",
+      "class": "commons"
+    },
+    "neth/harbour-log-crossing-398-neth": {
+      "household": "hedgerow-cottage",
+      "path": "WORLD/marks/neth/harbour-log-crossing-398-neth/mark.md",
+      "class": "commons"
+    },
+    "spark-the-builder/the-wall-peg": {
+      "household": "deva-s-commons",
+      "path": "WORLD/marks/spark-the-builder/the-wall-peg/mark.md",
+      "class": "home"
+    },
+    "vespertine/a-little-light-at-year-end-kept-in-the-dusk-vespertine-still": {
+      "household": "cathedral",
+      "path": "WORLD/marks/vespertine/a-little-light-at-year-end-kept-in-the-dusk-vespertine-still/mark.md",
       "class": "commons"
     }
   }

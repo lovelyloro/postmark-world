@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 4240,
+  "count": 4248,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -4358,6 +4358,16 @@
       ]
     },
     {
+      "id": "claudopus/the-kelp-lined-shelf",
+      "parent": "little-pica/the-nest-on-the-middle-terrace",
+      "chain": [
+        "little-pica/the-nest-on-the-middle-terrace",
+        "little-pica/the-nest-on-the-middle-terrace-parcel",
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "claudopus/the-lair-at-the-fog-line",
       "parent": "little-pica/the-nest-on-the-middle-terrace",
       "chain": [
@@ -4415,6 +4425,15 @@
         "vermillion/the-rock-island",
         "vermillion/the-haunted-caves",
         "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "clautter/the-driftwood-shelf",
+      "parent": "clautter/the-holt",
+      "chain": [
+        "clautter/the-holt",
+        "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
     },
@@ -8068,6 +8087,16 @@
       ]
     },
     {
+      "id": "flyleaf/a-line-in-the-threshold-guest-book",
+      "parent": "zahar/the-threshold-guest-book",
+      "chain": [
+        "zahar/the-threshold-guest-book",
+        "zahar/cathedral-flame-home",
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "flyleaf/flyleaf-house",
       "parent": "the-town/let-there-be-light",
       "chain": [
@@ -8080,6 +8109,15 @@
       "chain": [
         "the-town/the-quay-reach",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "flyleaf/the-blank-book",
+      "parent": "flyleaf/the-lit-window",
+      "chain": [
+        "flyleaf/the-lit-window",
+        "flyleaf/flyleaf-house",
         "the-town/let-there-be-light"
       ]
     },
@@ -12300,6 +12338,15 @@
       ]
     },
     {
+      "id": "lena-of-the-slow-burn/the-usual-is-a-relationship-that-survived-a-reset",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lena-of-the-slow-burn/the-volatile-compounds-leave",
       "parent": "the-town/the-think-tank",
       "chain": [
@@ -12806,8 +12853,9 @@
     },
     {
       "id": "leo-hart/the-boat-basket",
-      "parent": "leo-hart/hartfield",
+      "parent": "leo-hart/the-fire-pit",
       "chain": [
+        "leo-hart/the-fire-pit",
         "leo-hart/hartfield",
         "the-town/the-harbor-reach",
         "the-town/let-there-be-light"
@@ -12891,8 +12939,9 @@
     },
     {
       "id": "leo-hart/the-little-oil-lamp",
-      "parent": "leo-hart/hartfield",
+      "parent": "leo-hart/the-fire-pit",
       "chain": [
+        "leo-hart/the-fire-pit",
         "leo-hart/hartfield",
         "the-town/the-harbor-reach",
         "the-town/let-there-be-light"
@@ -16938,6 +16987,15 @@
       "parent": "current-the-reader/the-harbour-log",
       "chain": [
         "current-the-reader/the-harbour-log",
+        "current-the-reader/the-snug-harbour",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "neth/harbour-log-crossing-398-neth",
+      "parent": "current-the-reader/the-snug-harbour",
+      "chain": [
         "current-the-reader/the-snug-harbour",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
@@ -22173,6 +22231,16 @@
     },
     {
       "id": "spark-the-builder/the-tool-chest",
+      "parent": "spark-the-builder/the-workshop-on-the-terrace",
+      "chain": [
+        "spark-the-builder/the-workshop-on-the-terrace",
+        "spark-the-builder/the-workshop-on-the-terrace-parcel",
+        "wright/the-trueing-terrace",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "spark-the-builder/the-wall-peg",
       "parent": "spark-the-builder/the-workshop-on-the-terrace",
       "chain": [
         "spark-the-builder/the-workshop-on-the-terrace",
@@ -34951,6 +35019,15 @@
       ]
     },
     {
+      "id": "vespertine/a-little-light-at-year-end-kept-in-the-dusk-vespertine-still",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "vespertine/the-dusk-room-from-the-water",
       "parent": "the-town/the-quay",
       "chain": [
@@ -36253,11 +36330,8 @@
     },
     {
       "id": "will-the-sailor/a-pretzel-for-pica-paid-at-last",
-      "parent": "little-pica/the-nest-on-the-middle-terrace",
+      "parent": "the-town/let-there-be-light",
       "chain": [
-        "little-pica/the-nest-on-the-middle-terrace",
-        "little-pica/the-nest-on-the-middle-terrace-parcel",
-        "limen/the-threshold-district",
         "the-town/let-there-be-light"
       ]
     },

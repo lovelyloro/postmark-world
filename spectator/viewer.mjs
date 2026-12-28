@@ -9204,9 +9204,11 @@ export function readsAcrossThresholds(keys, before, now) {
 // The office has already said where the crossing left you: its answer's `within` is the chain the record now holds for you
 // (`occupancyAt` over the acts it just wrote, src/crossing-exec.mjs). So, as a walk is drawn from what it declared (`ownWalkDeclared`),
 // a crossing is drawn from what it answered: the page holds your own acts, each the step from your chain before it to the answer's
-// `within`, beside the ledger it last read, and every reader of the crossings folds the two. It holds them only while a read still
-// describes the crossing before them: a read whose chain for you is anything else is the record moving (your acts landing, or a later
-// one), and the record wins. Other readers' crossings are the ledger's alone. Nothing is held past OWN_CROSSING_HOLD_MS.
+// `within`, beside the ledger it last read, and every reader of the crossings folds the two. They are reconciled with each read by your
+// acts in it, not by where it leaves you: a read with none of your acts past the one beneath them is the kept copy, and they stay; your
+// answers its new acts reach have landed, and go; any act of yours past them (another tab, an agent, a walk-there-and-enter) is the
+// record moving on, and the record wins (§ heldOwnCrossings). An older read never lands over a newer one (§ olderRead). Other readers'
+// crossings are the ledger's alone. Nothing is held past OWN_CROSSING_HOLD_MS.
 
 /** How long the page holds an answered crossing a read has not caught up with: the front door's 60 s copy, the one stale answer it
  *  serves while it fetches again, and the 30 s crossings tick, with room to spare. Past it the record is believed as read. */
@@ -9233,19 +9235,36 @@ export function ownCrossingActs(acts, { handle, within, at, iso = new Date().toI
   return [...(k < before.length ? [row("exits", before[k])] : []), ...want.slice(k).map((mark) => row("enters", mark))];
 }
 
-/** The page's own answered crossings after a fresh read of the ledger: `own` is `{ handle, stale, pending: [{ within, acts, atMs }] }`
- *  (`stale` the chain the record held for `handle` before the first of them), `readActs` the ledger as just read. Kept whole while the
- *  read still holds the `stale` chain; when it holds one of the answers' `within`, the crossings up to that one have landed and only the
- *  later ones are kept; any other chain, an act held past OWN_CROSSING_HOLD_MS, or another reader, and nothing is kept. `null` for none. */
+/** The page's own answered crossings after a fresh read of the ledger, reconciled by YOUR ACTS IN IT, never by the chain alone (a chain
+ *  alone cannot tell a kept copy from a genuine move back to the same place). `own` is
+ *  `{ handle, seen, pending: [{ within, acts, atMs }] }`: `seen` the number of `handle`'s acts the read beneath the first of them held,
+ *  each answer's `within` where it left you. The ledger only grows, so `handle`'s acts in `readActs` past `seen` are what the record has
+ *  written for you since: none, and the read is the kept copy, so all are kept. Otherwise they are folded one by one (occupancyAt, as
+ *  every reader folds them; the office's own rows, whatever their number), and each answer, in order, has landed at the act after which
+ *  the chain is its `within`; only the later answers are kept. Any act past the last one landed (another tab, an agent, a
+ *  walk-there-and-enter) is the record moving on: it wins, and nothing is kept. Nothing is kept for another reader, or past
+ *  OWN_CROSSING_HOLD_MS. `null` for none. Pure. */
 export function heldOwnCrossings(own, readActs, { handle, nowMs = Date.now() } = {}) {
   if (!own?.pending?.length || own.handle !== handle) return null;
   if (own.pending.some((p) => !(nowMs - p.atMs <= OWN_CROSSING_HOLD_MS))) return null;
-  const read = chainOf(readActs, handle);
-  if (sameChain(read, own.stale)) return own;
-  const i = own.pending.findIndex((p) => sameChain(p.within, read));
-  if (i < 0) return null;
-  const later = own.pending.slice(i + 1);
-  return later.length ? { handle, stale: read, pending: later } : null;
+  const mine = (readActs ?? []).filter((a) => a?.handle === handle);
+  if (mine.length <= own.seen) return own;              // nothing of yours past what it held: the kept copy
+  let landed = 0, k = own.seen;
+  for (let j = own.seen; j < mine.length && landed < own.pending.length; j += 1)
+    if (sameChain(chainOf(mine.slice(0, j + 1), handle), own.pending[landed].within)) { landed += 1; k = j + 1; }
+  if (k < mine.length) return null;                     // acts past your answers: the record has moved on, and wins
+  const later = own.pending.slice(landed);
+  return later.length ? { handle, seen: k, pending: later } : null;
+}
+
+/** WHETHER A READ OF THE LEDGER IS OLDER THAN THE ONE THE PAGE HOLDS (the 30 s tick's read and the read after your act can overlap,
+ *  and the older answer can arrive last). The ledger only grows, so a read whose acts are a strict prefix of the held read's is older,
+ *  and is not landed over it; a read that differs any other way is the record's, and lands. Pure. */
+export function olderRead(held, next) {
+  const a = held ?? [], b = next ?? [];
+  if (b.length >= a.length) return false;
+  for (let i = 0; i < b.length; i += 1) if ((a[i]?.line ?? null) !== (b[i]?.line ?? null)) return false;
+  return true;
 }
 
 /** The crossings every reader folds: the ledger as read, then the page's own held answered acts after it. Pure. */
@@ -20314,7 +20333,8 @@ export function mountViewer(appEl) {
     if (!handle || !Array.isArray(answer?.within)) return false;
     const acts = ownCrossingActs(enterExitLedger.acts, { handle, within: answer.within, at: fractionalCrossing() });
     if (!acts.length) return false;
-    const base = ownCrossings?.handle === handle ? ownCrossings : { handle, stale: chainOf(enterExitRead.acts, handle), pending: [] };
+    const base = ownCrossings?.handle === handle ? ownCrossings
+      : { handle, seen: enterExitRead.acts.filter((a) => a.handle === handle).length, pending: [] };
     ownCrossings = { ...base, pending: [...base.pending, { within: answer.within.map(String), acts, atMs: Date.now() }] };
     landCrossings();
     return true;
@@ -20372,9 +20392,13 @@ export function mountViewer(appEl) {
         const text = json ? String((await r.json())?.ledger ?? "") : await r.text();
         if (json && !text) continue;   // an office that answered with no ledger is not an answer
         const parsed = parseEnterExitLedger(text);
+        // AN OLDER READ NEVER LANDS OVER A NEWER ONE (§ olderRead): the 30 s tick's read and the read after an act can overlap, and the
+        // older answer can arrive last; the page keeps the newer record it holds rather than painting the reader back
+        if (olderRead(enterExitRead.acts, parsed.acts)) { noteRecordRead("/WORLD/enter-exit-ledger.md"); return; }
         enterExitRead = { acts: parsed.acts, unrecognized: parsed.unrecognized.length };
-        // POS-1812: the reader's own answered crossings stay beside this read only while it still describes the crossing before them
-        // (a front door's kept copy); a read that moved is the record, and it wins (§ heldOwnCrossings)
+        // POS-1812: the reader's own answered crossings stay beside this read only while it holds none of their acts past the read
+        // beneath them (a front door's kept copy); answers its new acts reach have landed, and any act of theirs past them wins
+        // (§ heldOwnCrossings)
         ownCrossings = heldOwnCrossings(ownCrossings, parsed.acts, { handle: state.handle, nowMs: Date.now() });
         landCrossings();
         noteRecordRead("/WORLD/enter-exit-ledger.md");

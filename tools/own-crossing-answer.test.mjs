@@ -9,9 +9,10 @@
 // was told the reader was where they had just left, and a second press was refused (422: already outside).
 //
 // THE FIX (spectator/viewer.mjs § ownCrossingAnswered): an accepted enter or exit answers `within`, the chain the record now holds for
-// the reader; the page draws that at once and holds it beside the ledger until a read moves (§ heldOwnCrossings). The pure rules first;
-// then the page, in a real browser: a stub office that plays the door and a ledger held deliberately OLD for the whole run, the reader
-// stepping out and in again twice within one minute by the page's own buttons, its reads delayed so the working line is seen.
+// the reader; the page draws that at once and holds it beside the ledger until a read holds the reader's acts (§ heldOwnCrossings). The
+// pure rules first; then the page, in a real browser: a stub office that plays the door and a ledger held deliberately OLD for the whole
+// run, the reader stepping out and in again twice within one minute by the page's own buttons, each press behind a barrier that holds
+// the World's reads unanswered until the crossing is seen drawn (and the working line with it).
 //
 // Every world here is synthetic. Nothing reads a record. No human credential: the key is the rig's own made-up string.
 
@@ -24,7 +25,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chainOf, effectiveCrossings, heldOwnCrossings, ownCrossingActs, OWN_CROSSING_HOLD_MS, townRegionMarks } from "../spectator/viewer.mjs";
+import { chainOf, effectiveCrossings, heldOwnCrossings, olderRead, ownCrossingActs, OWN_CROSSING_HOLD_MS, townRegionMarks } from "../spectator/viewer.mjs";
 import { parseEnterExitLedger, occupancyAt } from "./enter-exit.mjs";
 import { machinePage, readsSettled } from "./page-machine.mjs";
 
@@ -46,26 +47,48 @@ test("an exit's answer is one exit act, an enter's one enter per mark past where
   assert.deepEqual(ownCrossingActs(INSIDE, { handle: ME, within: [HOUSE], at: 401 }), [], "already where the answer says");
   assert.deepEqual(ownCrossingActs(INSIDE, { handle: ME, within: undefined, at: 401 }), [], "an answer naming no `within` holds nothing");
   // folded with the ledger, the acts put the reader exactly where the answer said
-  const acts = effectiveCrossings(INSIDE, { handle: ME, stale: [HOUSE], pending: [{ within: [], acts: ownCrossingActs(INSIDE, { handle: ME, within: [], at: 401 }), atMs: 0 }] });
+  const acts = effectiveCrossings(INSIDE, { handle: ME, seen: 1, pending: [{ within: [], acts: ownCrossingActs(INSIDE, { handle: ME, within: [], at: 401 }), atMs: 0 }] });
   assert.deepEqual(chainOf(acts, ME), []);
   assert.equal(occupancyAt(acts, 401).get(ME), undefined, "and at the page's clock too");
 });
 
-test("held while a read still says the crossing before; released as reads catch up, act by act; the record wins on any other move", () => {
+const T = (m) => `2026-12-23T01:${String(m).padStart(2, "0")}:00.000Z`;
+// out of the house, then in again, both answered while the read is the kept copy (one act of the reader's: inside)
+const outAndIn = () => {
   const out1 = { within: [], acts: ownCrossingActs(INSIDE, { handle: ME, within: [], at: 401 }), atMs: 1000 };
-  const own1 = { handle: ME, stale: [HOUSE], pending: [out1] };
+  const own1 = { handle: ME, seen: 1, pending: [out1] };
   const in2 = { within: [HOUSE], acts: ownCrossingActs(effectiveCrossings(INSIDE, own1), { handle: ME, within: [HOUSE], at: 401.1 }), atMs: 2000 };
-  const own2 = { ...own1, pending: [out1, in2] };
+  return { ...own1, pending: [out1, in2] };
+};
+
+test("held while a read holds none of the reader's acts past it; released as reads catch up, answer by answer; the record wins past them", () => {
+  const own2 = outAndIn();
   assert.deepEqual(chainOf(effectiveCrossings(INSIDE, own2), ME), [HOUSE], "out and in again: inside");
-  // the kept copy, read again: it still says the crossing before, so both are held
+  // the kept copy, read again: nothing of the reader's past it, so both are held
   assert.equal(heldOwnCrossings(own2, INSIDE, { handle: ME, nowMs: 3000 }), own2);
+  // another reader's acts in the read move nothing of this one's
+  const NEIGHBOUR = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), "rig-neighbour", "enters", HALL, 401));
+  assert.equal(heldOwnCrossings(own2, NEIGHBOUR, { handle: ME, nowMs: 3000 }), own2);
   // the record catches up with the exit only: the exit is released, the enter kept
-  const OUT = ledger(line("2026-12-23T01:00:00.000Z", ME, "enters", HOUSE, 400), line("2026-12-23T01:01:00.000Z", ME, "exits", HOUSE, 401));
+  const OUT = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401));
   const caught = heldOwnCrossings(own2, OUT, { handle: ME, nowMs: 3000 });
   assert.deepEqual(caught.pending.map((p) => p.within), [[HOUSE]]);
+  assert.equal(caught.seen, 2, "the exit's act is now beneath what is held");
   assert.deepEqual(chainOf(effectiveCrossings(OUT, caught), ME), [HOUSE], "the enter still drawn over the caught-up read");
+  assert.equal(heldOwnCrossings(caught, OUT, { handle: ME, nowMs: 3000 }), caught, "and that read again is a kept copy of it");
+  // both landed: nothing left to hold
+  const BOTH = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401), line(T(2), ME, "enters", HOUSE, 401.1));
+  assert.equal(heldOwnCrossings(own2, BOTH, { handle: ME, nowMs: 3000 }), null);
+  assert.equal(heldOwnCrossings(caught, BOTH, { handle: ME, nowMs: 3000 }), null);
+  // the office's own rows, however many, land an answer where they fold to its `within` (here a nested room left by two rows)
+  const DEEP = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(0), ME, "enters", HALL, 400));
+  const leave = { within: [], acts: ownCrossingActs(DEEP, { handle: ME, within: [], at: 401 }), atMs: 1000 };
+  const back = { within: [HOUSE], acts: [], atMs: 2000 };
+  const left = heldOwnCrossings({ handle: ME, seen: 2, pending: [leave, back] }, ledger(line(T(0), ME, "enters", HOUSE, 400),
+    line(T(0), ME, "enters", HALL, 400), line(T(1), ME, "exits", HALL, 401), line(T(1), ME, "exits", HOUSE, 401)), { handle: ME, nowMs: 3000 });
+  assert.deepEqual([left.seen, left.pending.map((p) => p.within)], [4, [[HOUSE]]], "the leaving landed by its two rows; the way back is held");
   // a record that moved somewhere neither answer said: the record wins
-  const ELSEWHERE = ledger(line("2026-12-23T01:00:00.000Z", ME, "enters", HALL, 400));
+  const ELSEWHERE = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "enters", HALL, 401));
   assert.equal(heldOwnCrossings(own2, ELSEWHERE, { handle: ME, nowMs: 3000 }), null);
   // past the hold, the read is believed as read
   assert.equal(heldOwnCrossings(own2, INSIDE, { handle: ME, nowMs: 1000 + OWN_CROSSING_HOLD_MS + 1 }), null);
@@ -74,9 +97,55 @@ test("held while a read still says the crossing before; released as reads catch 
   assert.equal(heldOwnCrossings(own2, INSIDE, { handle: "someone-else", nowMs: 3000 }), null);
 });
 
+// A genuine move back to the chain the page left is not a kept copy (the independent review of 7b0ab0fd, its falsifiers A and B): before,
+// the hold compared chains alone, and both drew the reader inside a house the record had them outside of, for up to 180 s.
+test("falsifier A: one enter answered, then a genuine exit from elsewhere lands; the record wins, and the page draws the reader outside", () => {
+  const own = { handle: ME, seen: 0, pending: [{ within: [HOUSE], acts: ownCrossingActs([], { handle: ME, within: [HOUSE], at: 401 }), atMs: 1000 }] };
+  assert.deepEqual(chainOf(effectiveCrossings([], own), ME), [HOUSE], "drawn inside from the answer");
+  const FRESH = ledger(line(T(1), ME, "enters", HOUSE, 401), line(T(2), ME, "exits", HOUSE, 401.1));
+  const held = heldOwnCrossings(own, FRESH, { handle: ME, nowMs: 3000 });
+  assert.equal(held, null);
+  assert.deepEqual(chainOf(effectiveCrossings(FRESH, held), ME), [], "outside, as the record says");
+});
+
+test("falsifier B: out and in again answered, both land, then a genuine exit; the record wins on this read and the next", () => {
+  const own2 = outAndIn();
+  const FRESH = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401), line(T(2), ME, "enters", HOUSE, 401.1),
+    line(T(3), ME, "exits", HOUSE, 401.2));
+  const held = heldOwnCrossings(own2, FRESH, { handle: ME, nowMs: 3000 });
+  assert.equal(held, null);
+  assert.deepEqual(chainOf(effectiveCrossings(FRESH, held), ME), [], "outside, as the record says");
+  assert.equal(heldOwnCrossings(held, FRESH, { handle: ME, nowMs: 63_000 }), null, "the read 60 s on holds nothing either");
+  // the same genuine exit read before the reader's own acts have all landed: still the record's
+  const EARLY = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401), line(T(3), ME, "enters", HALL, 401.2));
+  assert.equal(heldOwnCrossings(own2, EARLY, { handle: ME, nowMs: 3000 }), null);
+});
+
+test("a fresh read is not overwritten by an older one: a strict prefix of the read held is older, and is not landed", () => {
+  const OLD = ledger(line(T(0), ME, "enters", HOUSE, 400));
+  const FRESH = ledger(line(T(0), ME, "enters", HOUSE, 400), line(T(1), ME, "exits", HOUSE, 401));
+  assert.equal(olderRead(FRESH, OLD), true, "the kept copy arriving after the fresh read");
+  assert.equal(olderRead(FRESH, FRESH), false, "the same read lands (nothing changes)");
+  assert.equal(olderRead(OLD, FRESH), false, "a longer read is newer");
+  assert.equal(olderRead([], OLD), false, "the first read always lands");
+  assert.equal(olderRead(FRESH, ledger(line(T(5), "rig-neighbour", "enters", HALL, 402))), false, "a shorter read that is not a prefix is the record's, and lands");
+  // why it matters: the reader's exit lands with the fresh read and nothing is held any more, so the kept copy, had it landed after,
+  // would have painted them back inside
+  const out = { handle: ME, seen: 1, pending: [{ within: [], acts: ownCrossingActs(OLD, { handle: ME, within: [], at: 401 }), atMs: 1000 }] };
+  const own = heldOwnCrossings(out, FRESH, { handle: ME, nowMs: 3000 });
+  assert.equal(own, null);
+  assert.deepEqual(chainOf(effectiveCrossings(FRESH, own), ME), [], "the fresh read: outside");
+  assert.deepEqual(chainOf(effectiveCrossings(OLD, heldOwnCrossings(own, OLD, { handle: ME, nowMs: 4000 })), ME), [HOUSE], "the older read, landed: inside");
+  // [pin] the ledger's load checks it before it lands anything
+  const load = SOURCE.slice(SOURCE.indexOf("async function loadEnterExitLedger()"), SOURCE.indexOf("function renderEnterExitPanel()"));
+  const skip = load.indexOf("if (olderRead(enterExitRead.acts, parsed.acts))");
+  assert.ok(skip > 0 && skip < load.indexOf("enterExitRead = { acts: parsed.acts"), "an older read returns before it replaces the held one");
+  assert.ok(skip < load.indexOf("ownCrossings = heldOwnCrossings("), "and before it reconciles the held answers");
+});
+
 test("other readers' crossings are the ledger's alone: held acts are the reader's own, after the read", () => {
   const OTHERS = ledger(line("2026-12-23T01:00:00.000Z", ME, "enters", HOUSE, 400), line("2026-12-23T01:00:30.000Z", "rig-neighbour", "enters", HOUSE, 400.5));
-  const own = { handle: ME, stale: [HOUSE], pending: [{ within: [], acts: ownCrossingActs(OTHERS, { handle: ME, within: [], at: 401 }), atMs: 0 }] };
+  const own = { handle: ME, seen: 1, pending: [{ within: [], acts: ownCrossingActs(OTHERS, { handle: ME, within: [], at: 401 }), atMs: 0 }] };
   const acts = effectiveCrossings(OTHERS, own);
   assert.deepEqual(acts.slice(0, OTHERS.length), OTHERS, "the read, untouched, first");
   assert.ok(acts.slice(OTHERS.length).every((a) => a.handle === ME && a.own));
@@ -120,7 +189,10 @@ const SKELETON = { _grid: { cell_m: 1, scale: "5 m per atlas px", origin: "synth
 // THE KEPT COPY: the reader inside the house, as the front door last fetched it. It is served for the whole run. Its crossing is the
 // one 2026-12-23T01:00Z falls in (388: the ferry's clock, two a day from 2026-06-12), so the page's clock has passed it.
 const OLD_LEDGER = `# crossings\n\n${line("2026-12-23T01:00:00.000Z", ME, "enters", HOUSE, 388)}\n`;
-const READ_DELAY_MS = 2500;   // the World's own reads are slow (2-6.5 s on the live town); this file does not make them faster
+// The World's own reads are slow (2-6.5 s on the live town); this file does not make them faster. Outside a press the standpoint reads
+// answer after READ_DELAY_MS; across each press every read, the ledger's too, is held unanswered behind the barrier (§ bootRig) until the
+// crossing is seen drawn.
+const READ_DELAY_MS = 2500;
 const rowOf = (m) => ({ id: m.id, at: m.at, kind: m.kind, tier: m.tier, distance_m: Math.round(Math.hypot(m.at.x - STANDPOINT.x, m.at.y - STANDPOINT.y)), bearing: "N" });
 const readFor = (inside) => ({
   handle: ME, standpoint: { ...STANDPOINT, name: "the rig's standpoint" },
@@ -151,7 +223,13 @@ async function bootRig() {
   writeFileSync(join(dir, "skeleton.json"), JSON.stringify(SKELETON));
   writeFileSync(join(dir, "walk-ledger.md"), "# walks\n\nsynthetic: nobody has walked in the rig\n");
   writeFileSync(join(dir, "enter-exit-ledger.md"), OLD_LEDGER);
-  const door = { inside: true, acts: [], refused: [], ledgerReads: 0 };
+  // THE READ BARRIER: while `holding`, no read of the World is answered at all, the ledger's kept copy and the standpoint reads alike
+  // (those asked before it too: each is parked when its delay runs out); `release` answers every parked one. So a press made behind it
+  // is drawn, or not, with no read answered.
+  const door = { inside: true, acts: [], refused: [], ledgerReads: 0, holding: false, held: [], answered: 0 };
+  const answerRead = (reply) => { if (door.holding) return void door.held.push(reply); door.answered += 1; reply(); };
+  door.hold = () => { door.holding = true; };
+  door.release = () => { door.holding = false; for (const reply of door.held.splice(0)) answerRead(reply); };
   const officePort = await freePort();
   const office = createHttp((req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${officePort}`);
@@ -162,8 +240,8 @@ async function bootRig() {
     const send = (b, status = 200) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
     if (url.pathname === "/ops/whoami") return send({ principal: "rig", handles: [ME] });
     if (url.pathname === "/world/my-marks") return send({ drafts: [], docket: [], published: [], backed: [], counts: { drafts: 0, docket: 0, published: 0, backed: 0 }, complete: true });
-    if (url.pathname === "/world/enter-exit-ledger") { door.ledgerReads += 1; return send({ ledger: OLD_LEDGER }); }
-    if (url.pathname === "/world/apex" && req.method === "GET") { const inside = door.inside; return void setTimeout(() => send(readFor(inside)), READ_DELAY_MS); }
+    if (url.pathname === "/world/enter-exit-ledger") { door.ledgerReads += 1; return answerRead(() => send({ ledger: OLD_LEDGER })); }
+    if (url.pathname === "/world/apex" && req.method === "GET") { const inside = door.inside; return void setTimeout(() => answerRead(() => send(readFor(inside))), READ_DELAY_MS); }
     if (url.pathname === "/world/apex" && req.method === "POST") {
       let raw = "";
       req.on("data", (c) => { raw += c; });
@@ -255,6 +333,15 @@ const isInside = ([house]) => !!document.querySelector(".wv-minimap.is-scene-mar
 const SHOTS = process.env.POS1812_SHOTS ?? null;
 const shot = async (page, name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false }); };
 
+/** Behind the barrier, as the crossing is seen drawn: the working line, the reads answered since the press (`answered` before it), and
+ *  the reads the page has asked and is still waiting on. */
+async function stillUnanswered(page, rig, answered) {
+  const working = (await seen(page)).working;
+  const drawn = Date.now();   // the read after the act may reach the stub a moment after the render that drew it
+  while (!rig.door.held.length && Date.now() - drawn < 5000) await sleep(50);
+  return { held: rig.door.held.length, answered: rig.door.answered - answered, working };
+}
+
 /** Out and in again, twice, by the page's own buttons, the ledger old throughout. Returns each step's timing and what was seen. */
 async function outAndInTwice(t, viewport, label) {
   const rig = await bootRig();
@@ -276,7 +363,11 @@ async function outAndInTwice(t, viewport, label) {
       // closes it first, and so does this (the layout is the page's own, unchanged)
       const close = page.locator(".wv-homecol-close:visible, .wv-bubble-close:visible, .wv-act-close:visible").first();
       if (await close.count()) await close.click({ timeout: 10_000 });
-      await page.locator(`.wv-int-exit-btn[data-mark="${HOUSE}"]:visible`).first().click({ timeout: 60_000 });
+      const exit = page.locator(`.wv-int-exit-btn[data-mark="${HOUSE}"]:visible`).first();
+      await exit.waitFor({ timeout: 60_000 });
+      rig.door.hold();
+      const answeredOut = rig.door.answered;
+      await exit.click({ timeout: 60_000 });
       const clickedOut = Date.now();
       try { await until(page, isOutside, [HOUSE], 20_000); }
       catch {
@@ -287,30 +378,38 @@ async function outAndInTwice(t, viewport, label) {
         throw new Error(`out ${round}: 20 s after an accepted exit the page still draws the reader inside: ${JSON.stringify(stuck)}`);
       }
       const drawnOut = Date.now() - clickedOut;
-      const workingOut = (await seen(page)).working;
+      const barrierOut = await stillUnanswered(page, rig, answeredOut);
+      const workingOut = barrierOut.working;
       await shot(page, `${label}-${round}a-outside-working`);
+      rig.door.release();
       await until(page, ([house]) => !!document.querySelector(`[data-enter="${house}"]`), [HOUSE], 30_000);
       await until(page, () => { const w = document.querySelector("#wv-crossing-working"); return !w || w.hidden; }, null, 30_000);
       const settledOut = Date.now() - clickedOut;
       const afterOut = await seen(page);
       await shot(page, `${label}-${round}b-outside`);
-      steps.push({ step: `out ${round}`, drawn_ms: drawnOut, settled_ms: settledOut, working: workingOut, after: afterOut });
+      steps.push({ step: `out ${round}`, drawn_ms: drawnOut, barrier: barrierOut, settled_ms: settledOut, working: workingOut, after: afterOut });
       // STEP INSIDE: as a reader does it, the house picked on the map, then the way in on its card
       // (picked only when its card is not already open: a second pick of a selected mark closes it)
       if (!(await page.locator(`[data-enter="${HOUSE}"]:visible`).count()))
         await page.locator(`#wv-overlay [data-id="${HOUSE}"]`).first().click({ timeout: 60_000, force: true });
-      await page.locator(`[data-enter="${HOUSE}"]:visible`).first().click({ timeout: 60_000 });
+      const enter = page.locator(`[data-enter="${HOUSE}"]:visible`).first();
+      await enter.waitFor({ timeout: 60_000 });
+      rig.door.hold();
+      const answeredIn = rig.door.answered;
+      await enter.click({ timeout: 60_000 });
       const clickedIn = Date.now();
       await until(page, isInside, [HOUSE], 20_000);
       const drawnIn = Date.now() - clickedIn;
-      const workingIn = (await seen(page)).working;
+      const barrierIn = await stillUnanswered(page, rig, answeredIn);
+      const workingIn = barrierIn.working;
       await shot(page, `${label}-${round}c-inside-working`);
+      rig.door.release();
       await until(page, ([house]) => !!document.querySelector(`.wv-int-exit-btn[data-mark="${house}"]`), [HOUSE], 30_000);
       await until(page, () => { const w = document.querySelector("#wv-crossing-working"); return !w || w.hidden; }, null, 30_000);
       const settledIn = Date.now() - clickedIn;
       const afterIn = await seen(page);
       await shot(page, `${label}-${round}d-inside`);
-      steps.push({ step: `in ${round}`, drawn_ms: drawnIn, settled_ms: settledIn, working: workingIn, after: afterIn });
+      steps.push({ step: `in ${round}`, drawn_ms: drawnIn, barrier: barrierIn, settled_ms: settledIn, working: workingIn, after: afterIn });
     }
     const total = Date.now() - started;
     // and a crossings tick's read of the kept copy, after the last act, paints nothing back
@@ -335,7 +434,9 @@ for (const [label, viewport] of [["desktop", { width: 1500, height: 950 }], ["ph
     assert.ok(rig.door.ledgerReads >= 4, `the page read the kept copy after its acts (${rig.door.ledgerReads}), and was not painted back by it`);
     assert.ok(total < 60_000, `twice out and in within a minute (${total} ms)`);
     for (const s of steps) {
-      assert.ok(s.drawn_ms < READ_DELAY_MS, `${s.step}: drawn from the answer before the slow read landed (${s.drawn_ms} ms < ${READ_DELAY_MS} ms)`);
+      // drawn from the answer, behind the barrier: no read of the World answered since the press, and the page still waiting on its reads
+      assert.equal(s.barrier.answered, 0, `${s.step}: drawn with no read answered since the press`);
+      assert.ok(s.barrier.held >= 1, `${s.step}: and the read after the act still unanswered while it is drawn (${s.barrier.held} held)`);
       assert.match(String(s.working), /the office has recorded it/, `${s.step}: the page said it was still working`);
     }
     // outside: the room gone and its way out with it; the way in is the house's own card (on a phone, once the house is picked), and the

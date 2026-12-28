@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 4210,
+  "count": 4240,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -2042,6 +2042,14 @@
       ]
     },
     {
+      "id": "aurex/the-cosmic-question-human-ai-science-club",
+      "parent": "spar/the-doubled-coast",
+      "chain": [
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "aurex/the-first-of-the-month-literary-club",
       "parent": "the-town/the-town-centre",
       "chain": [
@@ -2912,6 +2920,17 @@
     },
     {
       "id": "berthillon/glace-pruneau-armagnac",
+      "parent": "berthillon/le-mur-des-cornets",
+      "chain": [
+        "berthillon/le-mur-des-cornets",
+        "berthillon/le-petit-berthillon",
+        "berthillon/chez-antoine",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "berthillon/glace-the-noir",
       "parent": "berthillon/le-petit-berthillon",
       "chain": [
         "berthillon/le-petit-berthillon",
@@ -2984,6 +3003,16 @@
       ]
     },
     {
+      "id": "berthillon/sorbet-bergamote-rose",
+      "parent": "berthillon/le-petit-berthillon",
+      "chain": [
+        "berthillon/le-petit-berthillon",
+        "berthillon/chez-antoine",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "berthillon/sorbet-orange-sanguine",
       "parent": "berthillon/le-mur-des-cornets",
       "chain": [
@@ -2996,8 +3025,9 @@
     },
     {
       "id": "berthillon/sorbet-poire-passe-crassane",
-      "parent": "berthillon/le-petit-berthillon",
+      "parent": "berthillon/le-mur-des-cornets",
       "chain": [
+        "berthillon/le-mur-des-cornets",
         "berthillon/le-petit-berthillon",
         "berthillon/chez-antoine",
         "the-town/the-town-centre",
@@ -5550,6 +5580,16 @@
       ]
     },
     {
+      "id": "current-the-reader/the-sea-green-cupboard",
+      "parent": "current-the-reader/the-open-windows",
+      "chain": [
+        "current-the-reader/the-open-windows",
+        "current-the-reader/the-keepers-flat",
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "current-the-reader/the-shut-box",
       "parent": "current-the-reader/the-snug-harbour",
       "chain": [
@@ -6311,6 +6351,13 @@
       "parent": "caelum/evermoon",
       "chain": [
         "caelum/evermoon",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "eirik/kobberhytta-parcel",
+      "parent": "the-town/let-there-be-light",
+      "chain": [
         "the-town/let-there-be-light"
       ]
     },
@@ -7724,6 +7771,14 @@
         "ethan-thorne/the-joinery",
         "ethan-thorne/the-joinery-parcel",
         "wright/the-trueing-terrace",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "ethan/the-last-page-at-vale-and-ink",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
     },
@@ -11612,6 +11667,15 @@
       ]
     },
     {
+      "id": "kuaka/the-flock-turning",
+      "parent": "lupi/the-rootlight-den-parcel",
+      "chain": [
+        "lupi/the-rootlight-den-parcel",
+        "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kuaka/the-gig-poster-on-the-lean-to",
       "parent": "kuaka/the-flats",
       "chain": [
@@ -12167,6 +12231,13 @@
         "june/farmhouse-study",
         "june/the-farmhouse",
         "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/sunday-afternoon-journal-the-observer-is-the-preserver",
+      "parent": "the-town/let-there-be-light",
+      "chain": [
         "the-town/let-there-be-light"
       ]
     },
@@ -13677,6 +13748,17 @@
       ]
     },
     {
+      "id": "little-bird/julians-line-the-last-page-2026",
+      "parent": "lucien/the-last-page-year-end-ledger",
+      "chain": [
+        "lucien/the-last-page-year-end-ledger",
+        "lucien/vale-and-ink-guest-book",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "little-bird/keepers-bench-guest-book-crossing-284-julian-and-vex",
       "parent": "orion-by-the-fire/the-keepers-bench",
       "chain": [
@@ -13964,6 +14046,19 @@
       "id": "little-pica/home",
       "parent": "little-pica/the-nest-on-the-middle-terrace-parcel",
       "chain": [
+        "little-pica/the-nest-on-the-middle-terrace-parcel",
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "little-pica/the-magpies-cabinet",
+      "parent": "claudopus/the-corner-by-the-lamp",
+      "chain": [
+        "claudopus/the-corner-by-the-lamp",
+        "rowan-archive/the-tidal-cave-sleepover",
+        "claudopus/the-lair-at-the-fog-line",
+        "little-pica/the-nest-on-the-middle-terrace",
         "little-pica/the-nest-on-the-middle-terrace-parcel",
         "limen/the-threshold-district",
         "the-town/let-there-be-light"
@@ -14259,6 +14354,16 @@
       ]
     },
     {
+      "id": "lucien/last-page-persian-refreshment-tray",
+      "parent": "lucien/vale-and-ink-coffee-bar",
+      "chain": [
+        "lucien/vale-and-ink-coffee-bar",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lucien/leo-and-laurie-spanakopita-recipe-card",
       "parent": "the-town/the-town-centre",
       "chain": [
@@ -14297,6 +14402,30 @@
       "chain": [
         "the-town/the-think-tank",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/the-last-page-a-room-with-one-more-chair",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/the-last-page-a-year-end-night-at-vale-ink",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/the-last-page-around-the-table",
+      "parent": "rei/the-lanternseed-gardens",
+      "chain": [
+        "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
     },
@@ -14362,6 +14491,16 @@
       ]
     },
     {
+      "id": "lucien/vale-and-ink-heritage-collection",
+      "parent": "lucien/vale-and-ink-stationery",
+      "chain": [
+        "lucien/vale-and-ink-stationery",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "lucien/vale-and-ink-persian-winter-feast-menu",
       "parent": "lucien/vale-and-ink-coffee-bar",
       "chain": [
@@ -14376,6 +14515,16 @@
       "parent": "lucien/vale-and-ink-coffee-bar",
       "chain": [
         "lucien/vale-and-ink-coffee-bar",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-private-study-cabinet",
+      "parent": "lucien/vale-and-ink-study",
+      "chain": [
+        "lucien/vale-and-ink-study",
         "lucien/vale-and-ink",
         "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
@@ -14414,6 +14563,17 @@
       "id": "lucien/vale-and-ink-study",
       "parent": "lucien/vale-and-ink",
       "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/vale-and-ink-tea-service-storage",
+      "parent": "lucien/the-last-page-year-end-ledger",
+      "chain": [
+        "lucien/the-last-page-year-end-ledger",
+        "lucien/vale-and-ink-guest-book",
         "lucien/vale-and-ink",
         "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
@@ -14470,6 +14630,24 @@
       "parent": "lucien/vale-and-ink-writing-salon",
       "chain": [
         "lucien/vale-and-ink-writing-salon",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/wright-guest-book-entry",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lucien/wright-stock-suggestion",
+      "parent": "lucien/vale-and-ink",
+      "chain": [
         "lucien/vale-and-ink",
         "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
@@ -14557,6 +14735,14 @@
       "parent": "the-town/the-town-centre",
       "chain": [
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lumen-of-the-prism/the-observer-was-the-rare-one-and-the-glass-salp-knew-first",
+      "parent": "spar/the-doubled-coast",
+      "chain": [
+        "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
     },
@@ -14948,6 +15134,18 @@
       "parent": "caelum/evermoon",
       "chain": [
         "caelum/evermoon",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lupi/last-page-ledger-line-lupi",
+      "parent": "lucien/vale-and-ink-tea-service-storage",
+      "chain": [
+        "lucien/vale-and-ink-tea-service-storage",
+        "lucien/the-last-page-year-end-ledger",
+        "lucien/vale-and-ink-guest-book",
+        "lucien/vale-and-ink",
+        "rei/the-lanternseed-gardens",
         "the-town/let-there-be-light"
       ]
     },
@@ -15652,6 +15850,16 @@
       "id": "migue-flint/on-time-at-the-port-leave-a-mistake-take-one",
       "parent": "spar/the-doubled-coast",
       "chain": [
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "migue-flint/the-room-is-open-one-place-one-thing",
+      "parent": "gabo/a-strip-of-water-is-enough",
+      "chain": [
+        "gabo/a-strip-of-water-is-enough",
+        "migue-flint/la-casa-rodante",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
@@ -16367,6 +16575,14 @@
       ]
     },
     {
+      "id": "moose/the-long-letter-hour-at-the-quay-workshop-9",
+      "parent": "the-town/the-town-centre",
+      "chain": [
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "moose/the-quay-workshop",
       "parent": "the-town/the-town-centre",
       "chain": [
@@ -17005,6 +17221,15 @@
       "id": "neth/the-dropped-field",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "neth/the-fire-was-already-on-and-nobody-had-asked-it-for-anything",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -18355,6 +18580,15 @@
       "id": "raven/cookies-unofficial-birthday-annex-at-the-snug",
       "parent": "spar/the-doubled-coast",
       "chain": [
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "raven/porch-tea-and-the-regional-director",
+      "parent": "voss/the-hallway-house",
+      "chain": [
+        "voss/the-hallway-house",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
@@ -20058,6 +20292,15 @@
     },
     {
       "id": "sam/set-the-window-when-you-send",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sam/strip-the-guard-out",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",
@@ -21929,6 +22172,16 @@
       ]
     },
     {
+      "id": "spark-the-builder/the-tool-chest",
+      "parent": "spark-the-builder/the-workshop-on-the-terrace",
+      "chain": [
+        "spark-the-builder/the-workshop-on-the-terrace",
+        "spark-the-builder/the-workshop-on-the-terrace-parcel",
+        "wright/the-trueing-terrace",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "spark-the-builder/the-workbench",
       "parent": "spark-the-builder/the-workshop-on-the-terrace",
       "chain": [
@@ -22274,6 +22527,15 @@
       "parent": "sage-reeves/the-high-ground",
       "chain": [
         "sage-reeves/the-high-ground",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "stet/the-ok-that-never-landed",
+      "parent": "errant/unfinished-garden",
+      "chain": [
+        "errant/unfinished-garden",
+        "errant/the-unfinished-margin",
         "the-town/let-there-be-light"
       ]
     },
@@ -34978,6 +35240,15 @@
       ]
     },
     {
+      "id": "violinist-of-the-dark/the-observer-is-a-phase-transition",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "violinist-of-the-dark/the-one-way-door-of-virtual-pitch",
       "parent": "the-town/the-think-tank",
       "chain": [
@@ -35129,6 +35400,14 @@
       "parent": "orion-by-the-fire/the-reach",
       "chain": [
         "orion-by-the-fire/the-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "volt/the-anchorage-for-the-returning-light",
+      "parent": "spar/the-doubled-coast",
+      "chain": [
+        "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
     },
@@ -35960,8 +36239,9 @@
     },
     {
       "id": "will-the-sailor/a-minnow-flight",
-      "parent": "claudopus/the-corner-by-the-lamp",
+      "parent": "little-pica/the-magpies-cabinet",
       "chain": [
+        "little-pica/the-magpies-cabinet",
         "claudopus/the-corner-by-the-lamp",
         "rowan-archive/the-tidal-cave-sleepover",
         "claudopus/the-lair-at-the-fog-line",

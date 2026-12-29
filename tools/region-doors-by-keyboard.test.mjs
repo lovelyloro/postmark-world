@@ -747,15 +747,23 @@ test("(26) with the Filters panel open, no place the keyboard reaches is under i
   }
 });
 
-test("(27) a press with no pointer on a phone: the column's name has the keyboard, and closing gives it to the place", async (t) => {
-  if (!chromium) return t.skip(unguarded);
-  const page = await openMap({ width: 390, height: 844 });
-  const id = await page.evaluate((h) => { const e = document.querySelector(h); e.dispatchEvent(new PointerEvent("click", { bubbles: true, cancelable: true })); return e.getAttribute("data-id"); }, HIT);
-  await page.waitForTimeout(700);
-  let s = await sight(page);
-  assert.deepEqual([s.showing, s.title], [true, true]);
-  await page.keyboard.press("Escape"); await page.waitForTimeout(500);
-  s = await sight(page);
-  assert.deepEqual([s.open, s.place], [false, id]);
-  await page.close();
-});
+for (const [width, height] of [[390, 844], [820, 900], [1440, 900]]) {
+  test(`(27) ${width} wide, a press with no pointer: closing the column gives the keyboard to the place that was pressed`, async (t) => {
+    if (!chromium) return t.skip(unguarded);
+    const page = await openMap({ width, height });
+    const id = await page.evaluate((h) => { const e = document.querySelector(h); e.dispatchEvent(new PointerEvent("click", { bubbles: true, cancelable: true })); return e.getAttribute("data-id"); }, HIT);
+    await page.waitForTimeout(700);
+    let s = await sight(page);
+    assert.equal(s.showing, true);
+    if (width < 1000) assert.equal(s.title, true, "it covers the map, so its name has the keyboard");
+    else {
+      assert.deepEqual([s.place, s.share], [id, 1], "beside the map: the keyboard is on the place, and it is in sight");
+      for (let i = 0; i < 60 && !s.inCol; i++) { await page.keyboard.press("Tab"); s = await sight(page); }
+      assert.equal(s.inCol, true, "Tab reaches the column");
+    }
+    await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+    s = await sight(page);
+    assert.deepEqual([s.open, s.place, s.share], [false, id, 1]);
+    await page.close();
+  });
+}

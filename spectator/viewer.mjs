@@ -14461,8 +14461,9 @@ export function mountViewer(appEl) {
   let regionReadByKey = null;   // the place a key opened whose column took the keyboard: Enter on its name is not the walk's
   /** a press with no pointer on a place: what a click does, and the reader is left where they can see they are */
   function pressRegionDoor(id) {
-    // a bare click need not have brought the focus with it: where the column will take the keyboard, the place is what it comes back to
-    if (!columnBeside() && regionDoorId(document.activeElement) !== id) regionDoorFor(id)?.focus({ preventScroll: true });
+    // a bare click need not have brought the focus with it, and the place is what closing the column comes back to. At every width: whether
+    // the column will cover the map cannot be asked before it is open and has one.
+    if (regionDoorId(document.activeElement) !== id) regionDoorFor(id)?.focus({ preventScroll: true });
     if (!selectMark(id) || !homeColumn.isOpen()) return;
     if (!columnBeside()) { if (homeColumn.takeFocus()) regionReadByKey = id; return; }
     const el = regionDoorFor(id);

@@ -954,7 +954,8 @@ export function sayKeeper(mint = () => `world-say-${globalThis.crypto?.randomUUI
 export function sayReceipt(response, options = {}) {
   if (!sayAnswerLost(response)) return worldSayAnswer(response.body, options);
   const words = !response || response.unreadable ? null : servedText(response.body?.defect);     // the office's own, when it had any
-  return { kind: "unsure", text: SAY_UNSURE + (words ? ` (The office's answer: ${words})` : ""), voices: [], listeners: [], where: null };
+  // (`whose`: the page's own reason for a try it never sent is not the office's answer)
+  return { kind: "unsure", text: SAY_UNSURE + (words ? ` (${options.whose ?? "The office's answer"}: ${words})` : ""), voices: [], listeners: [], where: null };
 }
 
 /**
@@ -15673,7 +15674,10 @@ export function mountViewer(appEl) {
     const response = await officeCall("/world/apex", { method: "POST", body });
     const raw = response.body ?? {};
     actAnswered(raw);
-    const flat = raw.error === "bounce" ? raw : { ...(raw.result ?? {}), _apex: { did: raw.did, terms: raw.terms } };
+    // A REFUSAL IS A REFUSAL WHATEVER ITS WORD: the office's pacing answers 429 `{ error: "rate", defect, retry_after_s }` (office src/bouncer.mjs), not
+    // "bounce". Flattened as an act's own reply it lost its sentence, and an act that asks only for a bounce read it as done.
+    const refused = raw.error === "bounce" || (!!raw.error && !!servedText(raw.defect));
+    const flat = refused ? { ...raw, error: "bounce" } : { ...(raw.result ?? {}), _apex: { did: raw.did, terms: raw.terms } };
     return { ...response, body: flat };
   }
   // POS-1602: a human's say goes through the flat say door (SAY_DOOR.HUMAN), whose answer is the say verb's own body, unwrapped. The Office perceives it
@@ -20111,6 +20115,8 @@ export function mountViewer(appEl) {
     answer.textContent = "carrying it…";
     const sentReply = sayReplyTo, sent = JSON.stringify(sayNow(text));
     let rendered, env = null, nonce = null;
+    // was the office asked at all? Read as the line goes, never after: signing out in another tab takes the key while the line is out
+    const asked = !!pmKey();
     try {
       // reply_to is ADDITIVE: absent unless a Reply was chosen, and exactly the id the office served on that line. WLD-219: the envelope is sayEnvelope's,
       // so "yourself" always names its resident (`with`), and the resident's own voice goes out exactly as it always did. POS-1602: "yourself" through
@@ -20130,11 +20136,11 @@ export function mountViewer(appEl) {
           : sayReceipt(await apexAct("say", env.args, env.handle, env.extra), { nameOf: residentName });
     } catch (error) {
       // a signed-out visitor never asked; anything else is a request that went and brought no answer back
-      rendered = pmKey() ? sayReceipt(null) : { kind: "refusal", text: `the say door could not be reached — ${error.message}`, voices: [], listeners: [] };
+      rendered = asked ? sayReceipt(null) : { kind: "refusal", text: `the say door could not be reached — ${error.message}`, voices: [], listeners: [] };
     }
     // what is known of the SAY by now, whether or not this sheet is still open to say so: another try of it may have had the receipt, or lost it
     const known = sayKeys.answered(env, rendered.kind);
-    if (known !== rendered.kind) rendered = known === "success" ? worldSayAnswer({ spoke: true, duplicate: true }) : sayReceipt({ status: 504, body: { defect: rendered.text } });
+    if (known !== rendered.kind) rendered = known === "success" ? worldSayAnswer({ spoke: true, duplicate: true }) : sayReceipt({ status: 504, body: { defect: rendered.text } }, { whose: asked && !env?.refused ? undefined : "This try" });
     if (!sheet.isConnected) return;
     // WHOSE THE SHEET IS. The answer line and the box are the newest say's; a failure standing over its own words keeps them until they are sent again.
     const ours = nonce === sayNewest, boxed = JSON.stringify(sayNow(field.value.trim())) === sent;

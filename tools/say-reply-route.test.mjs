@@ -179,6 +179,8 @@ async function bootStubOffice() {
         if (turn) {
           // as the office does, a spent key is read before anything else; a second receipt can be lost like a first one
           if (turn.end === "early") return turn.gate.then(() => send({ error: "bounce", code: 401, defect: "that key is not a house's: sign in again" }, 401));
+          // the office's pacing answers before it reads the key too, in its own word (office src/bouncer.mjs: `error: "rate"`, not "bounce")
+          if (turn.end === "rate") return turn.gate.then(() => send({ error: "rate", defect: "this key's write budget is 40 calls per minute; try again in 12 seconds", retry_after_s: 12 }, 429));
           const spent = OFFICE.spent.has(key), again = { ...(answer.result ?? answer), duplicate: true, nonce: key };
           if (!spent && (turn.end === "said" || turn.end === "lost")) { OFFICE.spent.add(key); OFFICE.landed.push(holder.text); }
           return turn.gate.then(() => {
@@ -774,6 +776,64 @@ test("one try after another: a later try refused before the office reads the key
     await press(page, ".wv-say-sheet .wv-act-close");
   }
   OFFICE.turns = [];
+  assert.deepEqual(page.__errors, [], "no page errors");
+  await page.close();
+});
+
+test("the office's 'too many calls' is a refusal with its reason, by either voice; after a lost answer it judges its own try alone", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const page = await openViewer();
+  const see = () => page.evaluate(() => { const s = document.querySelector(".wv-say-sheet"), a = s.querySelector(".wv-act-answer"); return { box: s.querySelector(".wv-say-text").value, told: a.hidden ? "" : a.textContent, cls: a.className }; });
+  const shows = (what, ok) => t.waitFor(async () => { const now = await see(); assert.ok(ok(now), `${what}: ${JSON.stringify(now)}`); }, { interval: 50, timeout: 10_000 });
+  const send = async (words, end) => { OFFICE.turns.push({ end, gate: Promise.resolve() }); await page.locator(".wv-say-sheet .wv-say-text").fill(words); await press(page, ".wv-say-sheet .wv-say-send"); };
+  const WAIT = /this key's write budget is 40 calls per minute; try again in 12 seconds/;
+  for (const voice of [1, 2]) {
+    Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: null, hold: {}, turns: [] });
+    await press(page, '.wv-actions [data-action-verb="say"]'); await page.waitForSelector(".wv-say-sheet .wv-say-text");
+    await press(page, `.wv-say-sheet .wv-say-who-opt:nth-child(${voice})`);
+    const A = `Too fast ${voice}.`, B = `Lost, then too fast ${voice}.`;
+    await send(A, "rate"); await shows(`voice ${voice}: refused`, (s) => WAIT.test(s.told) && !/not sure/.test(s.told) && /refusal/.test(s.cls) && s.box === A);
+    await send(A, "said"); await shows(`voice ${voice}: said`, (s) => /^said/.test(s.told));
+    await send(B, "lost"); await shows(`voice ${voice}: lost`, (s) => /^not sure/.test(s.told));
+    await send(B, "rate"); await shows(`voice ${voice}: still unsure, with the reason`, (s) => /^not sure/.test(s.told) && WAIT.test(s.told));
+    await send(B, "said"); await shows(`voice ${voice}: settled`, (s) => /^said/.test(s.told) && s.box === "");
+    assert.deepEqual(OFFICE.landed, [A, B], `voice ${voice}: each said once`);
+    await press(page, ".wv-say-sheet .wv-act-close");
+  }
+  OFFICE.turns = [];
+  assert.deepEqual(page.__errors, [], "no page errors");
+  await page.close();
+});
+
+test("signed out in another tab while a line is out, and the connection cut: it may be in the room, and is never called unsaid", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const page = await openViewer();
+  const see = () => page.evaluate(() => { const s = document.querySelector(".wv-say-sheet"), a = s.querySelector(".wv-act-answer");
+    return { box: s.querySelector(".wv-say-text").value, told: a.hidden ? "" : a.textContent, others: [...s.querySelectorAll(".wv-say-note-other")].map((p) => p.textContent) }; });
+  const shows = (what, ok) => t.waitFor(async () => { const now = await see(); assert.ok(ok(now), `${what}: ${JSON.stringify(now)}`); }, { interval: 50, timeout: 10_000 });
+  const key = (v) => page.evaluate((k) => { if (k) localStorage.setItem("pm_key", k); else localStorage.removeItem("pm_key"); }, v);
+  const text = () => page.locator(".wv-say-sheet .wv-say-text"), say = () => press(page, ".wv-say-sheet .wv-say-send");
+  for (const voice of [1, 2]) for (const typed of [false, true]) {
+    const at = `voice ${voice}${typed ? ", other words typed" : ""}`, A = `Gone ${voice} ${typed}.`; let cut;
+    Object.assign(OFFICE, { says: [], keys: [], landed: [], turns: [], lose: "drop", hold: { [A]: new Promise((r) => { cut = r; }) } });
+    await press(page, '.wv-actions [data-action-verb="say"]'); await page.waitForSelector(".wv-say-sheet .wv-say-text");
+    await press(page, `.wv-say-sheet .wv-say-who-opt:nth-child(${voice})`);
+    await text().fill(A); await say(); await t.waitFor(() => assert.deepEqual(OFFICE.landed, [A]), { interval: 20, timeout: 5_000 });
+    await key(null); if (typed) await text().fill("Something else."); cut();
+    if (typed) { await shows(`${at}: told apart`, (s) => s.others.length === 1); assert.equal((await see()).others[0], `your other line may not have been said: “${A}” — look for it in the room.`, at); }
+    else await shows(`${at}: unsure`, (s) => /^not sure that was said/.test(s.told) && s.box === A);
+    // pressed again while still signed out: this try never went, which says nothing of the first, and the reason is not put in the office's mouth
+    const asked = OFFICE.says.length; await text().fill(A); await say();
+    await shows(`${at}: still unsure`, (s) => /^not sure that was said/.test(s.told) && /\(This try: .*sign in before asking/.test(s.told) && !/The office's answer/.test(s.told));
+    assert.equal(OFFICE.says.length, asked, `${at}: nothing was sent`);
+    // signed in again: the same say, the same key, one line in the room
+    OFFICE.lose = null; OFFICE.hold = {}; await key("rig-key-not-a-secret"); await say(); await shows(`${at}: settled`, (s) => /^said: your words had already/.test(s.told));
+    assert.deepEqual(OFFICE.landed, [A], `${at}: said once`); assert.equal(new Set(OFFICE.keys).size, 1, `${at}: one key`);
+    // CONTROL: a line that never had a sign-in behind it was never asked, and is a plain refusal
+    if (!typed) { await key(null); await text().fill("Never asked."); await say(); await shows(`${at}: never asked`, (s) => /^the say door could not be reached — sign in before asking/.test(s.told)); await key("rig-key-not-a-secret"); await text().fill(""); }
+    await press(page, ".wv-say-sheet .wv-act-close");
+  }
+  OFFICE.lose = null; OFFICE.hold = {};
   assert.deepEqual(page.__errors, [], "no page errors");
   await page.close();
 });

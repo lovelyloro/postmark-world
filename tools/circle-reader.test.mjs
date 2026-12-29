@@ -1109,7 +1109,8 @@ test("the SAY sheet: the receipt's own words ride back as served (linked by name
   // POS-1602 (own review): the flat door's answer goes through the same act-answer handling as the apex's, once (the creatures, the held reads; run in
   // tools/say-reply-route.test.mjs), and the apex keeps its own flattening
   assert.match(SRC, /async function flatSay\(body\) \{\n\s*const response = await officeCall\(SAY_DOOR\.HUMAN, \{ method: "POST", body \}\);\n\s*actAnswered\(response\.body \?\? \{\}\);\n\s*return response;\n\s*\}/);
-  assert.match(SRC, /const raw = response\.body \?\? \{\};\n\s*actAnswered\(raw\);\n\s*const flat = raw\.error === "bounce" \? raw : \{ \.\.\.\(raw\.result \?\? \{\}\), _apex: \{ did: raw\.did, terms: raw\.terms \} \};/);
+  // (every refusal the office words, its pacing's 429 among them, reaches the act's reader as a bounce: tools/say-reply-route and walk-enter-terms-page)
+  assert.match(SRC, /const raw = response\.body \?\? \{\};\n\s*actAnswered\(raw\);\n(?:\s*\/\/[^\n]*\n)*\s*const refused = raw\.error === "bounce" \|\| \(!!raw\.error && !!servedText\(raw\.defect\)\);\n\s*const flat = refused \? \{ \.\.\.raw, error: "bounce" \} : \{ \.\.\.\(raw\.result \?\? \{\}\), _apex: \{ did: raw\.did, terms: raw\.terms \} \};/);
   assert.equal(SRC.match(/actAnswered\(/g)?.length, 3, "one definition and two callers, the two doors");
   assert.match(SRC, /onReply: \(target\) => setReplyTarget\(target\)/, "the reader's Reply sets the target");
   // WLD-219 (point 5): the line's own name for who is answered (a human's ruled presentation); until 2026-12-10 the handle alone. POS-1602: a resident

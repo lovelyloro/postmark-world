@@ -105,7 +105,7 @@ test("CORE-405: the World's law pages count as canon, and only an approval at th
 });
 
 // ── the script itself, run as the workflow runs it, with GitHub's answers invented ──
-/** Runs tools/canon-review.mjs with `gh api` answered from `github`: { files, pr, reviews, activity }, each an array of successive answers. */
+/** Runs tools/canon-review.mjs with `gh api` answered from `github`: { files, pr, reviews, activity, events }, each an array of successive answers. */
 function runCheck(github, headSha = HEAD) {
   const dir = mkdtempSync(join(tmpdir(), "canon-review-"));
   try {
@@ -115,7 +115,7 @@ import { syncBuiltinESMExports } from "node:module";
 const github = ${JSON.stringify(github)}, asked = {};
 cp.execFileSync = (cmd, args) => {
   const path = args.at(-1), kind = /\\/files\\?/.test(path) ? "files" : /\\/reviews\\?/.test(path) ? "reviews" : /\\/pulls\\/7$/.test(path) ? "pr"
-    : path === "repos/town/world/activity?ref=refs%2Fheads%2Fa-branch&per_page=100" ? "activity" : null;
+    : path === "repos/town/world/issues/7/events?per_page=100" ? "events" : path === "repos/town/world/activity?ref=refs%2Fheads%2Fa-branch&per_page=100" ? "activity" : null;
   if (cmd !== "gh" || !kind) throw new Error("an unexpected call: " + cmd + " " + args.join(" "));
   const answers = github[kind], n = asked[kind] = (asked[kind] ?? 0) + 1;
   const answer = answers[Math.min(n, answers.length) - 1];
@@ -292,6 +292,97 @@ test("CORE-405: an older arrival of the same commit isn't believed while the log
     assert.match(runCheck({ ...law, reviews: at("2026-12-29T14:00:00Z"), activity: [behind] }).out, /held: GitHub has no record/, "a log that stays behind is no record");
   }
   assert.equal(arrivalOf([first, { ...away, timestamp: "not a time" }], HEAD), null, "an entry without a time can't be placed, so the log isn't believed");
+});
+
+const D = "keeminlee", W = "wright-starforge", clock = (hour) => `2026-12-29T${hour}:00:00Z`;
+const lawPage = { files: [files("LOGOS/an-invented-page.md")], pr: [prAt(HEAD, 1)], activity: [[arrived(HEAD, clock("09"))]] };
+const NO_DARKO = "held: Darko asked for changes on this pull request, so it waits. Once they're made, Darko approves its last commit or withdraws the request and runs this check again. Wright's approval doesn't lift it.\n";
+const NO_WRIGHT = "held: Wright asked for changes on this pull request, so it waits. Once they're made, Wright approves its last commit or withdraws the request, or Darko approves its last commit, and whoever does it runs this check again. An approval from before the request doesn't lift it.\n";
+
+test("CORE-405: 'changes requested' by Darko or Wright holds although the other approved; whoever asked lifts it, and Darko can lift Wright's", () => {
+  const says = (...reviews) => runCheck({ ...lawPage, reviews: [reviews] });
+  const rows = [
+    ["Wright approves, then Darko asks", [[W, "APPROVED", "10"], [D, "CHANGES_REQUESTED", "11"]], NO_DARKO],
+    ["Darko asks, then Wright approves", [[D, "CHANGES_REQUESTED", "10"], [W, "APPROVED", "11"]], NO_DARKO],
+    ["Darko approves, then Wright asks", [[D, "APPROVED", "10"], [W, "CHANGES_REQUESTED", "11"]], NO_WRIGHT],
+    ["both in the same second", [[D, "APPROVED", "10"], [W, "CHANGES_REQUESTED", "10"]], NO_WRIGHT],
+    ["both ask, then Wright approves", [[D, "CHANGES_REQUESTED", "10"], [W, "CHANGES_REQUESTED", "11"], [W, "APPROVED", "12"]], NO_DARKO],
+    ["Darko asks, Wright approves, Darko approves", [[D, "CHANGES_REQUESTED", "10"], [W, "APPROVED", "11"], [D, "APPROVED", "12"]], null],
+    ["Darko approves, Wright asks, Wright approves", [[D, "APPROVED", "10"], [W, "CHANGES_REQUESTED", "11"], [W, "APPROVED", "12"]], null],
+    ["Wright asks, then Darko approves", [[W, "CHANGES_REQUESTED", "10"], [D, "APPROVED", "11"]], null],
+    ["Darko asks twice, then approves", [[W, "APPROVED", "09"], [D, "CHANGES_REQUESTED", "10"], [D, "CHANGES_REQUESTED", "11"], [D, "APPROVED", "12"]], null],
+  ];
+  for (const [what, reviews, held] of rows) {
+    const r = says(...reviews.map(([who, state, hour]) => review(who, state, HEAD, clock(hour))));
+    assert.equal(r.code, held ? 1 : 0, `${what}: ${r.out}`);
+    if (held) assert.ok(r.out.includes(held), `${what}: ${r.out}`);
+  }
+  // a new commit doesn't lift it, a comment doesn't either, and nobody else's request counts
+  assert.ok(says(review(D, "CHANGES_REQUESTED", OLD, clock("10")), review(D, "COMMENTED", HEAD, clock("11")), review(W, "APPROVED", HEAD, clock("12"))).out.includes(NO_DARKO));
+  assert.equal(says(review("bevel-starforge[bot]", "CHANGES_REQUESTED", HEAD, clock("11")), review(W, "APPROVED", HEAD, clock("10"))).code, 0);
+  // and a pull request that needs no approval isn't held by it
+  assert.equal(runCheck({ ...lawPage, files: [files(SKETCH)], reviews: [[review(D, "CHANGES_REQUESTED")]] }).code, 0);
+});
+
+const event = (actor, state = "changes_requested", review_id = 5) => ({ event: "review_dismissed", actor: { login: actor }, dismissed_review: { review_id, state } });
+const withdrawn = (asker, other, events, id = 5) => runCheck({ ...lawPage, reviews: [[{ ...review(asker, "DISMISSED", HEAD, clock("11")), ...(id === "left out" ? {} : { id }) }, { ...review(other, "APPROVED", HEAD, clock("10")), id: 6 }]], events });
+const UNCLEAR = "held: A review by Darko was withdrawn, and GitHub's record doesn't say whether it had asked for changes, so this pull request waits. Darko approves its last commit and runs this check again.\n";
+
+test("CORE-405: a withdrawn request is lifted only when GitHub's record says who asked withdrew it, or Darko did for Wright's", () => {
+  assert.equal(withdrawn(D, W, [[event(D)]]).code, 0, "Darko withdrew Darko's");
+  assert.equal(withdrawn(W, D, [[event(W)]]).code, 0, "Wright withdrew Wright's");
+  assert.equal(withdrawn(W, D, [[event(D)]]).code, 0, "Darko withdrew Wright's");
+  assert.equal(withdrawn(D, W, [[], [event(D)]]).code, 0, "a record that comes a moment later is read");
+  assert.equal(withdrawn(D, W, [[event(W, "approved")]]).code, 0, "a withdrawn approval was no request");
+  for (const e of [event(W), event("somebody-else"), { ...event(D), actor: null }]) {
+    const held = withdrawn(D, W, [[e]]);
+    assert.equal(held.code, 1, held.out);
+    assert.ok(held.out.includes("held: Darko asked for changes on this pull request, so it waits. Once they're made, Darko approves its last commit and runs this check again. Wright's approval doesn't lift it. GitHub shows the request as withdrawn, but its record doesn't say that Darko did it, so it still stands.\n"), held.out);
+  }
+  assert.ok(withdrawn(W, D, [[event("somebody-else")]]).out.includes("held: Wright asked for changes on this pull request, so it waits. Once they're made, Wright approves its last commit, or Darko approves its last commit, and whoever does it runs this check again. An approval from before the request doesn't lift it. GitHub shows the request as withdrawn, but its record doesn't say that Wright or Darko did it, so it still stands.\n"));
+});
+
+const holdsUnclear = (events, id) => { const r = withdrawn(D, W, events, id); assert.equal(r.code, 1, r.out); assert.ok(r.out.includes(UNCLEAR), r.out); };
+test("CORE-405: a withdrawal whose record has no state lifts nothing", () => holdsUnclear([[{ ...event(D), dismissed_review: { review_id: 5 } }]]));
+test("CORE-405: a withdrawal whose record has a state of another kind lifts nothing", () => {
+  for (const state of ["commented", "APPROVED", "CHANGES_REQUESTED", "", null]) holdsUnclear([[event(D, state)]]);
+});
+test("CORE-405: a withdrawal without a review number on either side lifts nothing", () => {
+  for (const state of ["approved", "changes_requested"]) {
+    holdsUnclear([[{ ...event(D), dismissed_review: { state } }]], "left out");
+    holdsUnclear([[event(D, state, null)]], null);
+    holdsUnclear([[event(D, state, "5")]], "5");
+  }
+});
+test("CORE-405: a withdrawal whose review number isn't this review's lifts nothing", () => {
+  for (const id of [9, "5", null]) holdsUnclear([[event(D, "changes_requested", id)]]);
+});
+test("CORE-405: when who withdrew a review can't be read, the check never says that somebody asked for changes", () => {
+  for (const events of ["refused", []]) holdsUnclear([events]);
+  assert.ok(withdrawn(W, D, ["refused"]).out.includes("held: A review by Wright was withdrawn, and GitHub's record doesn't say whether it had asked for changes, so this pull request waits. Wright or Darko approves its last commit and runs this check again.\n"));
+});
+
+test("CORE-405: every request by a person has to be gone: withdrawing one leaves the other", () => {
+  const asks = (state, hour, id) => ({ ...review(D, state, HEAD, clock(hour)), id }), ok = review(W, "APPROVED", HEAD, clock("13"));
+  const run = (reviews, ...events) => runCheck({ ...lawPage, reviews: [reviews], events: [events] });
+  assert.ok(run([asks("CHANGES_REQUESTED", "10", 4), asks("DISMISSED", "11", 5), ok], event(D)).out.includes(NO_DARKO), "the first still stands");
+  assert.ok(run([asks("DISMISSED", "10", 5), asks("CHANGES_REQUESTED", "11", 4), ok], event(D)).out.includes(NO_DARKO), "so does the second");
+  assert.equal(run([asks("DISMISSED", "10", 4), asks("DISMISSED", "11", 5), ok], event(D), event(D, "changes_requested", 4)).code, 0, "both withdrawn");
+  assert.equal(run([asks("DISMISSED", "10", 4), asks("DISMISSED", "11", 5), ok], event(D)).code, 1, "only one of the two has a record");
+  assert.ok(run([asks("CHANGES_REQUESTED", "10", 4), asks("DISMISSED", "11", 5), ok], event(D, "approved")).out.includes(NO_DARKO), "an approval that was withdrawn lifts nothing");
+});
+
+test("CORE-405: one approval of the last commit, given after them, lifts all of that person's requests at once", () => {
+  const asks = (who, state, hour, id) => ({ ...review(who, state, OLD, clock(hour)), id }), no = "changes_requested";
+  for (const [who, lifter] of [[D, D], [W, W], [W, D]]) {
+    // two that stand, one that somebody else withdrew, and one whose withdrawal has no record
+    const asked = [asks(who, "CHANGES_REQUESTED", "10", 3), asks(who, "CHANGES_REQUESTED", "11", 4), asks(who, "DISMISSED", "12", 5), asks(who, "DISMISSED", "13", 6)];
+    const run = (hour) => runCheck({ ...lawPage, reviews: [[...asked, review(lifter, "APPROVED", HEAD, clock(hour))]], events: [[event("somebody-else", no, 5)]] });
+    const after = run("14");
+    assert.equal(after.code, 0, `${who}'s, lifted by ${lifter}: ${after.out}`);
+    // a request made after the approval isn't among them
+    assert.equal(run("12").code, 1, `${who}'s last request came after ${lifter}'s approval`);
+  }
 });
 
 test("CORE-405: the arrival is asked for only when there is an approval to judge", () => {

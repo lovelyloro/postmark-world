@@ -7820,6 +7820,8 @@ ${PIP_CSS}
 .wv-far-art-hit:focus-visible { outline:none; stroke:var(--amber); stroke-width:4; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
 .wv-far-art:has(> .wv-far-art-hit:focus-visible) > :is(.wv-far-art-ring, .wv-far-art-frame) { stroke:var(--night); stroke-width:10; opacity:1; }
 .wv-far-art-frame { fill:none; stroke:var(--amber); stroke-width:1.5; opacity:.7; vector-effect:non-scaling-stroke; }
+.wv-art-fade:has(.wv-far-art-hit:focus-visible) { opacity:1; }
+.wv-art-fade:has(.wv-far-art-hit:focus-visible) image { opacity:var(--art); }
 .wv-walk-leg { stroke:#e0507a; stroke-width:2; stroke-dasharray:5 4; opacity:.75; vector-effect:non-scaling-stroke; }
 .wv-walk-dest { fill:none; stroke:#e0507a; stroke-width:2; vector-effect:non-scaling-stroke; }
 /* A WALK IS GREEN (Keemin, 2026-08-04) — the colour a resident and a home already
@@ -11814,14 +11816,15 @@ export function mountViewer(appEl) {
     const placedArtLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
     placedArtLayer.setAttribute("id", "wv-placed-art-layer");
     placedArtLayer.style.pointerEvents = "none";
-    // reached by key, a place says its name as it does under a pointer, and is brought into sight; left, the name goes
-    placedArtLayer.addEventListener("focusin", (e) => {
+    // reached by key, a place says its name as it does under a pointer, and is brought into sight; left, the name goes. Heard on the map, which
+    // is a Tab stop already: Chrome makes an svg element that listens for focus one too, so on the layer this was a stop with no name.
+    svg.addEventListener("focusin", (e) => {
       const id = regionDoorKept ? null : regionDoorId(e.target);
       if (!id) return;
       regionDoorByKey = e.target.matches(":focus-visible");
       if (regionDoorByKey) { showRegionDoor(e.target); hoverMark(id); }
     });
-    placedArtLayer.addEventListener("focusout", (e) => {
+    svg.addEventListener("focusout", (e) => {
       if (regionDoorKept || !regionDoorByKey) return;
       if (markInteraction.getState().hoveredId === regionDoorId(e.target)) hoverMark(null);
       regionDoorByKey = false;
@@ -11835,7 +11838,7 @@ export function mountViewer(appEl) {
     svg.addEventListener("click", (e) => {
       const again = pointerAnswered && e.pointerType !== "", id = regionDoorId(e.target);
       pointerAnswered = false;
-      if (id && !again) { e.stopPropagation(); selectMark(id); }
+      if (id && !again) { e.stopPropagation(); pressRegionDoor(id); }
     });
     svg.appendChild(placedArtLayer);
     // THE VEIL (POS-466): over the ground and its art, under everything the
@@ -14436,14 +14439,69 @@ export function mountViewer(appEl) {
   /** the region whose hung picture this element is the button of, or null */
   const regionDoorId = (el) => (mapCtx?.placedArtLayer?.contains(el) && el.matches(".wv-far-art-hit") ? el.getAttribute("data-id") : null);
   const regionDoorFor = (id) => mapCtx?.placedArtLayer?.querySelector(`.wv-far-art-hit[data-id="${CSS.escape(id)}"]`) ?? null;
-  /** a region's button the keyboard has reached OUTSIDE the pane is brought to its middle, so its ring can be seen: pictures hang a
-   *  screen past the edge (the cull's margin), and the browser does not scroll an svg to what it focuses. */
+  // THE OPEN COLUMN NEVER HIDES WHERE THE KEYBOARD IS (WCAG 2.4.11; Truey's F1 on World #600, 2026-12-28). It stands over the map's right side.
+  // With room beside it (820 px and up, where the map's controls step left, and COLUMN_ROOM of map still showing) a place the keyboard reaches is
+  // brought into what is left. Without, it covers the map, controls and all, so it is one or the other: while the keyboard is on anything of
+  // the map's, the column stands aside, still open; when the keyboard goes back into it, it is back as it was.
+  const mapPane = () => $(root, ".wv-minimap");
+  const COLUMN_ROOM = 360;   // px: the controls' row beside an open column needs this much, and so does a place with its name
+  const columnBeside = () => (typeof matchMedia !== "function" || matchMedia("(min-width:820px)").matches)
+    && (mapPane()?.clientWidth ?? 0) - ($(root, ".wv-homecol")?.offsetWidth ?? 0) >= COLUMN_ROOM;
+  const columnAside = () => !!mapPane()?.classList.contains("is-homecol-aside");
+  function settleColumn(at) {
+    const pane = mapPane(), col = $(root, ".wv-homecol");
+    pane?.classList.toggle("is-homecol-aside", !!at && homeColumn.isOpen() && !columnBeside() && pane.contains(at) && !col.contains(at) && at.matches(":focus-visible"));
+  }
+  /** the window changed shape (a page zoomed to 200% is one) with the keyboard on the map: what was in sight may not be */
+  function resettleColumn() {
+    const at = document.activeElement, door = regionDoorByKey && !!regionDoorId(at);
+    if (door || columnAside()) settleColumn(at);
+    if (door) showRegionDoor(at);
+  }
+  let regionReadByKey = null;   // the place a key opened whose column took the keyboard: Enter on its name is not the walk's
+  /** a press with no pointer on a place: what a click does, and the reader is left where they can see they are */
+  function pressRegionDoor(id) {
+    // a bare click need not have brought the focus with it: where the column will take the keyboard, the place is what it comes back to
+    if (!columnBeside() && regionDoorId(document.activeElement) !== id) regionDoorFor(id)?.focus({ preventScroll: true });
+    if (!selectMark(id) || !homeColumn.isOpen()) return;
+    if (!columnBeside()) { if (homeColumn.takeFocus()) regionReadByKey = id; return; }
+    const el = regionDoorFor(id);
+    if (el && el === document.activeElement) showRegionDoor(el);
+  }
+  /** the part of the map that can be seen: the pane, less the column where it stands beside it and the Filters panel while it is open. What a
+   *  panel leaves is cut on the side that keeps the most map (the column leaves its left; on a phone the panel leaves what is above it). */
+  function clearOfMap() {
+    const p = mapCtx?.svg?.parentElement?.getBoundingClientRect();
+    if (!p) return null;
+    let clear = { left: p.left, right: p.right, top: p.top, bottom: p.bottom };
+    const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
+    for (const el of [homeColumn.isOpen() && columnBeside() ? $(root, ".wv-homecol") : null, state.displayOpen ? $(root, ".wv-dpanel") : null]) {
+      const c = el?.getBoundingClientRect();
+      if (!c || !(c.width > 0) || c.right <= clear.left || c.left >= clear.right || c.bottom <= clear.top || c.top >= clear.bottom) continue;
+      clear = [{ ...clear, right: c.left }, { ...clear, bottom: c.top }, { ...clear, left: c.right }, { ...clear, top: c.bottom }].reduce((a, b) => (area(b) > area(a) ? b : a));
+    }
+    return clear;
+  }
+  /** a region's button the keyboard has reached is brought WHOLE into the part of the map that can be seen, ring and all: pictures hang a
+   *  screen past the edge (the cull's margin), and the browser does not scroll an svg to what it focuses. One in sight moves nothing; one
+   *  partly out moves by what is missing; one wholly out comes to the middle; one larger than the room shows an edge of its ring. */
   function showRegionDoor(el) {
-    const pane = mapCtx?.svg?.parentElement?.getBoundingClientRect(), b = el.getBoundingClientRect(), m = mapCtx?.svg?.getScreenCTM?.();
+    const pane = clearOfMap(), b = el.getBoundingClientRect(), m = mapCtx?.svg?.getScreenCTM?.();
     if (!pane || !m || !(m.a > 0) || !(m.d > 0) || !mapCtx.setView) return;
-    if (b.right > pane.left && b.left < pane.right && b.bottom > pane.top && b.top < pane.bottom) return;
+    const RING = 12;   // the ring's width outside the shape, and air
+    const out = b.right <= pane.left || b.left >= pane.right || b.bottom <= pane.top || b.top >= pane.bottom;
+    const axis = (lo, hi, from, to) => {
+      if (out) return (lo + hi - from - to) / 2;
+      from += RING; to -= RING;
+      if (hi - lo <= to - from) return Math.min(0, lo - from) + Math.max(0, hi - to);
+      return Math.max(0, lo - from) + Math.min(0, hi - to);   // larger than the room: fill it
+    };
+    const dx = axis(b.left, b.right, pane.left, pane.right);
+    let dy = axis(b.top, b.bottom, pane.top, pane.bottom);
+    if (!out && b.left + RING < pane.left && b.right - RING > pane.right && b.top + RING < pane.top && b.bottom - RING > pane.bottom) dy = b.top - pane.top - RING;
+    if (!dx && !dy) return;
     const v = mapCtx.view;
-    mapCtx.setView({ ...v, x: v.x + ((b.left + b.right) - (pane.left + pane.right)) / 2 / m.a, y: v.y + ((b.top + b.bottom) - (pane.top + pane.bottom)) / 2 / m.d });
+    mapCtx.setView({ ...v, x: v.x + dx / m.a, y: v.y + dy / m.d });
   }
   function drawPlacedArt(bounds, tier, admit = () => true) {
     if (!mapCtx?.placedArtLayer) return { shown: new Map(), subjects: [], spans: [] };
@@ -14555,7 +14613,8 @@ export function mountViewer(appEl) {
         // same px() every other coordinate here goes through.
         ring: (polygonOf(m) ?? []).length >= 3 ? polygonOf(m).map(px) : null,
       });
-      s += art && a < 1 ? `<g class="wv-art-fade" opacity="${a}">${art}</g>` : art;
+      // the share is written for the style sheet too: a door's ring is drawn whole over a picture that is part faded
+      s += art && a < 1 ? `<g class="wv-art-fade" opacity="${a}" style="--art:${a}">${art}</g>` : art;
     }
     // THE KEYBOARD STAYS ON THE PLACE IT IS ON (lovelyloro, 2026-12-27): this layer is written whole, so a region's button that has focus
     // is a new node after every draw. It goes back to the same place; when that picture is no longer hung, to the map. Only the
@@ -15938,6 +15997,9 @@ export function mountViewer(appEl) {
   }
 
   function selectMark(id, { scrollCell = false, trail = null, keepWalk = false } = {}) {
+    regionReadByKey = null;
+    // a second press puts a column away, but one that only stands aside is not on the screen: the press brings it back
+    if (id && columnAside() && markInteraction.getState().selectedId === id) { settleColumn(null); return true; }
     // choosing anything else ends the finding — two things cannot both be the
     // one the reader just asked for — and it puts the query down with it, which
     // is what "a click on the painting clears it" comes to: the map's own
@@ -17859,7 +17921,9 @@ export function mountViewer(appEl) {
     // it still does.)
     const selected = markInteraction.getState().selectedId;
     const column = chooserColumnView(selected) ?? convoColumnView(selected) ?? parcelColumnView(selected) ?? regionColumnView(selected) ?? creatureColumnView(selected) ?? residentColumnView(selected) ?? markColumnView(selected);
+    const was = homeColumn.shownKey();
     if (column) homeColumn.open(column); else homeColumn.close();
+    if (homeColumn.shownKey() !== was) settleColumn(null);   // another subject, or none: nothing stands aside for the last one
     renderConvoWash(); // the selected thread keeps its wash drawn, and clearing the selection takes it away
     // ── AND THE MAP HAS TO HEAR ABOUT IT (2026-09-12) ─────────────────────
     //
@@ -18458,6 +18522,7 @@ export function mountViewer(appEl) {
   // a window resize is the same event as a toggle, only slower
   const onViewerResize = () => { mapCtx?.refit?.(); sizeSearchField(); seatRoomCard(); positionBubbles(); placeTour(); paintLensNote(); };
   window.addEventListener("resize", onViewerResize);
+  window.addEventListener("resize", resettleColumn);   // after it: the pane has its new shape
   // THE COCKPIT'S ONE WORD TO THIS PANE — see standOutOfRoom for why the redraw
   // cannot wait for the ledger's clock. Guarded like the dock and feed seams
   // beside it: a page with no cockpit never fires it, and a detail that names
@@ -19077,7 +19142,7 @@ export function mountViewer(appEl) {
     // Asked before the walk's own Enter below, so a press on a place never sets anybody walking. A held key is one press. But a place a
     // POINTER pressed has focus too, and its walk is drawn and waiting: there Enter is still the walk's, as it was.
     const regionDoor = event.key === "Enter" || event.key === " " ? regionDoorId(document.activeElement) : null;
-    if (regionDoor && !event.altKey && !event.ctrlKey && !event.metaKey && (regionDoorByKey || event.key === " " || !walkState.destination)) { event.preventDefault(); if (!event.repeat) selectMark(regionDoor); return; }
+    if (regionDoor && !event.altKey && !event.ctrlKey && !event.metaKey && (regionDoorByKey || event.key === " " || !walkState.destination)) { event.preventDefault(); if (!event.repeat) pressRegionDoor(regionDoor); return; }
     if (event.key === "Enter" && event.target?.matches?.("[data-dsel-size]")) { event.preventDefault(); typeDisplaySize(event.target.value); return; }
     // ── "/" OPENS THE SEARCH, BUT NEVER OUT OF SOMEBODY'S SENTENCE ────────
     //
@@ -19088,7 +19153,8 @@ export function mountViewer(appEl) {
     if (searchSlashWanted(event, document.activeElement) && focusSearch()) { event.preventDefault(); return; }
     if (event.key === "Enter" && walkState.destination) {
       const el = document.activeElement;
-      const busy = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.tagName === "BUTTON" || el.isContentEditable);
+      const busy = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.tagName === "BUTTON" || el.isContentEditable
+        || el.matches("a[href], summary") || (el.matches(".wv-homecol-title") && !!regionReadByKey && regionReadByKey === markInteraction.getState().selectedId));
       const b = $(root, ".wv-walk-confirm");
       if (!busy && b && !b.disabled) { event.preventDefault(); confirmSelectedWalk(); return; }
     }
@@ -19110,6 +19176,7 @@ export function mountViewer(appEl) {
     clearSelectionAndDestination();
   };
   document.addEventListener("keydown", onViewerKeydown);
+  root.addEventListener("focusin", (e) => settleColumn(e.target));
   function openCardById(id) {
     const card = [...root.querySelectorAll(".wv-card")].find((c) => c.dataset.id === id);
     if (card) { card._stack = [id]; renderExpansion(card); card.scrollIntoView({ behavior: "smooth", block: "center" }); }
@@ -20768,6 +20835,7 @@ export function mountViewer(appEl) {
       clearInterval(lightsTimer);
       document.removeEventListener("keydown", onViewerKeydown);
       window.removeEventListener("resize", onViewerResize);
+      window.removeEventListener("resize", resettleColumn);
       window.removeEventListener("pm:stood-out", onStoodOut);
       bubbleResize?.disconnect();
       // WLD-249: a stopped viewer is told nothing more (the host's provider stays set on the element)

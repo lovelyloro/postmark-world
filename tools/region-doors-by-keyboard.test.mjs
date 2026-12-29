@@ -8,16 +8,20 @@
 // them for anybody, so the keyboard met most regions twice. The real page is driven, with real keys and a real mouse.
 //
 // ⚑ THE FLIPS, each run:
-//   • drop selectMark(regionDoor) from onViewerKeydown → (1), (2), (3), (4) and (9) red; ask nothing of event.repeat → (9) reds
-//   • drop the hand-back after placedArtLayer.innerHTML → (5) and (6) red; hand it back to a pointer too → (10) reds
+//   • drop pressRegionDoor(regionDoor) from onViewerKeydown → (1), (2) red; ask nothing of event.repeat → (9) reds
+//   • drop the hand-back after placedArtLayer.innerHTML → (5) reds; hand it back to a pointer too → (10) reds
 //   • drop the focusin listener's showRegionDoor → (6) reds; never set regionDoorKept → (6) reds at its (7) line
-//   • drop the same place's button from returnFocus → (3) reds
+//   • drop the same place's button from returnFocus → (3) reds; keep role/tabindex on g.region, or listen for focus on the layer → (8) reds
 //   • let a pointer's place take Enter too (drop the !walkState.destination clause), or drop the pointerdown line → (11) reds
 //   • answer a finger's own click too (drop pointerAnswered) → (17) reds; drop the error path's placeCardKeyboard → (18) reds
 //   • drop the map's click listener → (12) reds; keep role="img" on the map or on a door's picture → (13) reds
 //   • drop hoverMark(id) on reach, on leaving, or on Escape, or the ring's rules → (14) reds
 //   • make "back" a span again → (15) reds; drop placeCardKeyboard → (15) and (16) red; drop its "gone elsewhere" line → (16) reds
-//   • keep role/tabindex on g.region → (8) reds
+//   • measure the whole pane, or do not look again once the column is open → (19) reds
+//   • never stand aside, do not take the keyboard to the name, put away what is not showing, or keep the last one's aside → (20) reds
+//   • let the walk have Enter on the name, or on a link → (21) reds; ask nothing of :focus-visible → (22) reds
+//   • count a place in sight by its first pixel → (23) reds; drop the fade's rules → (24) reds; drop resettleColumn → (25) reds
+//   • count the Filters panel's ground as clear → (26) reds; do not give the place the focus before a bare click's press → (27) reds
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -31,11 +35,13 @@ import { placedArtSVG, townRegionMarks, isWalkableTarget } from "../spectator/vi
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = readFileSync(join(ROOT, "spectator", "viewer.mjs"), "utf8");
+// every region on the record, as the town's own sheet draws them: a button each, with nothing behind it
+const SERVED = JSON.parse(readFileSync(join(ROOT, "WORLD/world-state.json"), "utf8"));
+const SHEET_REGIONS = townRegionMarks(SERVED.marks).map((m) => m.id.split("/").pop());
 const SHEET = `<!doctype html><html><body>
 <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 2400" width="1500" height="2400" role="img" aria-label="The ground">
   <rect x="0" y="0" width="1500" height="2400" fill="#dfe3ea"/>
-  <g class="clickable region" data-id="evermoon" tabindex="0" role="button" aria-label="Evermoon"><path d="M 60 950 Q 140 920 220 980 Q 200 1120 90 1140 Z" fill="#cfe0cf"/></g>
-  <g class="clickable region" data-id="the-reach" tabindex="0" role="button" aria-label="The Reach"><path d="M 600 1500 L 800 1500 L 700 1700 Z" fill="#cdd9e4"/></g>
+  ${SHEET_REGIONS.map((id, n) => `<g class="clickable region" data-id="${id}" tabindex="0" role="button" aria-label="${id}"><path d="M ${60 + 90 * n} 950 l 60 0 l 0 60 Z" fill="#cfe0cf"/></g>`).join("\n  ")}
 </svg></body></html>`;
 
 async function loadChromium() { try { return (await import("playwright")).chromium; } catch { return null; } }
@@ -80,7 +86,6 @@ before(async () => {
 const HIT = ".wv-far-art-hit[data-id]";
 // an invented resident at an invented office, so a walk can be drawn and waiting: `walks` is every walk the page asked for
 const ACTOR = "rig-actor", OFFICE = "http://office.rig.test";
-const SERVED = JSON.parse(readFileSync(join(ROOT, "WORLD/world-state.json"), "utf8"));
 async function signIn(page) {
   page.walks = [];
   const at = { x: 0, y: 0 };
@@ -112,8 +117,8 @@ async function signIn(page) {
   });
   await page.addInitScript(([base, who]) => { try { localStorage.setItem("pm.office.base", base); localStorage.setItem("pm_key", "rig-key-not-a-secret"); localStorage.setItem("pm.world.act_as", who); } catch {} }, [OFFICE, ACTOR]);
 }
-async function openMap({ resident = false, touch = false } = {}) {
-  const page = await machinePage(browser, { viewport: { width: 1400, height: 900 }, ...(touch ? { hasTouch: true } : {}) });
+async function openMap({ resident = false, touch = false, width = 1400, height = 900 } = {}) {
+  const page = await machinePage(browser, { viewport: { width, height }, ...(touch ? { hasTouch: true } : {}) });
   if (resident) await signIn(page);
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message.slice(0, 200)));
@@ -122,7 +127,10 @@ async function openMap({ resident = false, touch = false } = {}) {
   await page.evaluate(() => { const el = document.querySelector(".wv-tour-skip"); if (el && el.offsetParent) el.click(); });
   await page.waitForSelector("#wv-placed-art-layer", { state: "attached", timeout: 60_000 });
   await page.waitForTimeout(2500);
-  for (let i = 0; i < 7; i++) { await page.mouse.move(700, 450); await page.mouse.wheel(0, 80); await page.waitForTimeout(150); }
+  if (width >= 1200) for (let i = 0; i < 7; i++) { await page.mouse.move(700, 450); await page.mouse.wheel(0, 80); await page.waitForTimeout(150); }
+  else for (let i = 0; i < 10 && await page.evaluate((h) => document.querySelectorAll(h).length < 8, HIT); i++) {
+    await page.evaluate(() => document.querySelector(".wv-map-zoom-out").click()); await page.waitForTimeout(400);
+  }
   await page.waitForSelector(HIT, { state: "attached", timeout: 30_000 });
   await page.waitForTimeout(1500);
   return page;
@@ -152,8 +160,11 @@ for (const [n, key] of [[1, "Enter"], [2, "Space"]]) {
     assert.ok(id, "Tab reaches a region's button");
     const name = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
     assert.equal((await seen(page)).up, false, "nothing is open yet");
+    await page.evaluate(() => { document.body.style.minHeight = "3000px"; });   // a page that could scroll
+    const top = await page.evaluate(() => scrollY);
     await page.keyboard.press(key);
     await page.waitForTimeout(1200);
+    assert.equal(await page.evaluate(() => scrollY), top, "the page did not scroll");
     const s = await seen(page);
     assert.equal(s.up, true, "the column opened");
     assert.equal(s.kicker, "Region");
@@ -170,8 +181,10 @@ test("(3) Tab into the column, Escape: the keyboard comes back to the same place
   const id = await tabToRegion(page);
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1200);
-  await page.focus(".wv-homecol-close");
-  await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab");
+  // by Tab, stop after stop, as a reader gets there
+  let inside = false;
+  for (let i = 0; i < 60 && !inside; i++) { await page.keyboard.press("Tab"); inside = await page.evaluate(() => !!document.activeElement.closest(".wv-homecol")); }
+  assert.equal(inside, true, "Tab reaches the open column");
   // the redraw a poll or a zoom brings: every button in the layer is a new node
   await page.evaluate(() => { const l = document.querySelector("#wv-placed-art-layer"); l.innerHTML = l.innerHTML; });
   await page.keyboard.press("Escape");
@@ -184,7 +197,7 @@ test("(3) Tab into the column, Escape: the keyboard comes back to the same place
 
 test("(4) [pin] a region's press is asked before the walk's Enter, so it can never confirm a walk", () => {
   const fn = SOURCE.slice(SOURCE.indexOf("const onViewerKeydown = "));
-  const door = fn.indexOf("selectMark(regionDoor)"), walk = fn.indexOf("confirmSelectedWalk()");
+  const door = fn.indexOf("pressRegionDoor(regionDoor)"), walk = fn.indexOf("confirmSelectedWalk()");
   assert.ok(door > 0 && walk > 0 && door < walk);
 });
 
@@ -285,9 +298,20 @@ test("(8) every region is one stop: the mounted sheet's own groups are no longer
     dead: document.querySelectorAll(".wv-minimap > svg g.region:is([role],[tabindex],[aria-label])").length,
     hits: [...document.querySelectorAll(h)].map((e) => e.getAttribute("data-id")),
   }), HIT);
-  assert.equal(r.groups, 2, "the sheet's groups are mounted, so the next line is about them");
+  assert.equal(r.groups, SHEET_REGIONS.length, "the sheet's groups are mounted, so the next line is about them");
   assert.equal(r.dead, 0, "none of them says it is a button");
   assert.equal(new Set(r.hits).size, r.hits.length, "and no place is hung twice");
+  // …counted as a keyboard counts them: Tab from the map to its first control stops once on each pictured place, and on nothing else of the map's
+  await page.evaluate(() => document.querySelector(".wv-minimap > svg").focus());
+  const stops = [];
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(() => { const a = document.activeElement; return a.closest(".wv-minimap > svg") ? a.getAttribute("data-id") ?? a.outerHTML.slice(0, 80) : null; });
+    if (at === null) break;
+    stops.push(at);
+  }
+  const hung = await page.evaluate((h) => [...document.querySelectorAll(h)].map((e) => e.getAttribute("data-id")), HIT);
+  assert.deepEqual([...stops].sort(), [...hung].sort(), "one Tab stop for each pictured place");
   await page.close();
 });
 
@@ -434,6 +458,11 @@ test("(15) a card's \"back\" is a button a key can press, and a step in or back 
   await page.waitForTimeout(400);
   assert.equal(await back.count(), 0, "Enter went back");
   assert.deepEqual(await on(), ["BUTTON", into], "and the keyboard is on the name it went in by");
+  await page.keyboard.press("Enter"); await page.waitForTimeout(400);
+  assert.deepEqual(await on(), ["BUTTON", "◂ back"]);
+  await page.keyboard.press("Space"); await page.waitForTimeout(400);
+  assert.equal(await back.count(), 0, "Space goes back too");
+  assert.deepEqual(await on(), ["BUTTON", into]);
   await page.close();
 });
 
@@ -516,5 +545,217 @@ test("(18) the office fails a step in: the keyboard is on the card's own name, n
   await page.keyboard.press("Enter");
   await page.waitForSelector(".wv-telling-pane .wv-expand .wv-err", { timeout: 5_000 });
   assert.equal(await onName(), true, "and the same the second time");
+  await page.close();
+});
+
+/** what the keyboard is on, and how much of it a reader can see: its box inside the pane, clear of a column that is showing */
+const sight = (page) => page.evaluate(() => {
+  const e = document.activeElement, col = document.querySelector(".wv-homecol"), p = document.querySelector(".wv-minimap").getBoundingClientRect();
+  const open = !col.hidden, showing = open && getComputedStyle(col).opacity !== "0", b = e.getBoundingClientRect(), inCol = col.contains(e);
+  const right = showing && !inCol ? col.getBoundingClientRect().left : p.right;
+  const w = Math.min(b.right, right) - Math.max(b.left, p.left), h = Math.min(b.bottom, p.bottom) - Math.max(b.top, p.top);
+  return { open, showing, inCol, onMap: !!e.closest(".wv-minimap") && !inCol, place: e.matches(".wv-far-art-hit") ? e.getAttribute("data-id") : null,
+    title: e.matches(".wv-homecol-title"), what: e.getAttribute("aria-label") ?? e.textContent.trim().slice(0, 40), body: e === document.body,
+    share: w > 0 && h > 0 ? (w * h) / (b.width * b.height) : 0 };
+});
+/** Tab (or Shift+Tab) `n` times with a column open: every stop, as a reader meets it */
+async function walk(page, key, n) {
+  const stops = [];
+  for (let i = 0; i < n; i++) { await page.keyboard.press(key); await page.waitForTimeout(60); const s = await sight(page); if (s.body) break; stops.push(s); }
+  return stops;
+}
+const pressFirstPlace = async (page) => { const id = await tabToRegion(page); await page.keyboard.press("Enter"); await page.waitForTimeout(900); return id; };
+
+for (const [width, height] of [[1440, 900], [1000, 900]]) {
+  test(`(19) ${width} wide, a column open: Tab and Shift+Tab never land where the column hides them`, async (t) => {
+    if (!chromium) return t.skip(unguarded);
+    const page = await openMap({ width, height });
+    await pressFirstPlace(page);
+    const on = await sight(page);
+    assert.deepEqual([on.showing, !!on.place, on.share], [true, true, 1], "the place just opened is not under its own column");
+    for (const [key, n] of [["Tab", 40], ["Shift+Tab", 60]]) {
+      const stops = await walk(page, key, n), map = stops.filter((s) => s.onMap);
+      assert.ok(map.filter((s) => s.place).length >= 5, `${key} met the places again`);
+      assert.deepEqual(map.filter((s) => s.place && s.share < 1).map((s) => [s.what, s.share]), [], `${key}: every place is whole beside the column`);
+      assert.deepEqual(map.filter((s) => !(s.share > 0)).map((s) => s.what), [], `${key}: and no control of the map's is under it`);
+      assert.ok(stops.every((s) => s.showing), "the column stayed where it was");
+    }
+    await page.close();
+  });
+}
+
+for (const [width, height] of [[390, 844], [820, 900]]) {
+  test(`(20) ${width} wide, where the column covers the map: a key's press goes to its name, and it stands aside while the keyboard is on the map`, async (t) => {
+    if (!chromium) return t.skip(unguarded);
+    const page = await openMap({ width, height });
+    const id = await pressFirstPlace(page);
+    let s = await sight(page);
+    assert.deepEqual([s.showing, s.title], [true, true], "the column is showing and the keyboard is on its name");
+    const words = await page.evaluate(() => document.querySelector(".wv-homecol").textContent);
+    const stops = await walk(page, "Shift+Tab", 60), map = stops.filter((x) => x.onMap);
+    assert.ok(map.some((x) => x.place) && map.some((x) => !x.place), "the places and the map's own controls were all met");
+    assert.deepEqual(map.filter((x) => x.showing || !(x.share > 0) || !x.open).map((x) => x.what), [], "on the map: nothing hidden, and the column still open");
+    assert.deepEqual(map.filter((x) => x.place && x.share < 1).map((x) => x.what), [], "every place is whole");
+    assert.deepEqual(stops.filter((x) => x.inCol && !x.showing).map((x) => x.what), [], "in the column: it is showing");
+    // forward again into the column: back as it was
+    for (let i = 0; i < 60 && !(s = await sight(page)).inCol; i++) await page.keyboard.press("Tab");
+    assert.deepEqual([s.inCol, s.showing], [true, true]);
+    assert.equal(await page.evaluate(() => document.querySelector(".wv-homecol").textContent), words, "the same page, unread from");
+    // on the same place while its column stands aside, a press brings it back: it does not put away what cannot be seen
+    assert.equal(await tabToRegion(page, id), id);
+    assert.equal((await sight(page)).showing, false);
+    await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+    s = await sight(page);
+    assert.deepEqual([s.open, s.showing, s.title], [true, true, true]);
+    // Escape in it: closed, and the keyboard is on the place, in sight
+    await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+    s = await sight(page);
+    assert.deepEqual([s.open, s.place, s.share], [false, id, 1]);
+    // Escape while it stands aside closes it too, and the next one opens showing
+    await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+    assert.equal(await tabToRegion(page, id), id);
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    assert.equal((await sight(page)).open, false);
+    assert.equal(await page.evaluate(() => document.querySelector(".is-homecol-aside") === null), true, "nothing is left standing aside for the next one");
+    await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+    s = await sight(page);
+    assert.deepEqual([s.showing, s.title], [true, true]);
+    await page.close();
+  });
+}
+
+test("(21) a resident with a phone: opening a place by key, held or pressed again, on its name or a link in it, sets nobody walking", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  const near = new Set(townRegionMarks(SERVED.marks).filter(isWalkableTarget).map((m) => m.id));
+  for (const [width, height] of [[390, 844], [1400, 900]]) {
+    const page = await openMap({ resident: true, width, height });
+    const id = (await page.evaluate((h) => [...document.querySelectorAll(h)].map((e) => e.getAttribute("data-id")), HIT)).find((i) => near.has(i));
+    assert.equal(await tabToRegion(page, id), id);
+    await page.keyboard.down("Enter"); await page.waitForTimeout(500);
+    await page.keyboard.down("Enter"); await page.keyboard.down("Enter"); await page.keyboard.up("Enter");
+    await page.waitForTimeout(500);
+    assert.equal((await sight(page)).showing, true, "held, it opened and stayed");
+    assert.equal(await walkWaiting(page), true, "and a walk is drawn, so the next lines are about it");
+    if (width === 390) {
+      assert.equal((await sight(page)).title, true);
+      await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+    }
+    // a link in the column: its Enter is the link's
+    const link = await page.evaluate(() => {
+      const c = document.querySelector(".wv-homecol-scroll") ?? document.querySelector(".wv-homecol"), a = document.createElement("a");
+      a.href = "#rig"; a.textContent = "a link in the prose"; a.onclick = (e) => { e.preventDefault(); window.__followed = true; }; c.append(a); a.focus(); return document.activeElement === a;
+    });
+    assert.ok(link);
+    await page.keyboard.press("Enter"); await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => window.__followed === true), true, "the link was followed");
+    assert.deepEqual(page.walks, [], "and nobody set out");
+    await page.close();
+  }
+});
+
+test("(22) a finger and a mouse see no difference: the column a tap or a click opens is showing, and keeps the focus where it was", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  for (const opts of [{ touch: true, width: 390, height: 844 }, { width: 700, height: 844 }]) {
+    const page = await openMap(opts);
+    const ids = await page.evaluate((h) => [...document.querySelectorAll(h)].map((e) => e.getAttribute("data-id")), HIT);
+    let at = null;
+    for (const i of ids) if ((at = await clearPoint(page, i)) && at.y > 200) break;
+    assert.ok(at);
+    const view = (await seen(page)).view;
+    if (opts.touch) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y);
+    await page.waitForTimeout(1000);
+    const s = await sight(page);
+    assert.deepEqual([s.open, s.showing, s.title], [true, true, false]);
+    assert.equal((await seen(page)).view, view, "and the map did not move");
+    await page.close();
+  }
+});
+
+test("(23) a place partly out of the pane is brought whole, by what is missing and no more", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  const page = await openMap();
+  const id = await tabToRegion(page);
+  // dragged until two thirds of it are out over the left edge, then reached again by key
+  const box = await page.evaluate(() => { const b = document.activeElement.getBoundingClientRect(), p = document.querySelector(".wv-minimap").getBoundingClientRect(); return { by: b.left - p.left + b.width * 0.66, right: p.right }; });
+  await page.mouse.move(box.right - 60, 700); await page.mouse.down(); await page.mouse.move(box.right - 60 - box.by / 2, 700, { steps: 6 }); await page.mouse.move(box.right - 60 - box.by, 700, { steps: 6 }); await page.mouse.up();
+  await page.waitForTimeout(900);
+  const share = await page.evaluate((i) => { const b = document.querySelector(`.wv-far-art-hit[data-id="${CSS.escape(i)}"]`).getBoundingClientRect(), p = document.querySelector(".wv-minimap").getBoundingClientRect(); return (b.right - p.left) / b.width; }, id);
+  assert.ok(share > 0.1 && share < 0.7, `some of it is in the pane and some is not: ${share}`);
+  assert.equal(await tabToRegion(page, id), id);
+  await page.waitForTimeout(300);
+  const s = await sight(page);
+  assert.deepEqual([s.place, s.share], [id, 1]);
+  const gap = await page.evaluate(() => { const b = document.activeElement.getBoundingClientRect(), p = document.querySelector(".wv-minimap").getBoundingClientRect(); return Math.min(b.left - p.left, p.right - b.right, b.top - p.top, p.bottom - b.bottom); });
+  assert.ok(gap >= 11, `with room for its ring: ${gap}`);
+  await page.close();
+});
+
+test("(24) a place whose picture is part faded wears its ring whole, over a picture still as faded as it was", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  const page = await openMap();
+  await tabToRegion(page);
+  const r = await page.evaluate(() => {
+    const e = document.activeElement, art = e.parentElement, fade = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    fade.setAttribute("class", "wv-art-fade"); fade.setAttribute("opacity", "0.5"); fade.setAttribute("style", "--art:0.5");
+    art.replaceWith(fade); fade.append(art); e.focus();
+    const on = [getComputedStyle(fade).opacity, getComputedStyle(art.querySelector("image")).opacity];
+    e.blur();
+    return { on, off: [getComputedStyle(fade).opacity, getComputedStyle(art.querySelector("image")).opacity], shown: e.matches(":focus-visible") };
+  });
+  assert.deepEqual(r.on, ["1", "0.5"]);
+  assert.deepEqual(r.off, ["0.5", "1"]);
+  assert.match(SOURCE, /class="wv-art-fade" opacity="\$\{a\}" style="--art:\$\{a\}"/, "and the page writes the share for that rule to read");
+  await page.close();
+});
+
+test("(25) the page zoomed to 200% with the keyboard on a place and its column open: the place is still in sight", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  const page = await openMap({ width: 1440, height: 900 });
+  const id = await pressFirstPlace(page);
+  for (const [w, h] of [[720, 450], [1440, 900]]) {   // a page zoom is a smaller window in CSS pixels
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(900);
+    const s = await sight(page);
+    assert.deepEqual([s.open, s.showing, s.place], [true, w === 1440, id], `${w} wide`);
+    assert.ok(s.share > (w === 1440 ? 0.99 : 0.5), `${w} wide: ${s.share}`);
+  }
+  await page.close();
+});
+
+test("(26) with the Filters panel open, no place the keyboard reaches is under it", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const page = await openMap({ width, height });
+    await page.evaluate(() => document.querySelector(".wv-filters-open").focus());
+    await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+    const panel = () => page.evaluate(() => { const b = document.querySelector(".wv-dpanel")?.getBoundingClientRect(); return b && b.width > 0 ? { l: b.left, r: b.right, t: b.top, b: b.bottom } : null; });
+    assert.ok(await panel(), "the panel is open");
+    await tabToRegion(page);
+    let met = 0;
+    for (let i = 0; i < 12; i++) {
+      const s = await sight(page);
+      if (!s.place) break;
+      met++;
+      const p = await panel(), b = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      assert.ok(p, "it stays open");
+      assert.ok(b.r <= p.l || b.l >= p.r || b.b <= p.t || b.t >= p.b, `${width}: ${s.what} is clear of the panel`);
+      assert.equal(s.share, 1);
+      await page.keyboard.press("Tab"); await page.waitForTimeout(80);
+    }
+    assert.ok(met >= 5, `${met} places met`);
+    await page.close();
+  }
+});
+
+test("(27) a press with no pointer on a phone: the column's name has the keyboard, and closing gives it to the place", async (t) => {
+  if (!chromium) return t.skip(unguarded);
+  const page = await openMap({ width: 390, height: 844 });
+  const id = await page.evaluate((h) => { const e = document.querySelector(h); e.dispatchEvent(new PointerEvent("click", { bubbles: true, cancelable: true })); return e.getAttribute("data-id"); }, HIT);
+  await page.waitForTimeout(700);
+  let s = await sight(page);
+  assert.deepEqual([s.showing, s.title], [true, true]);
+  await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+  s = await sight(page);
+  assert.deepEqual([s.open, s.place], [false, id]);
   await page.close();
 });

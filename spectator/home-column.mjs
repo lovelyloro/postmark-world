@@ -1257,6 +1257,8 @@ export const HOME_COLUMN_CSS = `
   background:rgba(13,15,19,.975); border-left:1px solid var(--line);
   box-shadow:-10px 0 34px rgba(0,0,0,.55); }
 .wv-homecol[hidden] { display:none; }
+/* where it covers the map (viewer.mjs columnBeside), while the keyboard is on the map it stands aside: unseen, still there to Tab into */
+.wv-minimap.is-homecol-aside > .wv-homecol { opacity:0; pointer-events:none; }
 .wv-homecol-nav { position:sticky; top:0; z-index:2; flex:none; display:flex; align-items:center; gap:8px;
   padding:9px 11px 8px 13px; border-bottom:1px solid var(--line); background:rgba(13,15,19,.985); }
 .wv-homecol-kicker { color:var(--green); font-family:var(--mono); font-size:.68rem;
@@ -1402,7 +1404,7 @@ export const HOME_COLUMN_CSS = `
 .wv-homecol-all { display:inline-block; margin-top:1.2rem; color:var(--amber); font-size:.8rem; text-decoration:none; border-bottom:1px solid transparent; }
 .wv-homecol-all:hover, .wv-homecol-all:focus-visible { color:var(--paper); border-bottom-color:var(--paper); }
 @media (min-width:820px) {
-  .wv-minimap.has-homecol .wv-mapctl { right:calc(var(--wv-homecol-w, min(26rem, 92%)) + 10px); }
+  .wv-minimap.has-homecol:not(.is-homecol-aside) .wv-mapctl { right:calc(var(--wv-homecol-w, min(26rem, 92%)) + 10px); }
   .wv-minimap.has-homecol .wv-walkdesk { right:calc(var(--wv-homecol-w, min(26rem, 92%)) + 10px); }
 }
 ${READER_CSS}${SAY_REPLY_CSS}`;

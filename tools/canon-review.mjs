@@ -52,9 +52,9 @@ export function canonVerdict(files, reviews, headSha, approvers = APPROVERS, { c
   if (!canon.length) return { ok: false, why: `${cut} Darko or Wright reads it, approves its last commit and runs this check again; splitting it into smaller pull requests works too.` };
   return {
     ok: false,
-    why: `this PR touches canon (${canon.slice(0, 5).join(", ")}${canon.length > 5 ? `, +${canon.length - 5}` : ""}), which merges only after Darko's look, recorded as an approval at its head ${headSha.slice(0, 8)}` +
-      (stale ? ` (${stale.user.login}'s approval is of ${String(stale.commit_id).slice(0, 8)}, an older head)` : "") +
-      `; once approved, re-run this check${unlisted ? `. ${cut}` : ""}`,
+    why: `This pull request changes ${canon.length === 1 ? "a page that needs" : "pages that need"} Darko's or Wright's approval: ${canon.slice(0, 5).join(", ")}${canon.length > 5 ? `, and ${count(canon.length - 5)} more` : ""}. One of them reads its last commit, approves it and runs this check again.` +
+      (stale ? ` The approval by ${stale.user.login} is of an earlier commit, ${String(stale.commit_id).slice(0, 8)}; the last one is ${headSha.slice(0, 8)}.` : "") +
+      (unlisted ? ` ${cut}` : ""),
   };
 }
 

@@ -28,8 +28,9 @@ test("what counts as canon: the postmark-node class tree and the gate's own file
 test("World#366's shape: a class grant with no approval from Darko or Wright is held, and the reason names the file", () => {
   const v = canonVerdict([RESIDENT_CLASS], [review("bevel-starforge[bot]", "APPROVED"), review("truey-starforge[bot]", "APPROVED")], HEAD);
   assert.equal(v.ok, false);
-  assert.match(v.why, /touches canon \(WORLD\/marks\/.*entity\/resident\/mark\.md\)/);
-  assert.match(v.why, /Darko's look, recorded as an approval at its head 2d98c3be/);
+  assert.equal(v.why, `This pull request changes a page that needs Darko's or Wright's approval: ${RESIDENT_CLASS}. One of them reads its last commit, approves it and runs this check again.`);
+  const many = canonVerdict(Array.from({ length: 7 }, (_, i) => `LOGOS/page-${i}.md`), [], HEAD).why;
+  assert.match(many, /changes pages that need Darko's or Wright's approval: LOGOS\/page-0\.md, .*LOGOS\/page-4\.md, and 2 more\. One of them/);
 });
 
 test("Darko's approval at the head lets it pass", () => {
@@ -41,7 +42,7 @@ test("Wright's approval at the head records Darko's look and passes; at an older
   assert.equal(canonVerdict([RESIDENT_CLASS], [review("wright-starforge", "APPROVED")], HEAD).ok, true);
   const v = canonVerdict([RESIDENT_CLASS], [review("wright-starforge", "APPROVED", OLD)], HEAD);
   assert.equal(v.ok, false);
-  assert.match(v.why, /wright-starforge's approval is of 1111aaaa, an older head/);
+  assert.match(v.why, /The approval by wright-starforge is of an earlier commit, 1111aaaa; the last one is 2d98c3be\./);
 });
 
 test("a lead's or another app's approval never counts", () => {
@@ -51,7 +52,7 @@ test("a lead's or another app's approval never counts", () => {
 test("an approval of an older head doesn't count, and says so", () => {
   const v = canonVerdict([RESIDENT_CLASS], [review("keeminlee", "APPROVED", OLD)], HEAD);
   assert.equal(v.ok, false);
-  assert.match(v.why, /approval is of 1111aaaa, an older head/);
+  assert.match(v.why, /The approval by keeminlee is of an earlier commit, 1111aaaa; the last one is 2d98c3be\./);
 });
 
 test("only an approver's latest decision counts; a comment doesn't replace it", () => {
@@ -95,7 +96,7 @@ test("CORE-405: the World's law pages count as canon, and only an approval at th
   for (const p of ["docs/LOGOS/edit-law.md", "LOGOS.md", "tools/logos-graph.mjs"]) assert.equal(isCanon(p), false, `${p} is not a law page`);
   const none = canonVerdict([LAW, "tools/marks-fold.mjs"], [], HEAD);
   assert.equal(none.ok, false);
-  assert.match(none.why, /touches canon \(LOGOS\/edit-law\.md\)/, "the reason names the page");
+  assert.match(none.why, /approval: LOGOS\/edit-law\.md\. One of them/, "the reason names the page");
   assert.equal(canonVerdict([LAW], [review("wright-starforge", "APPROVED", OLD)], HEAD).ok, false, "an approval of an older commit doesn't count");
   assert.equal(canonVerdict([LAW], [review("bevel-starforge[bot]", "APPROVED")], HEAD).ok, false, "a lead's doesn't either");
   assert.equal(canonVerdict([LAW], [review("wright-starforge", "APPROVED")], HEAD).ok, true);
@@ -144,7 +145,7 @@ test("CORE-405: a pull request whose files GitHub doesn't list in full waits for
   assert.equal(approved.code, 0, approved.out);
   // with a canon page among the listed ones, the reason names both
   const both = runCheck({ files: [files("LOGOS/edit-law.md")], pr: [prAt(HEAD, 3001)], reviews: [[]] });
-  assert.match(both.out, /touches canon \(LOGOS\/edit-law\.md\).*once approved, re-run this check\. This pull request changes 3,001 files and GitHub lists only 1 of them/);
+  assert.match(both.out, /approval: LOGOS\/edit-law\.md\. One of them .* again\. This pull request changes 3,001 files and GitHub lists only 1 of them/);
 });
 
 test("CORE-405: ordinary pull requests pass as before: a resident's, and a train that takes main with every file listed", () => {

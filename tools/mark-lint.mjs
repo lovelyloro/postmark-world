@@ -887,8 +887,12 @@ const parentOf = (rec) => (rec._parentMarkId ? byId.get(rec._parentMarkId) : nul
     // reading it was never part of. Verified rather than assumed: a naming mark
     // filed at `WORLD/marks/<by>/<slug>/` bounces on §4 as "a top-level naming
     // mark must declare parent: terrain:<id>", so the two rules cannot both bind
-    // it. ⚠ THIS IS THE GATE'S READING of a sentence the freeze states without
-    // this qualification, and it is flagged for the founder rather than buried.
+    // it. The freeze says so itself: LOGOS/state-and-time.md § The freeze, "It
+    // binds the marks that stand on ground" (World #596, POS-1874), which also
+    // files a new note on another household's mark under its maker's name, then
+    // its title, always (Darko, 2026-12-26: "yeah always"). Before that
+    // paragraph this was the gate's reading of a sentence the freeze states
+    // without the qualification, flagged for the founder rather than buried.
     const stands = standingOfRecord(rec);
     if (stands !== "sited" && stands !== "parcel") continue;
     //

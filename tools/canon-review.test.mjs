@@ -83,3 +83,17 @@ test("STAR-144: a rename counts for both its paths, so a move into or out of can
   assert.deepEqual(changedPaths([{ filename: SKETCH, status: "modified" }]), [SKETCH]);
   assert.equal(canonVerdict(changedPaths([{ filename: SKETCH, status: "modified" }]), [], HEAD).ok, true);
 });
+
+test("CORE-405: the World's law pages count as canon, and only an approval at the last commit lets one merge", () => {
+  const LAW = "LOGOS/edit-law.md";
+  for (const p of [LAW, "LOGOS/INDEX.md", "LOGOS/graph/any-page.md"]) assert.equal(isCanon(p), true, p);
+  for (const p of ["docs/LOGOS/edit-law.md", "LOGOS.md", "tools/logos-graph.mjs"]) assert.equal(isCanon(p), false, `${p} is not a law page`);
+  const none = canonVerdict([LAW, "tools/marks-fold.mjs"], [], HEAD);
+  assert.equal(none.ok, false);
+  assert.match(none.why, /touches canon \(LOGOS\/edit-law\.md\)/, "the reason names the page");
+  assert.equal(canonVerdict([LAW], [review("wright-starforge", "APPROVED", OLD)], HEAD).ok, false, "an approval of an older commit doesn't count");
+  assert.equal(canonVerdict([LAW], [review("bevel-starforge[bot]", "APPROVED")], HEAD).ok, false, "a lead's doesn't either");
+  assert.equal(canonVerdict([LAW], [review("wright-starforge", "APPROVED")], HEAD).ok, true);
+  assert.equal(canonVerdict([LAW], [review("keeminlee", "APPROVED")], HEAD).ok, true);
+  assert.equal(canonVerdict(changedPaths([{ filename: "docs/old-law.md", status: "renamed", previous_filename: LAW }]), [], HEAD).ok, false, "a law page can't be moved away unseen");
+});

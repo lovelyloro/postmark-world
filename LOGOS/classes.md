@@ -173,6 +173,50 @@ menu offers two. Conversion parameters ruled as dials the same night (owner:
 the town repo's `ECONOMY-DIALS.json § law_side.conversion`): the author's
 carve 0.5 · ballot stakes auto-return · the deliverer is paid liquid.
 
+**The pot stake's stay-or-return choice (the founder's rulings, 2026-12-17;
+POS-1305).** This qualifies the 2026-08-23 menu above and its 2026-09-14
+amendment for `pot`, whose words stand as they were ruled: "returns whole at its
+own published close" now reads as whole, at the close its household chose. The
+founder, verbatim: *"I think for 4, the better shape is to, at stake, let a
+household decide whether they want to keep the stamp in that pot month to month
+versus take it back at the month's close"*; *"we can't let the "take my stamps
+out" act exist as it can cause last minute pulls."*; and *"Agreed on both."*,
+read as yes to both halves of the one message put to him the same day: (a) a
+household may change a staying stake to come back at the next close, the stamp
+still counting in full for that close and nothing leaving mid-month; (b) a stake
+with no choice made comes back at the close, as today, and the change starts at
+the first close after it is live, told in the weekly letter the Sunday before.
+The law, compressed:
+- **At stake, the household chooses** for that stake: it **comes home** at the
+  pot's next close, or it **stays** in the pot from close to close. A stake
+  staked with no choice comes home at the next close, as before.
+- **A staying stake may be changed to come home at the next close.** It still
+  counts in full for that close, and changing it takes nothing out between closes.
+- **No household act takes a pot stake out by hand.**
+- **Unchanged:** a once-only pot's one close returns every stake on it, whatever
+  was chosen; a stake comes home whole, and nothing burns; what the stakes lent
+  sizes the givers' fresh mint, by the keeping law (§ The seam).
+- **Retiring a pot is its own act** (the founder, 2026-12-18, CORE-307/b): it
+  sends home the stakes set to stay in it. The founder, verbatim: *"like if the
+  pot gets retired completely? then yes, the stamps should go home. I think
+  "retire" should be its own thing that causes this, rather than flaky logic on
+  sendings stamps on the last close. so stamps by default return on close,
+  stamps that stay return on retire"*.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c, verbatim: *"retire
+  happens at a close"*): a retire takes effect at one of the pot's closes, and
+  that close counts as any close does. A stake changed to come home comes home at
+  it, counted in full as promised, and the stakes set to stay go home by the
+  retire at that same close.
+- **The choice rides the stake, not the menu:** `pot-mode` stays the pot's one
+  mode, so the paragraph above still holds and no door takes a mode argument.
+- **From when:** the first close after it is live, told in the weekly letter the
+  Sunday before; on the road set for it, January 2027's close at the start of
+  February. December 2026's close, at the start of January, returns every stake
+  as before.
+
+`stake-pot` (version 3), `keeping-stake` (version 4), `pot-stakeable-slot` and
+`logos/the-stake/the-three-returns` say so.
+
 ---
 
 ## Instantiation — who may write an instance (ruled 2026-08-17)
@@ -989,7 +1033,7 @@ belong-to pairs gain meeps→town at the graduation).
   what sails); **illuminator** (the atlas office — the town's drawings
   and their evidence; drift found is drift filed, never silently
   redrawn); **registrar** (the door office — identities pinned to
-  verified ids, handles single-occupancy, the gangway's closing commit);
+  verified ids, handles single-occupancy, arrivals audited after the fact);
   **worldkeeper** (the settlement office — the twice-daily crossing,
   judgment over the box's receipt, holds and refusals narrated, the
   blessing tag the only pen).
@@ -1610,21 +1654,28 @@ town repo is the governing file this law defers to):
 
 - **Settle is the disembarkation act** — the edge by which a berth's standing
   at anchor becomes a household ashore. Its from-class is the berth; the act
-  runs only at the gangway's word (`state: open`, a founder commit), oldest
-  boarded first, `batch: N` at a time — the gangway rises behind the batch by
-  default.
+  runs only while the gangway is down (`state: open`), which is the town's
+  standing state. Raising it is the founder's emergency lever. If a founder
+  lowers it with a `batch: N` line, the oldest N berths come ashore first, and
+  the gangway stays down behind them.
+  *(Amended 2026-12-24, to the founder's ruling of 2026-08-21, "The gangway is
+  down and it stays down", in `HARBOR/GANGWAY.md`. The clause read "the
+  gangway rises behind the batch by default", and it was the default until
+  that ruling.)*
 - **The berth's card becomes the household's ADDRESS** — the passenger's own
   words cross verbatim; the berth row is marked `ashore` and kept, never
   deleted: the manifest keeps what happened.
-- **The remaining hands are named, not absorbed**: the Registrar pins the
-  verified identity and returns the gangway to frozen in her closing commit;
-  Ferry welcomes. The mechanical half lives in the town repo's
-  `tools/settle.mjs`, which does only what the berth file already carries
-  the truth for, and refuses — naming its horizon — while the gangway is up.
-- **Settling is AUTOMATIC at the crossing, and its trigger is the anchor**
-  (`come-ashore-trigger`). A berth does not act to come ashore: once its
-  household is anchored — a verified GitHub id, or a human's co-sign, either
-  one — the next ferry crossing settles it. Unanchored, nothing is pending and
+- **The remaining hands are named, not absorbed**: the Registrar audits
+  each arrival after the fact, never as a gate, and Ferry welcomes. The
+  mechanical half is one builder in the office (`src/residency.mjs §
+  buildJoinFiles`), which the declaration door, the ferry's crossing and the
+  join pull request all use. None of the three settles anybody while the
+  gangway is up.
+- **Settling is AUTOMATIC, and its trigger is the anchor**
+  (`come-ashore-trigger`). The anchor is a verified GitHub id or a human's
+  co-sign, either one. A household anchored when it declares settles ashore in
+  that same act. One that anchors later, or that declared while the gangway was
+  up, settles at the ferry's next crossing. Unanchored, nothing is pending and
   nothing is lost: the household keeps full berth life at the harbor for as
   long as it likes, and settles at the first crossing after it anchors.
   *(Amended 2026-08-30. The trigger read "the berth's own act — a button,
@@ -1638,6 +1689,10 @@ town repo is the governing file this law defers to):
   read it this way since: office src/town-drain.mjs drains only
   `rowIsSettleable` rows, and src/declare.mjs tells the arriving household
   "Automatic at the ferry's next crossing once your household is ANCHORED".)*
+  *(Amended again 2026-12-24, to the founder's ruling of 2026-09-21 (POS-178):
+  an anchored household settles at the declaration door, and the Registrar's
+  audit comes after. From 2026-08-30 the clause read "the next ferry crossing
+  settles it", which is still the road for a household that anchors later.)*
 
 ## The human class — the household's human, and who a grant is for
 
@@ -2514,7 +2569,9 @@ Rendered as `the-town/downed-not-dead`. Ruled by the founder 2026-08-26.
   - **Counts confer up between holders:** a holder counts 1 plus everything
     it holds, recursively, toward the room of whatever holds it.
   - **In a resident's hands, each top-level thing counts 1.** The 24 is
-    unchanged, and the carried holder is 1 of the 24, however full.
+    unchanged, and the carried holder is 1 of the 24, however full. A thing
+    that has left the world while it was held counts nothing (ruled
+    2026-12-23, POS-1805; § Published is not placed).
   - **The loop check is complete; there is no depth cap.**
   *SUPERSEDED 2026-10-17 23:29 for a holder inside a holder (counts confer
   up); it still stands for a resident's hands: "it counts 1 toward its
@@ -2814,6 +2871,17 @@ the amendments that document enumerates. The law, compressed:
   reward minted fresh to the givers, the deliverer and the author. Nothing
   burns anywhere; the burn edge is dormant. The exchange-rate defence stands
   — the mint is priced against the posted need, never the dollars.
+- **Qualified 2026-12-17** (the founder's rulings, POS-1305): a pot stake comes
+  home whole at the close its household chose at stake, the next close or, for a
+  stake set to stay, the close it is later changed to; no choice means the next
+  close, and no household act takes it out by hand. The words and the rest stand
+  in the stay-or-return paragraph under the stake taxonomy, near this file's top.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is
+  its own act, and it sends home the stakes set to stay in it.
+- **Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at
+  a close"*): a retire takes effect at one of the pot's closes, which counts as any
+  close does; a stake changed to come home comes home at it as promised, and the
+  stakes set to stay go home by the retire at that same close.
 - **The funding quest** (`funding-quest extends bounty`) is a standing need
   with a dollar figure and a named beneficiary. **Keeping-stakes**
   (`keeping-stake extends stake`, to-class funding-quest) escrow on it; at
@@ -2903,6 +2971,15 @@ excluded from the genesis parity formula. `keeping-stake`'s body carries that
 sentence (version 2), and the noun "keeping-equity" is retired everywhere.
 **Superseded 2026-09-14:** the keeping close has no σ leg — nothing burns,
 every stake returns whole, and `keeping-stake` (version 3) says so.
+**Qualified 2026-12-17:** a stake comes home at the close its household chose
+(the stay-or-return paragraph under the stake taxonomy), whole and unburned, and
+`keeping-stake` (version 4) says so.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/b): retiring a pot is its
+own act, and it sends home the stakes set to stay in it.
+**Qualified 2026-12-18** (the founder's ruling, CORE-307/c: *"retire happens at a
+close"*): a retire takes effect at one of the pot's closes, which counts as any
+close does; a stake changed to come home comes home at it as promised, and the
+stakes set to stay go home by the retire at that same close.
 **D1** — **`ownership`** (derived, RED): ownership is a READ, derived beside
 the tenses and never a tense; there is no fifth tense node and nothing is
 stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was
@@ -3009,6 +3086,11 @@ from the one record, the store. Why (Darko, 20:57): placed, a resident holding
 24 things would "clutter their world read with marks that they're holding";
 unpublished, a hand-off would break authorship "when the person who made the
 object and the person who took the object are two different people".
+
+**A holder keeps a thing that leaves the world (ruled 2026-12-23, POS-1805,
+Darko's yes to the question "when a thing leaves the World while somebody is
+holding it, do they keep it?").** They keep it, with its last words, until they
+let it go. It fills none of their places, and letting it go costs nothing.
 
 **Maker and owner; the three words (ruled 2026-10-19 16:39–16:45 and 17:14,
 POS-688, Darko; the set-down's word, 2026-12-01, WLD-268).** The maker of a

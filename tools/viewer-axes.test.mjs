@@ -25,6 +25,8 @@ import {
   markCellTitle,
   markGeometryIntersectsViewport,
   markImageURL,
+  markImagePath,
+  SHELF_ROUTE,
   MARKER_MAX_GROWTH,
   markerScale,
   MARK_SNAP_RADIUS_PX,
@@ -633,7 +635,11 @@ test("the picture mounts on nodes — the URL never becomes markup", () => {
     "no anchor is created — a click falls through to the cell underneath");
   assert.equal(image.listeners.click, undefined,
     "no click handler on the picture: the cell's own handler is the only one");
-  assert.equal(image.src, SHELF_URL);
+  // ONE ADDRESS PER PICTURE (POS-1930): the card asks for the page's own /shelf/
+  // path, the address the drawn art asks for, never the media host a second time.
+  // ⚑ THE FLIP: hand the absolute url back to `img.src` and this reds.
+  assert.equal(image.src, markImagePath({ image: SHELF_URL }));
+  assert.ok(image.src.startsWith(SHELF_ROUTE) && !/^https?:/.test(image.src), "a same-origin /shelf/ path, not the media host");
   assert.equal(image.loading, "lazy");
   assert.equal(image.decoding, "async");
   assert.equal(image.alt, body, "the mark's words are what its picture is of");

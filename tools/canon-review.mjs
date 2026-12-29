@@ -5,6 +5,7 @@
 // head that will merge: his own, or Wright's, which Wright gives only after Darko's word (SHIPPING § 1 has his look as
 // a word, and Wright merges after it; Wright's fit note on World#367, 11-05 09:49Z). lane.yml sends canon to ordinary review instead of the resident lane;
 // this check is the gate that replaces the lane's refusal, so canon never becomes easier to touch than the lane was.
+// The World's law pages, LOGOS/, count as canon in the same way (CORE-405, Darko 2026-12-28).
 // The gate's own files (this script, its workflow and lane.yml) count as canon too, so weakening the gate needs the
 // same review.
 //
@@ -18,7 +19,7 @@ import { pathToFileURL } from "node:url";
 
 // Darko (keeminlee), and Wright (wright-starforge) recording Darko's look once given. Not a list of founders.
 export const APPROVERS = ["keeminlee", "wright-starforge"];
-export const CANON = /^WORLD\/marks\/.+\/postmark-node\//;
+export const CANON = /^(?:WORLD\/marks\/.+\/postmark-node|LOGOS)\//;
 export const GATE_FILES = new Set([".github/workflows/canon-review.yml", ".github/workflows/lane.yml", "tools/canon-review.mjs"]);
 
 export const isCanon = (path) => CANON.test(path) || GATE_FILES.has(path);

@@ -1,7 +1,12 @@
 // canon-review.test.mjs — WLD-159: a PR touching canon waits for Darko's look, recorded as an approval at its head (his, or Wright's recording it).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonVerdict, changedPaths, isCanon } from "./canon-review.mjs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { canonVerdict, changedPaths, isCanon, listCheck, settledList } from "./canon-review.mjs";
 
 const HEAD = "2d98c3be".padEnd(40, "0");
 const OLD = "1111aaaa".padEnd(40, "0");
@@ -96,4 +101,68 @@ test("CORE-405: the World's law pages count as canon, and only an approval at th
   assert.equal(canonVerdict([LAW], [review("wright-starforge", "APPROVED")], HEAD).ok, true);
   assert.equal(canonVerdict([LAW], [review("keeminlee", "APPROVED")], HEAD).ok, true);
   assert.equal(canonVerdict(changedPaths([{ filename: "docs/old-law.md", status: "renamed", previous_filename: LAW }]), [], HEAD).ok, false, "a law page can't be moved away unseen");
+});
+
+// ── the script itself, run as the workflow runs it, with GitHub's answers invented ──
+/** Runs tools/canon-review.mjs with `gh api` answered from `github`: { files, pr, reviews }, each an array of successive answers. */
+function runCheck(github, headSha = HEAD) {
+  const dir = mkdtempSync(join(tmpdir(), "canon-review-"));
+  try {
+    const preload = join(dir, "gh.mjs");
+    writeFileSync(preload, `import cp from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+const github = ${JSON.stringify(github)}, asked = {};
+cp.execFileSync = (cmd, args) => {
+  const path = args.at(-1), kind = /\\/files\\?/.test(path) ? "files" : /\\/reviews\\?/.test(path) ? "reviews" : /\\/pulls\\/7$/.test(path) ? "pr" : null;
+  if (cmd !== "gh" || !kind) throw new Error("an unexpected call: " + cmd + " " + args.join(" "));
+  const answers = github[kind], n = asked[kind] = (asked[kind] ?? 0) + 1;
+  return JSON.stringify([answers[Math.min(n, answers.length) - 1]]);
+};
+syncBuiltinESMExports();
+`);
+    const r = spawnSync(process.execPath, ["--import", pathToFileURL(preload).href, join(dirname(fileURLToPath(import.meta.url)), "canon-review.mjs")],
+      { encoding: "utf8", env: { ...process.env, REPO: "town/world", PR: "7", HEAD_SHA: headSha, CANON_REVIEW_WAIT_MS: "0" } });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+const files = (...names) => names.map((filename) => ({ filename, status: "modified" }));
+const prAt = (sha, changed_files) => ({ head: { sha }, changed_files });
+
+test("CORE-405: a pull request whose files GitHub doesn't list in full waits for an approval at its last commit, and says what to do", () => {
+  const some = files(SKETCH, "NOTES/keeminlee.md");
+  assert.deepEqual(listCheck(some, prAt(HEAD, 2), HEAD), { unlisted: 0 });
+  assert.deepEqual(listCheck(some, prAt(HEAD, 5403), HEAD), { unlisted: 5401 });
+  assert.throws(() => listCheck(some, { head: { sha: HEAD } }, HEAD), /how many files/, "no count is never read as a whole list");
+
+  const held = runCheck({ files: [some], pr: [prAt(HEAD, 5403)], reviews: [[]] });
+  assert.equal(held.code, 1, held.out);
+  assert.match(held.out, /held: GitHub didn't list 5401 of the files this PR changes/);
+  assert.match(held.out, /Split it into smaller pull requests, or it merges only after Darko's look, recorded as an approval at its head 2d98c3be/);
+  const older = runCheck({ files: [some], pr: [prAt(HEAD, 5403)], reviews: [[review("wright-starforge", "APPROVED", OLD)]] });
+  assert.equal(older.code, 1, "an approval of an older commit doesn't let it through");
+  const approved = runCheck({ files: [some], pr: [prAt(HEAD, 5403)], reviews: [[review("wright-starforge", "APPROVED")]] });
+  assert.equal(approved.code, 0, approved.out);
+  // with a canon page among the listed ones, the reason names both
+  const both = runCheck({ files: [files("LOGOS/edit-law.md")], pr: [prAt(HEAD, 3001)], reviews: [[]] });
+  assert.match(both.out, /touches canon \(LOGOS\/edit-law\.md\), and GitHub didn't list 3000/);
+});
+
+test("CORE-405: ordinary pull requests pass as before: a resident's, and a train that takes main with every file listed", () => {
+  const resident = runCheck({ files: [files(SKETCH)], pr: [prAt(HEAD, 1)], reviews: [[]] });
+  assert.equal(resident.code, 0, resident.out);
+  assert.match(resident.out, /ok: no canon in this PR/);
+  const train = files(...Array.from({ length: 2518 }, (_, i) => `STATE/log/${i}.md`));
+  assert.equal(runCheck({ files: [train], pr: [prAt(HEAD, 2518)], reviews: [[]] }).code, 0);
+});
+
+test("CORE-405: the list has to be of the commit judged: a moved pull request holds, and GitHub's late answer after a push doesn't", async () => {
+  const moved = runCheck({ files: [files(SKETCH)], pr: [prAt(OLD, 1)], reviews: [[]] });
+  assert.equal(moved.code, 1, moved.out);
+  assert.match(moved.out, /moved on from 2d98c3be to 1111aaaa; the newer commit's own check answers for it/);
+  // the first answers are still the commit before; the next ones are right
+  const late = runCheck({ files: [files(SKETCH, "NOTES/a.md"), files(SKETCH)], pr: [prAt(OLD, 2), prAt(HEAD, 3), prAt(HEAD, 1)], reviews: [[]] });
+  assert.equal(late.code, 0, late.out);
+  let reads = 0;
+  await settledList(() => { reads++; return { listed: files(SKETCH), pr: prAt(HEAD, 9) }; }, HEAD, { waitMs: 0 });
+  assert.equal(reads, 4, "it stops after four reads");
 });

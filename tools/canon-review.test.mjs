@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -298,4 +298,16 @@ test("CORE-405: the arrival is asked for only when there is an approval to judge
   // no activity answers here: asking for them would end the run with an error
   assert.match(runCheck({ files: [files(SKETCH)], pr: [prAt(HEAD, 1)], reviews: [[review("keeminlee", "APPROVED")]] }).out, /ok: no canon in this PR/);
   assert.match(runCheck({ files: [files("LOGOS/an-invented-page.md")], pr: [prAt(HEAD, 1)], reviews: [[]] }).out, /held: This pull request changes a page that needs Darko's or Wright's approval/);
+});
+
+// A TEXT PIN, the weakest kind of check: only GitHub runs a workflow, so this reads the file. What it sees: the one checkout
+// takes main, the script run is the checked-out one, and nothing in the file names the pull request's own code or its base.
+test("CORE-405: the check always runs main's copy of the script, whatever branch the pull request goes into", () => {
+  const yml = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", ".github", "workflows", "canon-review.yml"), "utf8");
+  const lines = yml.split(/\r?\n/).filter((l) => !/^\s*#/.test(l));
+  assert.deepEqual(lines.filter((l) => /\bref:/.test(l)).map((l) => l.trim()), ["ref: main"]);
+  assert.equal(lines.filter((l) => /uses: actions\/checkout@/.test(l)).length, 1);
+  assert.deepEqual(lines.filter((l) => /\brun:/.test(l)).map((l) => l.trim()), ["run: node tools/canon-review.mjs"]);
+  assert.ok(!lines.some((l) => /pull_request\.(base|head)\.(ref|repo)|github\.(base_ref|head_ref)/.test(l)), "no other branch is named");
+  assert.ok(lines.some((l) => /^  pull_request_target:/.test(l)));
 });

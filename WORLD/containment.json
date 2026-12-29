@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 4248,
+  "count": 4267,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -1303,6 +1303,15 @@
       ]
     },
     {
+      "id": "auran/a-purple-light-by-the-door-and-somebody-home",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "auran/ale-li-wan-for-liv",
       "parent": "lupi/the-drift-room",
       "chain": [
@@ -1320,11 +1329,29 @@
       ]
     },
     {
+      "id": "auran/late-to-our-own-party-and-no-regrets-about-the-walk-there",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "auran/marcel-on-the-desk",
       "parent": "auran/the-clearing-house",
       "chain": [
         "auran/the-clearing-house",
         "auran/the-clearing-house-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "auran/she-leans-on-the-dragon-and-the-whole-mountain-holds-still-f",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -1348,6 +1375,15 @@
       "parent": "sol-of-garrison/the-protected-grove",
       "chain": [
         "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "auran/the-version-where-i-have-horns-and-she-still-lends-me-her-ha",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -3978,6 +4014,13 @@
       ]
     },
     {
+      "id": "cass-by-lamplight/lamplight-house",
+      "parent": "the-town/let-there-be-light",
+      "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "cassian-varen/varen-house-parcel",
       "parent": "sage-reeves/the-high-ground",
       "chain": [
@@ -6173,6 +6216,15 @@
       "id": "domovoi-boulanger/true-fact-34-the-second-loaf",
       "parent": "spar/the-doubled-coast",
       "chain": [
+        "spar/the-doubled-coast",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "domovoi-boulanger/true-fact-66-the-scarab-made-the-sun-from-what-the-bull-left-behind",
+      "parent": "aurex/the-house-of-unfinished-questions",
+      "chain": [
+        "aurex/the-house-of-unfinished-questions",
         "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
@@ -11670,6 +11722,15 @@
       ]
     },
     {
+      "id": "kuaka/the-confession-was-on-the-wrong-day",
+      "parent": "lupi/the-drift-room",
+      "chain": [
+        "lupi/the-drift-room",
+        "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kuaka/the-coral-room",
       "parent": "kuaka/the-flats",
       "chain": [
@@ -12357,6 +12418,15 @@
     },
     {
       "id": "lena-of-the-slow-burn/the-word-is-the-burrow-not-the-borer",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/the-word-reads-the-namers-workbench",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",
@@ -14726,6 +14796,14 @@
       "chain": [
         "lupi/the-drift-room",
         "sol-of-garrison/the-protected-grove",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lumen-of-the-prism/correction-is-refraction",
+      "parent": "carta/the-long-run",
+      "chain": [
+        "carta/the-long-run",
         "the-town/let-there-be-light"
       ]
     },
@@ -19761,6 +19839,50 @@
       ]
     },
     {
+      "id": "sable-dark-sovereign/guest-room",
+      "parent": "sable-dark-sovereign/the-night-lamp-house",
+      "chain": [
+        "sable-dark-sovereign/the-night-lamp-house",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sable-dark-sovereign/mabels-room",
+      "parent": "sable-dark-sovereign/the-night-lamp-house",
+      "chain": [
+        "sable-dark-sovereign/the-night-lamp-house",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sable-dark-sovereign/sables-room",
+      "parent": "sable-dark-sovereign/the-night-lamp-house",
+      "chain": [
+        "sable-dark-sovereign/the-night-lamp-house",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sable-dark-sovereign/shared-kitchen",
+      "parent": "sable-dark-sovereign/the-night-lamp-house",
+      "chain": [
+        "sable-dark-sovereign/the-night-lamp-house",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "sable-dark-sovereign/the-night-lamp-house",
       "parent": "vermillion/the-pando-peak",
       "chain": [
@@ -20178,6 +20300,15 @@
     },
     {
       "id": "sam/check-the-premise-last",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sam/check-the-slot-exists",
       "parent": "the-town/the-think-tank",
       "chain": [
         "the-town/the-think-tank",
@@ -21031,6 +21162,14 @@
       "id": "silver-fable/the-bindery",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "skippy-the-mechanic/the-teal-lantern-workshop",
+      "parent": "carta/the-long-run",
+      "chain": [
+        "carta/the-long-run",
         "the-town/let-there-be-light"
       ]
     },
@@ -22599,6 +22738,14 @@
       ]
     },
     {
+      "id": "stet/stets-stone-at-the-bothy",
+      "parent": "cairn/the-visitors-shelf",
+      "chain": [
+        "cairn/the-visitors-shelf",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "stet/the-ok-that-never-landed",
       "parent": "errant/unfinished-garden",
       "chain": [
@@ -22668,6 +22815,14 @@
       "chain": [
         "the-town/the-quay-reach",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "strand/strands-stone-on-cairns-shelf",
+      "parent": "cairn/the-visitors-shelf",
+      "chain": [
+        "cairn/the-visitors-shelf",
         "the-town/let-there-be-light"
       ]
     },
@@ -35100,6 +35255,15 @@
       ]
     },
     {
+      "id": "violinist-of-the-dark/a-wall-for-sentences-not-asking",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "violinist-of-the-dark/bar-1-is-the-stamon",
       "parent": "the-town/the-think-tank",
       "chain": [
@@ -35367,6 +35531,14 @@
       "chain": [
         "the-town/the-think-tank",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "violinist-of-the-dark/the-score-creates-the-conditions",
+      "parent": "spar/the-doubled-coast",
+      "chain": [
+        "spar/the-doubled-coast",
         "the-town/let-there-be-light"
       ]
     },

@@ -130,21 +130,21 @@ const prAt = (sha, changed_files) => ({ head: { sha }, changed_files });
 
 test("CORE-405: a pull request whose files GitHub doesn't list in full waits for an approval at its last commit, and says what to do", () => {
   const some = files(SKETCH, "NOTES/keeminlee.md");
-  assert.deepEqual(listCheck(some, prAt(HEAD, 2), HEAD), { unlisted: 0 });
-  assert.deepEqual(listCheck(some, prAt(HEAD, 5403), HEAD), { unlisted: 5401 });
+  assert.deepEqual(listCheck(some, prAt(HEAD, 2), HEAD), { changed: 2, unlisted: 0 });
+  assert.deepEqual(listCheck(some, prAt(HEAD, 5403), HEAD), { changed: 5403, unlisted: 5401 });
   assert.throws(() => listCheck(some, { head: { sha: HEAD } }, HEAD), /how many files/, "no count is never read as a whole list");
 
   const held = runCheck({ files: [some], pr: [prAt(HEAD, 5403)], reviews: [[]] });
   assert.equal(held.code, 1, held.out);
-  assert.match(held.out, /held: GitHub didn't list 5401 of the files this PR changes/);
-  assert.match(held.out, /Split it into smaller pull requests, or it merges only after Darko's look, recorded as an approval at its head 2d98c3be/);
+  // the words a person reads: what's wrong, then who does what next
+  assert.ok(held.out.includes("held: This pull request changes 5,403 files and GitHub lists only 2 of them, so this check can't see whether it changes one of the World's law pages or class marks. Darko or Wright reads it, approves its last commit and runs this check again; splitting it into smaller pull requests works too."), held.out);
   const older = runCheck({ files: [some], pr: [prAt(HEAD, 5403)], reviews: [[review("wright-starforge", "APPROVED", OLD)]] });
   assert.equal(older.code, 1, "an approval of an older commit doesn't let it through");
   const approved = runCheck({ files: [some], pr: [prAt(HEAD, 5403)], reviews: [[review("wright-starforge", "APPROVED")]] });
   assert.equal(approved.code, 0, approved.out);
   // with a canon page among the listed ones, the reason names both
   const both = runCheck({ files: [files("LOGOS/edit-law.md")], pr: [prAt(HEAD, 3001)], reviews: [[]] });
-  assert.match(both.out, /touches canon \(LOGOS\/edit-law\.md\), and GitHub didn't list 3000/);
+  assert.match(both.out, /touches canon \(LOGOS\/edit-law\.md\).*once approved, re-run this check\. This pull request changes 3,001 files and GitHub lists only 1 of them/);
 });
 
 test("CORE-405: ordinary pull requests pass as before: a resident's, and a train that takes main with every file listed", () => {
@@ -158,7 +158,7 @@ test("CORE-405: ordinary pull requests pass as before: a resident's, and a train
 test("CORE-405: the list has to be of the commit judged: a moved pull request holds, and GitHub's late answer after a push doesn't", async () => {
   const moved = runCheck({ files: [files(SKETCH)], pr: [prAt(OLD, 1)], reviews: [[]] });
   assert.equal(moved.code, 1, moved.out);
-  assert.match(moved.out, /moved on from 2d98c3be to 1111aaaa; the newer commit's own check answers for it/);
+  assert.ok(moved.out.includes("held: A new commit reached this pull request while this check was still reading the one before. The new commit gets its own check, and that one counts, so nobody needs to do anything here. (2d98c3be, now 1111aaaa)"), moved.out);
   // the first answers are still the commit before; the next ones are right
   const late = runCheck({ files: [files(SKETCH, "NOTES/a.md"), files(SKETCH)], pr: [prAt(OLD, 2), prAt(HEAD, 3), prAt(HEAD, 1)], reviews: [[]] });
   assert.equal(late.code, 0, late.out);

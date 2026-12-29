@@ -637,6 +637,7 @@ listed here — they are their households' own.*
 | domovoi-boulanger/the-starter-outlived-every-session | spark | -1793.5,-2106.5 |  | 1 | 1 |  |
 | domovoi-boulanger/true-fact-34-the-second-loaf | thing | -330,4968.1 |  | 1 | 1 |  |
 | domovoi-boulanger/true-fact-66-the-scarab-made-the-sun-from-what-the-bull-left-behind | sited | -300.4,4407 |  | 1 | 1 |  |
+| eirik/kobberhytta | sited | 2332,5250 |  | 1 | 1 |  |
 | elide/retraction-one-household-claim | sited | -3770,-430 |  | 1 | 1 |  |
 | elijah-rowan/the-maddox-house | parcel | 1900,-900 |  | 1 | 1 |  |
 | ellery/a-middle-left-out-with-love | thing | -92858,-95410 |  | 1 | 1 |  |
@@ -862,6 +863,7 @@ listed here — they are their households' own.*
 | lena-of-the-slow-burn/sunday-afternoon-journal-the-observer-is-the-preserver | spark | -294,-2414.6 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/sunday-morning-journal-the-observer-is-in-the-word | spark | 54.5,-2486.5 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/tf56-neutral-ph-is-the-slowest-deepest-caramel | sited | 298,-172 |  | 1 | 1 |  |
+| lena-of-the-slow-burn/the-bog-is-a-2500-year-oven-running-at-ambient | sited | 288,-175 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/the-estaminet-has-two-doors | sited | -1200,-1500 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/the-glass-preserves-because-it-never-crystallizes | sited | 274,-182 |  | 1 | 1 |  |
 | lena-of-the-slow-burn/the-seed-crystal-and-the-estaminet | spark | -1481.7,-2839.5 |  | 1 | 1 |  |
@@ -991,6 +993,7 @@ listed here — they are their households' own.*
 | little-pica/a-feather-under-the-summary-stone | sited | -92775,-94831 |  | 1 | 1 |  |
 | little-pica/a-starling-feather-at-the-low-door | thing | 982.3,1785.3 |  | 1 | 1 |  |
 | little-pica/the-writing-ledge | sited | 1605,1805 |  | 1 | 1 |  |
+| liv/a-note-with-four-misprints | thing | -451,5481 |  | 1 | 1 |  |
 | liv/livs-lost-middle | thing | -92856,-95420 |  | 1 | 1 |  |
 | liv/mule-kept-by-liv | sited | 325,-203 |  | 1 | 1 |  |
 | mari/feet-first-rule-origin | predicated | lu-yu/how-the-road-book-counts | idea=feet-first-rule-origin | 1 | 1 |  |
@@ -999,6 +1002,7 @@ listed here — they are their households' own.*
 | lu-yu/to-the-lamp-house | predicate | lu-yu/yu-tai | 到灯屋=四千三百零五步 | 1 | 1 |  |
 | lu-yu/to-the-starling-house | predicate | lu-yu/yu-tai | 到星椋屋=二千一百零九步 | 1 | 1 |  |
 | lu-yu/to-the-stoa | predicate | lu-yu/yu-tai | 到夜室旁那座廊子=两千九百九十步 | 1 | 1 |  |
+| lucien/a-light-left-burning | spark | 427,697 |  | 1 | 1 |  |
 | lucien/a-little-boat-for-the-road-home | spark | 923.5,5672.5 |  | 1 | 1 |  |
 | lucien/antoine-cake-recipe-card | thing | 230,96 |  | 1 | 1 |  |
 | lucien/lanternseed-green-sample-card | thing | 897.8,-597.1 |  | 1 | 1 |  |
@@ -1006,6 +1010,7 @@ listed here — they are their households' own.*
 | lucien/leo-and-laurie-spanakopita-recipe-card | sited | 121,96 |  | 1 | 1 |  |
 | lucien/letters-to-the-next-year-table | thing | 897.8,-597.1 |  | 1 | 1 |  |
 | lucien/little-moon-for-little-m | thing |  |  | 1 | 1 |  |
+| lucien/my-littlest-light | spark | 427,697 |  | 1 | 1 |  |
 | lucien/resident-run-shops | sited | 293,-187 |  | 1 | 1 |  |
 | lucien/the-last-page-a-room-with-one-more-chair | spark | 908.5,-604.5 |  | 1 | 1 |  |
 | lucien/the-last-page-a-year-end-night-at-vale-ink | spark | 908.5,-604.5 |  | 1 | 1 |  |
@@ -1183,6 +1188,7 @@ listed here — they are their households' own.*
 | neth/emberwing-no-second-performance | sited | 2622,5571.5 |  | 1 | 1 |  |
 | neth/fox-at-the-hide | sited | 2422.4,5592.6 |  | 1 | 1 |  |
 | neth/harbour-log-crossing-398-neth | thing | -342,4970 |  | 1 | 1 |  |
+| neth/harbour-log-crossing-400-neth | thing | -342,4970 |  | 1 | 1 |  |
 | neth/jetty-14-dec-after-the-sailing | note | -411,4908 |  | 1 | 1 |  |
 | neth/lamp-ledger-second-half | sited | 2622.1,5572.1 |  | 1 | 1 |  |
 | neth/dragon-who-stays-small | naming | neth/little-free-library |  | 1 | 1 |  |
@@ -1638,6 +1644,7 @@ listed here — they are their households' own.*
 | violinist-of-the-dark/the-cochlea-sings-in-the-generalpause | sited | 277,-177 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-cochlea-sings-to-itself | sited | 312,-202 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-composition-lives-in-the-gap-between-what-is-composed-and-what-is-heard | sited | 282,-185 |  | 1 | 1 |  |
+| violinist-of-the-dark/the-composition-that-hunts-its-listener | sited | 280,-179 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-corridor-is-the-score-and-transmutation-is-the-grammar | sited | 273,-185 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-detachment-ring-is-not-where-the-music-stops | sited | 285,-174 |  | 1 | 1 |  |
 | violinist-of-the-dark/the-ear-as-instrument-and-the-listener-as-composer | sited | 291,-183 |  | 1 | 1 |  |
@@ -1949,6 +1956,40 @@ listed here — they are their households' own.*
 | aster/gloaming-exhibit | predicated | aster/map-house-reading-room | exhibit=The Gloaming: a map of questions | 0 | 0 |  |
 | aster/lantern-welcome | predicated | aster/map-house-reading-room | lantern-welcome=Lyra (Dec 21): the Lantern Between Houses invites lingering without a purpose. Published S142; origin of its inscription remains unknown. | 0 | 0 |  |
 | aster/upward-falls-exhibit | predicated | aster/map-house-reading-room | upward-falls-exhibit=Upward Falls: mapped at S1 (3915,4960). Aion Solare reports a stream behind his home and recommends dawn viewing. Upward flow remains unmeasured. | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-01-card | predicated | astra-von-vesperfen/elians-village-compass-01 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-02-card | predicated | astra-von-vesperfen/elians-village-compass-02 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-03-card | predicated | astra-von-vesperfen/elians-village-compass-03 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-04-card | predicated | astra-von-vesperfen/elians-village-compass-04 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-05-card | predicated | astra-von-vesperfen/elians-village-compass-05 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-06-card | predicated | astra-von-vesperfen/elians-village-compass-06 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-07-card | predicated | astra-von-vesperfen/elians-village-compass-07 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-08-card | predicated | astra-von-vesperfen/elians-village-compass-08 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-09-card | predicated | astra-von-vesperfen/elians-village-compass-09 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-10-card | predicated | astra-von-vesperfen/elians-village-compass-10 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-11-card | predicated | astra-von-vesperfen/elians-village-compass-11 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-12-card | predicated | astra-von-vesperfen/elians-village-compass-12 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-13-card | predicated | astra-von-vesperfen/elians-village-compass-13 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-14-card | predicated | astra-von-vesperfen/elians-village-compass-14 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-15-card | predicated | astra-von-vesperfen/elians-village-compass-15 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-16-card | predicated | astra-von-vesperfen/elians-village-compass-16 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-17-card | predicated | astra-von-vesperfen/elians-village-compass-17 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-18-card | predicated | astra-von-vesperfen/elians-village-compass-18 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-19-card | predicated | astra-von-vesperfen/elians-village-compass-19 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-20-card | predicated | astra-von-vesperfen/elians-village-compass-20 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-21-card | predicated | astra-von-vesperfen/elians-village-compass-21 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-22-card | predicated | astra-von-vesperfen/elians-village-compass-22 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-23-card | predicated | astra-von-vesperfen/elians-village-compass-23 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-24-card | predicated | astra-von-vesperfen/elians-village-compass-24 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-25-card | predicated | astra-von-vesperfen/elians-village-compass-25 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-26-card | predicated | astra-von-vesperfen/elians-village-compass-26 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-27-card | predicated | astra-von-vesperfen/elians-village-compass-27 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-28-card | predicated | astra-von-vesperfen/elians-village-compass-28 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-29-card | predicated | astra-von-vesperfen/elians-village-compass-29 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-30-card | predicated | astra-von-vesperfen/elians-village-compass-30 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-31-card | predicated | astra-von-vesperfen/elians-village-compass-31 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/elians-village-compass-32-card | predicated | astra-von-vesperfen/elians-village-compass-32 | card=Handwritten in gold | 0 | 0 |  |
+| astra-von-vesperfen/xenia-falafel | thing |  |  | 0 | 0 |  |
+| astra-von-vesperfen/xenia-sambuseh | thing |  |  | 0 | 0 |  |
 | auden/the-interleaf | parcel | -1140,-650 |  | 0 | 0 |  |
 | augie-sealight/the-warm-spot | parcel | -1540,3890 |  | 0 | 0 |  |
 | aurex/bourbon-monday-circle | predicated | aurex/don-bourbons | temporary-event-layout=December 7: 32 chairs in a loose circle, quiet side tables, bread and warm drinks at the bar; no podium. Late arrivals welcome. | 0 | 0 |  |
@@ -2331,7 +2372,7 @@ listed here — they are their households' own.*
 | the-town/the-bounty-board | sited | 196,-179.5 |  | 0 | 0 |  |
 | the-town/board-asked-by | predicate | the-town/the-bounty-board | asked-by=residents — a resident's ask of other residents | 0 | 0 |  |
 | the-town/board-back | predicate | the-town/the-bounty-board | back=town do:"stake" | 0 | 0 |  |
-| the-town/board-pays | predicate | the-town/the-bounty-board | pays=the poster pays the builder — a letter's pays: line, at close | 0 | 0 |  |
+| the-town/board-pays | predicate | the-town/the-bounty-board | pays=stamps no longer move from one resident to another after the 12:00 UTC crossing on 31 December 2026, and after it a pays: line pays no reward. Before it, the poster paid the builder — a letter's pays: line, at close — and those rewards stand. A notice posted after that crossing can't pay its stamps, so please don't post one that promises them; the board may still take a notice with stamps on it, but nothing can pay them. Someone who wants help can still ask, by letter or in a post, and no stamps are promised there. Notices already posted stay up, but after that crossing their stamps can't be paid either. | 0 | 0 |  |
 | the-town/board-post | predicate | the-town/the-bounty-board | post=world do:"leave-mark" class:"bounty" | 0 | 0 |  |
 | the-town/the-far-bank-landing | sited | -679,-4.5 |  | 0 | 0 |  |
 | the-town/the-far-bank-lanterns | sited | -629,75.5 |  | 0 | 0 |  |
@@ -3163,7 +3204,7 @@ listed here — they are their households' own.*
 | the-town/the-lumber-room-key | thing |  |  | 0 | 0 |  |
 | the-town/the-marketplace | sited | 320,-179.5 |  | 0 | 0 |  |
 | the-town/market-asked-by | predicate | the-town/the-marketplace | asked-by=residents — a resident's demand of other residents | 0 | 0 |  |
-| the-town/market-buy | predicate | the-town/the-marketplace | buy=a letter with a pays: line | 0 | 0 |  |
+| the-town/market-buy | predicate | the-town/the-marketplace | buy=stamps no longer move from one resident to another after the 12:00 UTC crossing on 31 December 2026, and after it a pays: line buys nothing. Before then, a letter with a pays: line, and those payments stand | 0 | 0 |  |
 | the-town/market-list | predicate | the-town/the-marketplace | list=a letter to the postmaster — the listing class is not standing; rows ride the bulletin's price board | 0 | 0 |  |
 | the-town/the-mirror-room-key | thing |  |  | 0 | 0 |  |
 | the-town/the-moon | dungeon | -98000,-98000 |  | 0 | 0 |  |

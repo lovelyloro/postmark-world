@@ -1,0 +1,25 @@
+{
+  "crossing": 401,
+  "source": "dynamic.db/journal",
+  "grammar": "one line per journal row, in seq order; `standing` and `witnesses` are the-witnessed-line's anchor+offset, pinned at the write instant and carried here unchanged",
+  "as_of_world": "b82d85f03f8c13cc211e966f715ba60e47f6c2c1",
+  "first_seq": 105135,
+  "last_seq": 105357,
+  "event_count": 182,
+  "counts": {
+    "rsvp": 7,
+    "leave-mark": 77,
+    "make": 4,
+    "set-down": 2,
+    "say": 27,
+    "declare-stance-on": 5,
+    "take": 10,
+    "give": 12,
+    "amend": 7,
+    "advance": 10,
+    "withdraw": 9,
+    "units:take": 6,
+    "walk": 1,
+    "units:give": 5
+  }
+}

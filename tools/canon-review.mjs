@@ -74,7 +74,7 @@ export function arrivalOf(activity, headSha) {
 }
 
 export const APPROVED_BEFORE = "The approval on this pull request was given before its last commit arrived, so it doesn't cover what is here now. Darko or Wright reads the last commit, approves it and runs this check again.";
-export const NO_ARRIVAL = "GitHub has no record of when this pull request's last commit arrived, so this check can't tell whether the approval came after it. Whoever opened it updates its branch from the one it goes into, and then Darko or Wright approves the new last commit and runs this check again. If the fork it came from is gone, a new pull request takes its place.";
+export const NO_ARRIVAL = "GitHub has no record of when this pull request's last commit arrived, so this check can't tell whether the approval came after it. Whoever opened it merges main, or whichever branch it goes into, into its own branch, and then Darko or Wright approves the new last commit and runs this check again. If the fork it came from is gone, a new pull request takes its place.";
 
 /** A pass that rests on an approval stands only when the approval was given strictly after the commit arrived. Pure. */
 export function arrivalVerdict(v, arrivedAt) {

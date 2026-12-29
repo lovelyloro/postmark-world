@@ -269,7 +269,7 @@ test("CORE-405: with no record of the arrival the check holds, and says what wil
   for (const activity of [[], [arrived(OLD, "2026-11-05T09:00:00Z")]]) {
     const held = runCheck({ ...law, activity: [activity] });
     assert.equal(held.code, 1, held.out);
-    assert.ok(held.out.includes("held: GitHub has no record of when this pull request's last commit arrived, so this check can't tell whether the approval came after it. Whoever opened it updates its branch from the one it goes into, and then Darko or Wright approves the new last commit and runs this check again. If the fork it came from is gone, a new pull request takes its place."), held.out);
+    assert.ok(held.out.includes("held: GitHub has no record of when this pull request's last commit arrived, so this check can't tell whether the approval came after it. Whoever opened it merges main, or whichever branch it goes into, into its own branch, and then Darko or Wright approves the new last commit and runs this check again. If the fork it came from is gone, a new pull request takes its place."), held.out);
   }
   assert.equal(runCheck({ ...law, activity: [[], BEFORE] }).code, 0, "a record that comes a moment later is read");
   assert.equal(runCheck({ ...law, pr: [{ head: { sha: HEAD, ref: "a-branch", repo: null }, changed_files: 1 }], activity: [BEFORE] }).code, 1, "a fork that is gone has no record");

@@ -418,6 +418,9 @@ const until = (page, fn, arg, timeout) => page.waitForFunction(fn, arg, { timeou
 // INSIDE: the room scene mounted and its way out on the page; OUTSIDE: neither (the chip, which names the mounted room, is read alongside)
 const isOutside = ([house]) => !document.querySelector(".wv-minimap.is-scene-mark") && !document.querySelector(`.wv-int-exit-btn[data-mark="${house}"]`);
 const isInside = ([house]) => !!document.querySelector(".wv-minimap.is-scene-mark") && !!document.querySelector(`.wv-int-exit-btn[data-mark="${house}"]`);
+// THE LOADING LINES, as approved (Darko, 2026-12-29; POS-1812's ruling: both go live as written)
+const LINE_OUT = "You're outside. Loading what's around you…";
+const LINE_IN = "You're inside. Loading the room…";
 const SHOTS = process.env.POS1812_SHOTS ?? null;
 const shot = async (page, name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false }); };
 
@@ -529,7 +532,7 @@ for (const [label, viewport] of [["desktop", { width: 1500, height: 950 }], ["ph
       // drawn from the answer, behind the barrier: no read of the World answered since the press, and the page still waiting on its reads
       assert.equal(s.barrier.answered, 0, `${s.step}: drawn with no read answered since the press`);
       assert.ok(s.barrier.held >= 1, `${s.step}: and the read after the act still unanswered while it is drawn (${s.barrier.held} held)`);
-      assert.match(String(s.working), /the office has recorded it/, `${s.step}: the page said it was still working`);
+      assert.equal(s.working, s.step.startsWith("out") ? LINE_OUT : LINE_IN, `${s.step}: the page said, in the approved words, it was still loading`);
     }
     // outside: the room gone and its way out with it; the way in is the house's own card (on a phone, once the house is picked), and the
     // next step goes in through it
@@ -570,7 +573,7 @@ test("TWO PRESSES OVERLAPPING (desktop): the first press settling leaves the sec
     await enter.click({ timeout: 60_000 });
     await until(page, isInside, [HOUSE], 20_000);
     assert.ok(await waitHeld(beforeEnter) >= 1, "the enter's ledger read is asked too, and held: the two presses overlap");
-    assert.match(String((await seen(page)).working), /You're inside/, "the line is the later press's");
+    assert.equal((await seen(page)).working, LINE_IN, "the line is the later press's");
     // every read parked before the enter is answered (the exit's ledger read among them); the enter's is not. The exit's press settles:
     // its standpoint read (asked after the exit's render, answered after READ_DELAY_MS) and the moment it gives a read to be asked both
     // fall inside this window
@@ -588,7 +591,7 @@ test("TWO PRESSES OVERLAPPING (desktop): the first press settling leaves the sec
     // the exit's read after its act (asked before the enter was answered) lets the exit go and lands; the enter stays drawn over it
     assert.ok(insideAll.every(Boolean), "the reader stays inside while the exit's read lands and the enter's is still out");
     assert.ok(rig.door.answered - answered >= 2, `the exit's ledger read and a standpoint read were answered in the window (${rig.door.answered - answered})`);
-    const gone = watched.findIndex((w) => !/You're inside/.test(String(w)));
+    const gone = watched.findIndex((w) => w !== LINE_IN);
     assert.equal(gone, -1, `the second press's working line stayed while its ledger read was unanswered (gone at sample ${gone} of ${watched.length})`);
     await shot(page, "overlap-a-second-press-still-working");
     // the enter's read answered: its press settles, and the line goes
@@ -627,7 +630,7 @@ test("THE REFRESHED COPY (desktop): rows written before the reader's exit, kept 
     const from = Date.now();
     while (!rig.door.held.some((r) => r.kind === "ledger") && Date.now() - from < 10_000) await sleep(50);
     assert.ok(rig.door.held.some((r) => r.kind === "ledger"), "the read after the exit is asked, and held");
-    assert.match(String((await seen(page)).working), /stepped outside: the office has recorded it/, "while it travels, the line says so");
+    assert.equal((await seen(page)).working, LINE_OUT, "while it travels, the line says so");
     await shot(page, "refreshed-a-outside-while-the-read-travels");
     const askedPast = rig.door.held.some((r) => r.fresh);
     rig.door.release();
@@ -674,7 +677,7 @@ test("AN OFFICE THAT CANNOT READ THE RECORD (desktop): its frozen-only answer to
     const from = Date.now();
     while (!rig.door.held.some((r) => r.fresh) && Date.now() - from < 10_000) await sleep(50);
     assert.ok(rig.door.held.some((r) => r.fresh), "the read after the exit asked past the kept copy, and is held");
-    assert.match(String((await seen(page)).working), /stepped outside: the office has recorded it/, "while it travels, the line says so");
+    assert.equal((await seen(page)).working, LINE_OUT, "while it travels, the line says so");
     // the office's answer lands: the frozen era alone, the reader inside, flagged as unread
     rig.door.release();
     await until(page, () => !document.querySelector("#wv-crossing-working"), null, 30_000);

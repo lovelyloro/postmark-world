@@ -20374,8 +20374,8 @@ export function mountViewer(appEl) {
       root.appendChild(el);
     }
     el.textContent = way === "in"
-      ? "You're inside: the office has recorded it. Reading the room…"
-      : "You've stepped outside: the office has recorded it. Reading what you can see…";
+      ? "You're inside. Loading the room…"
+      : "You're outside. Loading what's around you…";
     workingPress += 1;
     return workingPress;
   }

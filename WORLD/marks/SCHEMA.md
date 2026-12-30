@@ -387,7 +387,8 @@ it too, and the two can no longer disagree. **Move a container, and the marks of
 the same household inside it move with it:** their offsets stay as they are,
 because they never mentioned the world's origin in the first place. **Another
 household's mark keeps its place** (Darko, 2026-10-07; POS-441). It stays where
-it stands and stays filed where it is, and the settlement writes its offset anew.
+it stands and stays filed where it is, and the settlement rewrites its offset
+when needed to keep that World place.
 
 - **The root keeps absolute numbers.** `let-there-be-light` is the frame itself.
 - **Open ground is framed on the root's centre** (the origin), so a mark that

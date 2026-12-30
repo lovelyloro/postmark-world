@@ -1510,7 +1510,8 @@ standing record keeps it, nothing reads it, and the town's withdraw verb is the
 separate act that would remove it), and the clause `the-hearing-and-the-record`
 carries the supersession. The World page draws one badge per thread, not a wash per
 statement-cluster (the viewer, same ruling). `thread_close_min` on the **sound**
-class is a different dial for a different class and is not touched.
+class is a different dial for a different class and is not touched: it groups
+sounds into threads by their quiet, and closes no conversation.
 
 **A room still talking carries across a settlement (ruled 2026-11-14, Darko;
 CORE-97; amends the settlement split above).** *"allowing conversations to persist
@@ -1523,8 +1524,9 @@ inside a settlement, with no idle timeout, until the next settlement, where the
 same test applies again. A room with no say in that hour closes at the hour, and a
 later say does not revive it. Hearing follows the room: an ear hears
 a still-open room across the settlement, and a closed room is no longer
-hearable. The edge is the settlement the box published (the `settlement: sweep`
-commit on world main), not the 06:00 and 18:00Z schedule, because a crossing that
+hearable. The edge is the settlement the box published (its own commit on
+world main, titled `settlement: S<n> printout` since 2026-12-13 and
+`settlement: sweep` before it; both are read), not the 06:00 and 18:00Z schedule, because a crossing that
 is refused publishes nothing and resets nothing. There is no rolling one-hour
 silence rule and no new idle timeout inside a settlement: the hour is counted from the
 settlement, once. Earshot and deck reach, the display fade and the caps
@@ -1605,8 +1607,9 @@ town repo is the governing file this law defers to):
   at anchor becomes a household ashore. Its from-class is the berth; the act
   runs only while the gangway is down (`state: open`), which is the town's
   standing state. Raising it is the founder's emergency lever. If a founder
-  lowers it with a `batch: N` line, the oldest N berths come ashore first, and
-  the gangway stays down behind them.
+  lowers it with a `batch: N` line, the oldest N berths come ashore first, by the
+  Registrar's hand: the office reads only whether the gangway is down or up, and
+  never that line. The gangway stays down behind them.
   *(Amended 2026-12-24, to the founder's ruling of 2026-08-21, "The gangway is
   down and it stays down", in `HARBOR/GANGWAY.md`. The clause read "the
   gangway rises behind the batch by default", and it was the default until

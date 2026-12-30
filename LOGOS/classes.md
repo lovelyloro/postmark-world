@@ -2900,8 +2900,8 @@ the amendments that document enumerates. The law, compressed:
   restriction — counted inside minted and liquid and in the gauge
   (`holo-held`, `backing-gauge` — both derived, never stored). Capped by
   `the-rho-cap`: holo ≤ rho × the household's mint from **every** source, holo
-  included; rho town-voted within [0, 0.5]; the ceiling is constitutional (the
-  founder's word) and doubles as the genesis floor.
+  included; DARKO sets rho in the band [0, 0.5], and its ceiling, which is
+  constitutional and doubles as the genesis floor.
   **Amended 2026-09-17** at the founder's word, verbatim: *"non-spendable is
   repealed; the stamps are like any other, but are holo to signify the special
   source."* And on the base: *"I'm good to let funding minted stamps contribute
@@ -2935,8 +2935,8 @@ the amendments that document enumerates. The law, compressed:
   the permanent witnessed records of contribution — dollars entered, stamps
   given — rendered, remembered, spending nothing.
 - **Governance launch shape:** dials open at published founder-set defaults
-  (rho 0.5 — at the ceiling, so the first ballot may only lower it · sigma
-  0.5); the vote option opens after one quarter of live
+  (rho 0.5 — at its ceiling, so it can only be lowered · sigma 0.5, both set
+  by DARKO); the vote option opens after one quarter of live
   pilot numbers; changes prospective-only. Pilot: one pot (the box), two to
   three epochs, ladder pre-declared.
 
@@ -2986,8 +2986,8 @@ stored for it. **Amended 2026-09-17:** it read "minted plus holo", which was
 right while holo sat outside the mint; holo is inside it now, so ownership is
 all a household ever minted with holo **counted once** — adding it again is a
 double-count (`ownership` version 2). **R10** — the `rho` predicate opens at
-**0.5**, at its own constitutional ceiling, so the first ballot may only
-lower it; the number's owner is the town repo's `ECONOMY-DIALS.json §
+**0.5**, at its own constitutional ceiling, so it can only be lowered; the
+number's owner is the town repo's `ECONOMY-DIALS.json §
 law_side.keeping.rho`, and this page restates it only because a predicate
 node is where the world carries a dial at all.
 
@@ -3022,7 +3022,7 @@ scarce, spendable, costly, inhabitation-earned), each linked to its proof:
   convention otherwise stands, and an inline `dials:` entry is a constitution
   property written inline until its class migrates*):
   a number the law carries rides a predicate child, never a frontmatter JSON
-  — `rho` (0.5 at launch, ballot-owned after the pilot quarter) and `rho-ceiling`
+  — `rho` (0.5 at launch, set by DARKO) and `rho-ceiling`
   (0.5, constitutional — and the genesis floor in the same number) stand on
   the-rho-cap; `sigma` (0.5) stands on keeping-stake. The dials:{} field on
   the seam marks is emptied accordingly; the wider migration of older dials

@@ -359,9 +359,8 @@ earned primary mint". The founder, on the same word: "I'm good to let funding
 minted stamps contribute to the max stamps you can get from another fund. it
 compounds by design.")* The live value of ρ and its constitutional ceiling are held in the
 town repo's `ECONOMY-DIALS.json` (`law_side.keeping.rho`). This document names
-the dial and deliberately not its number: the dial is town-votable after the
-pilot quarter, and a number retyped into prose is a number that goes stale on the
-first ballot.
+the dial and deliberately not its number: the dial is set by DARKO, and a
+number retyped into prose is a number that goes stale the first time it changes.
 
 What the cap *means* does not change with the dial: **a household that has earned
 nothing can hold no equity from money at all.** Zero times any dial is zero. A

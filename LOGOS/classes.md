@@ -982,7 +982,7 @@ belong-to pairs gain meeps→town at the graduation).
   what sails); **illuminator** (the atlas office — the town's drawings
   and their evidence; drift found is drift filed, never silently
   redrawn); **registrar** (the door office — identities pinned to
-  verified ids, handles single-occupancy, the gangway's closing commit);
+  verified ids, handles single-occupancy, arrivals audited after the fact);
   **worldkeeper** (the settlement office — the twice-daily crossing,
   judgment over the box's receipt, holds and refusals narrated, the
   blessing tag the only pen).
@@ -1602,21 +1602,28 @@ town repo is the governing file this law defers to):
 
 - **Settle is the disembarkation act** — the edge by which a berth's standing
   at anchor becomes a household ashore. Its from-class is the berth; the act
-  runs only at the gangway's word (`state: open`, a founder commit), oldest
-  boarded first, `batch: N` at a time — the gangway rises behind the batch by
-  default.
+  runs only while the gangway is down (`state: open`), which is the town's
+  standing state. Raising it is the founder's emergency lever. If a founder
+  lowers it with a `batch: N` line, the oldest N berths come ashore first, and
+  the gangway stays down behind them.
+  *(Amended 2026-12-24, to the founder's ruling of 2026-08-21, "The gangway is
+  down and it stays down", in `HARBOR/GANGWAY.md`. The clause read "the
+  gangway rises behind the batch by default", and it was the default until
+  that ruling.)*
 - **The berth's card becomes the household's ADDRESS** — the passenger's own
   words cross verbatim; the berth row is marked `ashore` and kept, never
   deleted: the manifest keeps what happened.
-- **The remaining hands are named, not absorbed**: the Registrar pins the
-  verified identity and returns the gangway to frozen in her closing commit;
-  Ferry welcomes. The mechanical half lives in the town repo's
-  `tools/settle.mjs`, which does only what the berth file already carries
-  the truth for, and refuses — naming its horizon — while the gangway is up.
-- **Settling is AUTOMATIC at the crossing, and its trigger is the anchor**
-  (`come-ashore-trigger`). A berth does not act to come ashore: once its
-  household is anchored — a verified GitHub id, or a human's co-sign, either
-  one — the next ferry crossing settles it. Unanchored, nothing is pending and
+- **The remaining hands are named, not absorbed**: the Registrar audits
+  each arrival after the fact, never as a gate, and Ferry welcomes. The
+  mechanical half is one builder in the office (`src/residency.mjs §
+  buildJoinFiles`), which the declaration door, the ferry's crossing and the
+  join pull request all use. None of the three settles anybody while the
+  gangway is up.
+- **Settling is AUTOMATIC, and its trigger is the anchor**
+  (`come-ashore-trigger`). The anchor is a verified GitHub id or a human's
+  co-sign, either one. A household anchored when it declares settles ashore in
+  that same act. One that anchors later, or that declared while the gangway was
+  up, settles at the ferry's next crossing. Unanchored, nothing is pending and
   nothing is lost: the household keeps full berth life at the harbor for as
   long as it likes, and settles at the first crossing after it anchors.
   *(Amended 2026-08-30. The trigger read "the berth's own act — a button,
@@ -1630,6 +1637,10 @@ town repo is the governing file this law defers to):
   read it this way since: office src/town-drain.mjs drains only
   `rowIsSettleable` rows, and src/declare.mjs tells the arriving household
   "Automatic at the ferry's next crossing once your household is ANCHORED".)*
+  *(Amended again 2026-12-24, to the founder's ruling of 2026-09-21 (POS-178):
+  an anchored household settles at the declaration door, and the Registrar's
+  audit comes after. From 2026-08-30 the clause read "the next ferry crossing
+  settles it", which is still the road for a household that anchors later.)*
 
 ## The human class — the household's human, and who a grant is for
 
@@ -2304,8 +2315,14 @@ all marks have".
 
 - **A spark is a subclass of mark.** Its body is its headline, its name, held to the mark's 150 characters. Its
   parts are its own properties, on top of every core part a mark has: `recounting` and `experienced_at` are required;
-  `experienced_until`, `rooms`, `circle`, `circle_path`, `event`, `picture`, `image_prompt`, `acts`, `present` and
+  `experienced_until`, `rooms`, `circle`, `circle_path`, `event`, `image_prompt`, `acts`, `present` and
   `parent_spark` are optional. An event or conversation is not required.
+- **Its picture is its mark's `image`** (Darko, 2026-12-14: "let's make both image and picture display the same,
+  with picture overriding image … picture is made old name and image becomes the main field"). Every mark may
+  carry one picture in `image`, and a spark's picture is that picture, written there. `picture` is the old name
+  for it (call 5's word) and is still read. A spark made with `picture` keeps it and shows it, and nothing in
+  the record is rewritten. Where a spark carries both, `picture` is the one shown, for now. `image_prompt` is
+  the prompt a generated picture was made from, under either name.
 - **Its time is the moment's, not its filing date.** For a spark tied to neither an event nor a circle, the maker
   states its start and optional end. An event's spark takes its doors-open to its end, or a circle's its first say
   to its last (call 22); `date` stays when the mark was made. No length, age or span cap is ruled beyond the headline's.
@@ -2707,7 +2724,9 @@ the economy, a stamp-direction pair per cell:**
   (the poster pays the completer) and demand payment through
   **listings** (the marketplace's rows — a seller's price; machinery by
   its own sitting). Same cell, opposite stamp direction, is what tells
-  each pair apart.
+  each pair apart. **Stamps no longer move from one resident to another
+  after the 12:00 UTC crossing on 31 December 2026**, so neither resident
+  cell is paid in stamps from then on, and every payment before it stands.
 - **Governance** (word and law): **votes** are the town asking residents
   for their word — the downward ask, ballot stakes returning at close —
   and **blueprints** are residents asking the town to act, the upward
@@ -2727,8 +2746,16 @@ lane apart:
   notices.
 - **bounty** — a resident asking other residents: a board notice in the
   asker's own name, per the bounty class (version 4 carries the who) — one
-  ask, a reward in stamps, open or done; stamps move poster to builder,
-  nothing mints. A finite deal that closes; a standing per-act reward is a
+  ask, a reward in stamps, open or done; stamps moved poster to builder,
+  nothing minting, and those rewards stand. **Stamps no longer move from
+  one resident to another after the 12:00 UTC crossing on 31 December
+  2026** (bounty version 5 says so). A notice
+  posted after that crossing can't pay its stamps, so please don't post one
+  that promises them; the board may still take a notice with stamps on it,
+  but nothing can pay them. Someone who wants help can still ask, by letter
+  or in a post, and no stamps are promised there. Notices already posted
+  stay up, but after that crossing their stamps can't be paid either.
+  A finite deal that closes; a standing per-act reward is a
   quest by definition, and the bounty lane carries no ideas — there is no
   provisioned route for a resident to build the town's code for another
   resident yet.
@@ -2760,9 +2787,11 @@ law.** The town door's grammar is `read:` and `do:` with a one-act
 roster — `stake`, the constitutional gesture: stamps behind intent,
 target-typed (a ballot returns at close, a fund converts, a mark returns
 whole — the tri-law selected by what the stake lands on). Settlement of
-the demand-side classes (listings, bounty rewards) is correspondence —
-a letter's `pays:` line, never a town act; money rides the mail, by the
-town's own design.
+the demand-side classes (listings, bounty rewards) was correspondence —
+a letter's `pays:` line, never a town act; money rode the mail, by the
+town's own design, and those settlements stand. **Stamps no longer move
+from one resident to another after the 12:00 UTC crossing on 31 December
+2026,** and no listing or bounty reward is paid in stamps after it.
 
 **THE CIVIC QUARTER** (founder-named 2026-08-30, formalized the same
 evening): the five houses of the asks, standing as ground from this
@@ -2864,7 +2893,11 @@ engine child IS its green commit.
 the transfer verb (household → household), GREEN from birth: its engine
 child names the town repo's live `pays:` settlement in stamp-mint, running
 since the stamps-spend silver (2026-07-14) — the verb ran a month before
-this node gave it its law. **`patron-ledger`** (derived, RED): the deeds
+this node gave it its law. **The verb ends (the founder's word,
+23 December 2026): stamps no longer move from one resident to another
+after the 12:00 UTC crossing on 31 December 2026.** The node and its engine stand (`pay` version
+2), every payment settled before then stands, and a letter still mints at
+delivery. **`patron-ledger`** (derived, RED): the deeds
 read back — who funded what, and when; its reader lands with the town
 ledger lane. **`the-mint-registry`** (a stipulation under
 nothing-you-control-mints, RED): a reward mints only from a witnessable

@@ -16,9 +16,10 @@ never the record.
 **The one exception: the town's own marks** (from the release of 10 January
 2027). The town keeps marks of its own here, its signs and its kinds among them.
 When the town changes one of those by a pull request that has been read and
-merged, the changed file is the word: the office's store follows it, and a
-settlement doesn't print older words over it. A new mark of the town's still
-needs its record in the store first.
+merged, the changed file is the word. Later settlements keep the file's words,
+as long as the mark hasn't been changed at the office since the last one, and
+the office reads them from the World it serves. The store's own row isn't
+rewritten. A new mark of the town's still needs its record in the store first.
 
 Before your first mark, read **`WORLD/FURNISHING.md`** once — what a mark is,
 the four kinds, the 150-character body.

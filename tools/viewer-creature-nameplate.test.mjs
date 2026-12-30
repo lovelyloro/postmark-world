@@ -254,8 +254,12 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // empty space given back to the map; ten added lines, +1004 (121488 -> 122492); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR THE LATELY RAIL BY KEYBOARD: one selector, `.wv-act-more[aria-disabled="true"]` for `[disabled]`, +12 bytes (122492 -> 122504);
 // tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "eb1cd9d4980bf5378fd9f1aea4d0e692c7086abf8ee4f55e132bd0e861d27827";
-const PINNED_MASKED_STYLE_BYTES = 122504;
+// RE-PINNED FOR A PLACE'S OWN FOCUS RING: `.wv-far-art-hit:focus-visible` and one rule beside it, +444 (122492 -> 122936); tools/viewer-shell-css.test.mjs
+// carries the account. CREATURE_CSS and both of its neighbours are untouched.
+// And two rules more for the same ring over a part-faded picture, +141 (122936 -> 123077); the account is in the same place.
+// WHERE THOSE TWO MEET, in week 54 (main's focus ring joins the train's Lately rail): both changes stand, 122492 + 12 + 585 = 123089 bytes. Nothing else in STYLE moved.
+const PINNED_MASKED_STYLE_SHA256 = "1677e30ecb38fc306b9b90aeba2a467bc4c071df49b300408b079d7c4fbad5ff";
+const PINNED_MASKED_STYLE_BYTES = 123089;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

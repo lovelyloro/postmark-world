@@ -182,8 +182,14 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // RE-PINNED FOR THE LATELY RAIL BY KEYBOARD (lovelyloro, tools/lately-more-on-the-page.test.mjs), knowingly, an INTENDED change to STYLE over
 // train/2026-w54 28a1dd0be's 122492 (982aa08e…): one selector, `.wv-act-more[disabled]` is `.wv-act-more[aria-disabled="true"]`, +12 bytes
 // (122492 -> 122504), because a disabled button lets go of the keyboard. The names wear the cards' own `.wv-pick`, so they add no CSS. Nothing else moved.
-const PINNED_MASKED_STYLE_SHA256 = "eb1cd9d4980bf5378fd9f1aea4d0e692c7086abf8ee4f55e132bd0e861d27827";
-const PINNED_MASKED_STYLE_BYTES = 122504;
+// RE-PINNED FOR A PLACE'S OWN FOCUS RING (lovelyloro, tools/region-doors-by-keyboard.test.mjs), knowingly, an INTENDED change to STYLE over main's 122492
+// (982aa08e…): `.wv-far-art-hit:focus-visible`'s one-line outline becomes a stroke in the place's own shape, with one rule that darkens the line under it
+// and a two-line comment. +444 bytes (122492 -> 122936). Measured by this test's own masked emission; nothing else in STYLE moved.
+// AND FOR THAT RING OVER A PART-FADED PICTURE (the same change, Truey's review): two rules on `.wv-art-fade` that leave the ring whole and the picture at its
+// share, +141 bytes (122936 -> 123077). Measured the same way; nothing else in STYLE moved.
+// WHERE THOSE TWO MEET, in week 54 (main's focus ring joins the train's Lately rail): both changes stand, 122492 + 12 + 585 = 123089 bytes. Nothing else in STYLE moved.
+const PINNED_MASKED_STYLE_SHA256 = "1677e30ecb38fc306b9b90aeba2a467bc4c071df49b300408b079d7c4fbad5ff";
+const PINNED_MASKED_STYLE_BYTES = 123089;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

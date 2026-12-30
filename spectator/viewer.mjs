@@ -4064,7 +4064,7 @@ export const ACTIVITY_KINDS = ["walk", "mark", "stake", "settlement"];
 // own register. A kind with no label here would still work, wearing its own
 // name; nothing is allowed to go missing because a label went missing.
 export const ACTIVITY_KIND_LABELS = { walk: "walks", mark: "marks", stake: "stakes", settlement: "settlements" };
-export function activityFeed({ departures = [], marks = [], stakes = [], blessings = [], names = null, limit = 12, offset = 0, kinds = null, now = null } = {}) {
+export function activityFeed({ departures = [], marks = [], stakes = [], blessings = [], names = null, limit = 12, offset = 0, kinds = null, now = null, after = null } = {}) {
   const rows = [];
   // ONE WALK PER RESIDENT PER DAY, the latest. That is not a display trick, it is
   // the ledger's own rule: superseding a walk is a new departure from the derived
@@ -4135,9 +4135,14 @@ export function activityFeed({ departures = [], marks = [], stakes = [], blessin
   // and could never reach past one page's worth at the far end. The two are
   // different reads and `tools/lately-pages-and-filters.test.mjs [falsifier]`
   // is red for any build where they are the same.
+  //
+  // NOTHING IS LEFT OUT IN SILENCE (POS-2108). The sources reach back by different lengths: marks to the town's first day, walks and
+  // stakes only as far as the page has fetched. `after` is the last day they do NOT all reach whole; a row of that day or older is
+  // held back until they do, or the list would go on past it with the walks and stakes missing in between.
+  const reached = after ? kept.filter((row) => row.day > after) : kept;
   const from = Math.max(0, offset);
   const take = Math.max(0, limit);
-  const page = kept.slice(from, from + take).map((row) => ({
+  const page = reached.slice(from, from + take).map((row) => ({
     ...row,
     name: row.subject && names?.get ? (names.get(row.subject) ?? null) : null,
     dayLabel: activityDayLabel(row.day, today),
@@ -4145,15 +4150,16 @@ export function activityFeed({ departures = [], marks = [], stakes = [], blessin
   // `total` is the count AFTER the filter and BEFORE the cut — the denominator
   // the "more" control needs, and the only number that can say whether a next
   // page exists without composing one.
-  return { rows: page, total: kept.length, offset: from, more: from + page.length < kept.length };
+  return { rows: page, total: reached.length, held: kept.length - reached.length, offset: from, more: from + page.length < reached.length };
 }
 // The rail's own read, unchanged in shape for every caller that had one: an
 // array of decorated rows. `activityFeed` above is the same computation with its
 // denominator still attached.
 export function recentActivity(opts = {}) { return activityFeed(opts).rows; }
-// WHEN A PAGE RUNS PAST WHAT IS COMPOSED, a source's own bound is what stopped
-// it — not the record. Pure, so the page's widen decision is testable without a
-// browser: the requested page's far edge against the rows actually in hand.
+// WHEN THE ROWS ASKED FOR RUN PAST WHAT IS IN HAND, a source's own bound is what
+// stopped them, or the record's end (the page asks its sources which: § REACHING
+// BACK). Pure, so the page's widen decision is testable without a browser: the
+// far edge asked for against the rows actually in hand.
 export function activityWantsWider({ offset = 0, limit = 0, total = 0 } = {}) {
   return Math.max(0, offset) + Math.max(0, limit) > Math.max(0, total);
 }
@@ -8258,6 +8264,8 @@ ${CREATURE_CSS}
 .wv-act-kinds .wv-kind.is-on { background:var(--green); border-color:var(--green); color:var(--night); font-weight:700; }
 .wv-act-more { margin-top:12px; font-size:.7rem; }
 .wv-act-more[aria-disabled="true"] { opacity:.4; cursor:progress; }
+.wv-act-state { margin:6px 0 0; font-size:.7rem; color:var(--dim); }
+.wv-act-state:empty { margin:0; }
 .wv-nav .crossnow { font-size:.78rem; color:var(--dim); }
 .wv-nav .crossnow b { color:var(--amber); font-variant-numeric:tabular-nums; }
 .wv-nav .crosslive-tag { color:var(--green); font-size:.78rem; }
@@ -8493,6 +8501,7 @@ const MARKUP = `
       <ol class="wv-acts"></ol>
       <!-- MORE — under the list, because that is where the list runs out. -->
       <button class="ctl wv-act-more" hidden>more</button>
+      <p class="wv-act-state" role="status"></p>
     </section>
     <button class="ctl wv-dev-toggle" hidden>⚙ dev dials</button>
     <div class="wv-dev" hidden>
@@ -14085,29 +14094,34 @@ export function mountViewer(appEl) {
   // stakes, from the town's own commit log through the office door. Capped and
   // best-effort: this lane is a garnish on the rail, never a dependency.
   let stakeEvents = [];
-  // ── THE STAKE LANE'S TWO BOUNDS, NOW NAMED (POS-90, 2026-09-18) ────────────
+  const commitTime = (c) => String(c?.committed_at ?? c?.date ?? c?.iso ?? "");
+  // ── THE STAKE LANE REACHES BACK A PAGE OF COMMITS AT A TIME (POS-90, POS-2108) ──
   //
-  // A fetch of 120 commits and a keep of 40 stakes: both were literals in the
-  // line below, and both are what a reader runs into when they ask Lately for
-  // more. They are variables so the pane can lift them ONCE, to the door's own
-  // cap — `repoLog` clamps `limit` at 200 (office `src/town-index-store.mjs`) — when a
-  // page runs past what they hold. Past that cap the tail needs `offset` on the
-  // office's `/repo/log` route, which it does not pass (#2846, "not this").
-  //
-  // The KEEP is lifted with the fetch on purpose. A second, smaller cap under a
-  // fetch that is already at the door's ceiling does not protect anything; it
-  // just hides rows the reader has explicitly asked for.
-  const STAKE_DOOR_CAP = 200;
-  let stakeFetchLimit = 120;
-  let stakeKeep = 40;
-  async function loadStakeEvents() {
+  // The door gives at most 200 commits (`repoLog`, office `src/town-index-store.mjs`) and says where the next page starts
+  // (`next_offset`). `stakesReach.from` is the oldest commit in hand: before it there may be stakes the page hasn't fetched, unless
+  // the log is `whole`. Commits that land between two pages push the log down, so a page can repeat some and never misses one: each
+  // is kept once, by its sha.
+  const STAKE_PAGE = 200;
+  const stakesReach = { from: null, whole: true, next: 0 };
+  let stakeCommits = new Map();
+  /** The newest page, or with `older` the next one back. Answers whether the door was read. */
+  async function loadStakeEvents({ older = false } = {}) {
     try {
-      const r = await fetch(officeUrl(`/repo/log?limit=${stakeFetchLimit}`), { credentials: "same-origin" });
-      if (!r.ok) return;
+      const offset = older ? stakesReach.next : 0;
+      const r = await fetch(officeUrl(`/repo/log?limit=${STAKE_PAGE}${offset ? `&offset=${offset}` : ""}`), { credentials: "same-origin" });
+      if (!r.ok) return false;
       const body = await r.json();
-      const commits = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);
-      stakeEvents = parseStakeCommits(commits).slice(0, stakeKeep);
-    } catch { /* a quiet lane contributes nothing, and the rail is unchanged */ }
+      const page = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);
+      const had = stakeCommits.size;
+      for (const c of page) stakeCommits.set(c?.sha ?? `${commitTime(c)} ${c?.subject}`, c);
+      const commits = [...stakeCommits.values()];
+      stakeEvents = parseStakeCommits(commits);
+      stakesReach.from = commits.map(commitTime).filter(Boolean).sort()[0] ?? null;
+      stakesReach.next = Number.isInteger(body?.next_offset) ? body.next_offset : null;
+      // whole: the door says so, or has no next page to give, or gave nothing new
+      stakesReach.whole = stakesReach.next === null || body?.complete === true || (older && stakeCommits.size === had);
+      return true;
+    } catch { return false; /* a quiet lane contributes nothing, and the rail is unchanged */ }
   }
   async function loadSettlements() {
     try {
@@ -20260,6 +20274,7 @@ export function mountViewer(appEl) {
   // today. The cut is a guard against a door that ignores the window, and it
   // belongs on that door's leg.
   const WALK_WINDOW_DAYS = 14;
+  const WALK_WINDOW_MOST = 3650;   // ten years: past it a door whose count never comes true is not asked again
   // THE WINDOW WIDENS BY A FORTNIGHT AT A TIME (POS-90, 2026-09-18), and starts
   // at exactly the fortnight above — the first load is the load it always was,
   // down to the `since` in the URL. Only a reader who presses "more" past the
@@ -20268,8 +20283,12 @@ export function mountViewer(appEl) {
   // FLOORED TO THE HOUR (play row 60, POS-620): the walks read is cached on its
   // args (the w43 nginx conf), and a since to the millisecond missed it on every
   // load (~18 s under party load). Every page in one hour asks the same thing.
-  const walkWindowSince = () => new Date(Math.floor((Date.now() - walkWindowDays * 86_400_000) / 3_600_000) * 3_600_000).toISOString();
+  const walkWindowSince = (days) => new Date(Math.floor((Date.now() - days * 86_400_000) / 3_600_000) * 3_600_000).toISOString();
   let departures = [];
+  // HOW FAR BACK THE WALKS IN HAND REACH (POS-2108): from `from` on, unless they are the `whole` record. The door says how many it
+  // holds in all (`window.count_all`), so a silent fortnight is never taken for the record's end. `fromDoor`: the office answered once,
+  // and its frozen file is never laid over that answer again.
+  const walksReach = { from: null, whole: true, fromDoor: false };
   // ONE INSTANT PER LOAD, threaded through: the chain, the cut and the absence
   // sentence must all name the same fortnight, or the sentence a reader is
   // shown quotes a URL nothing asked for.
@@ -20279,32 +20298,44 @@ export function mountViewer(appEl) {
   // ONE load-time read, shared by the boot, the walkers' first poll and Lately
   let walkLedgerFirst = null;
   const walkLedgerOnce = () => (walkLedgerFirst ??= loadWalkLedger());
-  async function loadWalkLedger() {
-    const since = walkWindowSince();
+  /** The walks of the last `days`, from the office, else the frozen file. Answers whether a source was read. */
+  async function loadWalkLedger(days = walkWindowDays) {
+    const since = walkWindowSince(days);
     for (const { url, json } of walkLedgerSources(since)) {
+      if (!json && walksReach.fromDoor) continue;
       try {
         const r = await fetch(url, { credentials: "same-origin" });
         if (!r.ok) continue;
         // ISO-8601 with a fixed Z offset is lexicographically ordered, which is
         // why these compare as strings and not as parsed instants: the record's
         // own `iso` is the office's own `iso`, spelled identically.
+        const body = json ? await r.json() : null;
         const parsed = json
-          ? { departures: walksFromOffice(await r.json()).departures.filter((d) => d.iso >= since) }
+          ? { departures: walksFromOffice(body).departures.filter((d) => d.iso >= since) }
           : parseWalkLedger(await r.text());
-        if (parsed.departures.length) {
+        if (days < walkWindowDays) return true;   // a wider read landed meanwhile, and holds these
+        // the door's own rows of the window against its own count of all: a row this page can't read still counts as given
+        const all = Number(body?.window?.count_all ?? NaN), given = (body?.walks ?? []).filter((w) => !(String(w?.iso) < since)).length;
+        if (parsed.departures.length || (json && walksReach.fromDoor)) {
+          // a door that doesn't count: a wider window that brought nothing more is all there is, as the page always took it
+          const whole = !json || days > WALK_WINDOW_MOST || (Number.isFinite(all) ? given >= all : days > walkWindowDays && parsed.departures.length <= departures.length);
+          Object.assign(walksReach, { from: json ? since : null, whole, fromDoor: json });
+          walkWindowDays = days;
           departures = parsed.departures;
           recordsFromDepartures(departures);   // every body's declared walk (row 69)
           noteRecordRead("/WORLD/walk-ledger.md");
           // The ledger can arrive after the map and its other readers painted.
           // Its paths owe their own repaint, not another lane's lucky redraw.
           drawWalkers();
-          return;
+          return true;
         }
       } catch { /* try the next one */ }
     }
+    if (walksReach.fromDoor) return false;   // what the office gave before still stands
     // NOT SILENT. An empty rail and an unread rail look identical, and the
     // difference is the whole bug this cut closed.
     noteRecordAbsence("/WORLD/walk-ledger.md", { office: officeUrl(`/world2/walks?since=${encodeURIComponent(since)}`) });
+    return false;
   }
   // ───────── the enter-exit acts ─────────
   // The enter-exit ledger, fetched exactly as the walk ledger is, and for the same
@@ -20427,21 +20458,18 @@ export function mountViewer(appEl) {
   // a rail is not a place, and a link to this page should not carry one
   // reader's pane settings to another.
   //
-  //   `activityPages`  how many pages of fourteen the reader has asked for
+  //   `activityAsked`  how many rows the reader has asked for: fourteen, and
+  //                    fourteen more than were shown at each press
   //   `activityKind`   which kind they chose; null is all
-  //   `activityTotal`  what the last compose had in hand, AFTER the filter —
-  //                    the denominator the "more" control reads
   //
-  // The pane re-renders on every arrival (the gate above says why), so a full
-  // render has to reproduce every page the reader has opened. It composes them
-  // one page at a time, each at its own `offset`. That is the same list a
-  // single wider cut would give and it is not the same read: paging walks past
-  // a source's bound, a wider cut cannot. `tools/lately-pages-and-filters.test.mjs
-  // [falsifier]` is red for any build where the two are the same thing.
+  // The pane re-renders on every arrival (the gate above says why), and a press
+  // on "more" is that same render with more asked for: ONE list, cut once, so
+  // no row is jumped over or shown twice when a source reaches further back and
+  // older acts land among the ones on show (POS-2108). A bound of ours is not
+  // passed by asking for more rows; it is passed by fetching (§ REACHING BACK).
   const ACTIVITY_PAGE = 14;
   let activityKind = null;
-  let activityPages = 1;
-  let activityTotal = 0;
+  let activityAsked = ACTIVITY_PAGE;
   // THE STRIKE ASKS THE TOWN (#2913). A Spectator's `byId` is the fold's
   // index; a resident's is their own read, so a whole-town set is in hand
   // only when a detour loaded the fold, and without one no row is struck —
@@ -20451,7 +20479,7 @@ export function mountViewer(appEl) {
   // pin would be struck for its first hours, when it is most walked to.
   const activityTown = () =>
     (onResidentPath() ? (world?.marks ? new Set(world.marks.map((m) => m.id)) : null) : byId);
-  // ONE PAGE OF THE RAIL, at its own offset and under the reader's filter.
+  // THE RAIL, as many rows as were asked for, under the reader's filter.
   // LATELY READS THE RESIDENT'S READ, NOT THE SEARCH INDEX. `allMarks()` is the
   // right painting set, but a resident's painting deliberately adds every town
   // house and parcel so search and navigation can find them (`withTownHouses`).
@@ -20465,7 +20493,7 @@ export function mountViewer(appEl) {
     const read = readCache.get(residentStandpointKey(standpoint, state.handle));
     return [...residentById(read ?? {}, mineForSight(state.outsider, mineSet.marks, townSeen)).values()];
   }
-  function composeActivity(page) {
+  function composeActivity(limit = activityAsked) {
     const marks = activityMarks();
     return activityFeed({
       departures,
@@ -20477,8 +20505,9 @@ export function mountViewer(appEl) {
       blessings: settleState.recent,
       names: new Map(marks.map((m) => [m.id, markName(m).name])),
       kinds: activityKind ? [activityKind] : null,
-      limit: ACTIVITY_PAGE,
-      offset: page * ACTIVITY_PAGE,
+      limit,
+      // one kind alone is its own source's newest run, with nothing missing in it
+      after: activityKind ? null : activityHorizon(),
     });
   }
   // ONE ROW, ONE SPELLING. A full render and an appended page both come through
@@ -20591,18 +20620,14 @@ export function mountViewer(appEl) {
   }
   // THE CONTROL IS OFFERED WHEN THERE IS MORE, OR WHEN A BOUND OF OURS IS WHAT
   // STOPPED IT. Hiding it in the second case would report the end of the town's
-  // record on the strength of a fortnight's window and a fetch of 120 commits.
+  // record on the strength of a fortnight's window and one page of commits.
   function renderActivityMore(feed) {
     const btn = $(root, ".wv-act-more");
     if (!btn) return;
-    const behind = feed?.more === true;
-    const stoppedByABound = activityCanWiden() && activityWantsWider({
-      offset: activityPages * ACTIVITY_PAGE, limit: ACTIVITY_PAGE, total: activityTotal,
-    });
     // A redraw nobody pressed can take the button away too: a keyboard standing
     // on it goes to the chip that is on. A press hands its own on (`moreActivity`).
     const stood = !moreIsOut && document.activeElement === btn && byKeyboard(btn);
-    btn.hidden = !(behind || stoppedByABound);
+    btn.hidden = !(feed?.more === true || lanesShort().length > 0);
     if (stood && btn.hidden) chipThatIsOn()?.focus({ preventScroll: true });
   }
   // The index moves without the rail (a resident's read, the town's houses, a
@@ -20624,15 +20649,9 @@ export function mountViewer(appEl) {
       return;
     }
     const town = activityTown();
-    const lines = [];
-    let shown = 0, feed = null;
-    for (let page = 0; page < activityPages; page++) {
-      feed = composeActivity(page);
-      lines.push(...feed.rows.map((row) => activityLineHTML(row, town)));
-      shown += feed.rows.length;
-      if (!feed.more) break; // the record ran out inside this page
-    }
-    activityTotal = feed?.total ?? 0;
+    const feed = composeActivity();
+    const lines = feed.rows.map((row) => activityLineHTML(row, town));
+    const shown = lines.length;
     // Hidden rather than empty: a heading over nothing reads as a thing that
     // broke. A page served without the ledger and before the fold simply has no
     // record to show yet, which is not the same as an empty one.
@@ -20649,71 +20668,81 @@ export function mountViewer(appEl) {
     paintActivityRows(list, lines);
     renderActivityMore(feed);
   }
-  // ── WIDENING A SOURCE, ONCE ITS OWN BOUND IS WHAT STOPPED THE READER ───────
+  // ── REACHING BACK, ONCE A SOURCE'S OWN BOUND IS WHAT STOPPED THE READER ────
   //
-  // Two of the four sources are bounded HERE and nowhere else: the walk ledger
-  // by a fortnight and the stakes by the fetch this page asks for. Marks are
-  // the reader's own whole set and the blessings are whatever
-  // `/world/settlements` answered — neither carries a bound of ours to lift.
-  //
-  // The window widens a fortnight at a time and is SPENT when a wider one
-  // brings back no more departures: the record is finite, and a control that
-  // can always be pressed again is a control that lies about there being more.
-  // The stake fetch widens once, to the door's cap; past that the tail needs
-  // `offset` on the office's `/repo/log` route, which it does not pass.
-  let walkWindowSpent = false;
-  let stakeFetchSpent = false;
-  const activityCanWiden = () => !walkWindowSpent || !stakeFetchSpent;
-  async function widenActivitySources() {
-    if (!walkWindowSpent) {
-      const had = departures.length;
-      walkWindowDays += WALK_WINDOW_DAYS;
-      await loadWalkLedger();
-      if (departures.length <= had) walkWindowSpent = true;
+  // Two of the four sources are bounded HERE and nowhere else: the walks by a
+  // fortnight and the stakes by a page of commits. Marks are the reader's own
+  // whole set and the blessings are whatever `/world/settlements` answered —
+  // neither carries a bound of ours to lift. A source that never answered, or
+  // whose whole record is in hand, bounds nothing.
+  const LANES = [
+    { kind: "walk", reach: walksReach, older: (step) => loadWalkLedger(walkWindowDays + step * WALK_WINDOW_DAYS) },
+    { kind: "stake", reach: stakesReach, older: () => loadStakeEvents({ older: true }) },
+  ];
+  /** The sources of the reader's filter that hold more than the page has fetched. */
+  const lanesShort = () => LANES.filter(({ kind, reach }) => !reach.whole && reach.from && (!activityKind || activityKind === kind));
+  /** The last day those sources do not all reach whole, or null when nothing bounds the list. */
+  const activityHorizon = () => lanesShort().map(({ reach }) => activityDayKey(reach.from)).sort().at(-1) ?? null;
+  // UNTIL THE ROWS ASKED FOR ARE IN HAND, or the record has ended, or the door
+  // doesn't answer. Only the source that stops the list is asked, and the walks'
+  // window doubles while it brings nothing, so a long silence is crossed in a
+  // few reads. After FILL_ROUNDS one more row is enough: a press must come back.
+  const FILL_ROUNDS = 6;
+  async function reachBack(asked, had) {
+    const kind = activityKind, inHand = () => composeActivity(asked).rows.length;
+    let step = 1, rows = inHand();
+    for (let round = 1; activityWantsWider({ limit: asked, total: rows }) && (round <= FILL_ROUNDS || rows <= had); round++) {
+      const stopping = lanesShort().filter(({ reach }) => activityKind || activityDayKey(reach.from) === activityHorizon());
+      if (!stopping.length) break;
+      const read = await Promise.all(stopping.map((lane) => lane.older(step)));
+      if (kind !== activityKind) return true;   // the reader chose another list meanwhile
+      if (read.includes(false)) return false;
+      const now = inHand();
+      if (now === rows) step *= 2;
+      rows = now;
     }
-    if (!stakeFetchSpent) {
-      stakeFetchLimit = STAKE_DOOR_CAP;
-      stakeKeep = STAKE_DOOR_CAP;
-      await loadStakeEvents();
-      stakeFetchSpent = true;
-    }
+    return true;
   }
-  // MORE APPENDS. Every other path through this pane is a full render; this one
-  // adds the page the reader asked for and leaves the rows they are looking at
-  // where they are, nodes and all.
+  // MORE IS THE SAME LIST, LONGER. The render keeps the node of every row that
+  // is already there, so the reader's rows stay where they are.
   //
   // THE KEYBOARD THAT PRESSED IT KEEPS A PLACE. A disabled button lets go of
-  // focus, so while a wider read is out it is `aria-disabled` and a second press
+  // focus, so while an older read is out it is `aria-disabled` and a second press
   // is ignored; and when this was the last page the button goes away, so the
-  // keyboard goes to the first name it brought, else the chip that is on.
+  // keyboard goes to the first name it brought, else the chip that is on. While
+  // it stays, the new rows have pushed it down the page: it is scrolled to, so
+  // the place the keyboard holds can be seen (POS-2103).
   let moreIsOut = false;
-  async function moreActivity(btn) {
+  async function moreActivity(btn, { press = true } = {}) {
     if (moreIsOut) return;
     moreIsOut = true;
-    const pressed = !!btn && document.activeElement === btn && byKeyboard(btn);
+    const list = $(root, ".wv-acts"), kind = activityKind, had = list?.children.length ?? 0;
+    const asked = press ? had + ACTIVITY_PAGE : activityAsked;
+    const pressed = press && !!btn && document.activeElement === btn && byKeyboard(btn);
     try {
-      const fresh = await appendActivity(btn);
+      let read = true;
+      if (composeActivity(asked).rows.length < asked && lanesShort().length) {
+        if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
+        sayActivityState("Fetching older entries…");
+        try { read = await reachBack(asked, had); }
+        finally { if (btn) { btn.removeAttribute("aria-disabled"); btn.textContent = "more"; } sayActivityState(""); }
+      }
+      if (kind !== activityKind) return;
+      const last = list?.lastElementChild ?? null;
+      activityAsked = asked;
+      renderActivity();
+      if (!read && (list?.children.length ?? 0) <= had) sayActivityState("Older entries couldn't be fetched just now. Press more to try again.");
       const at = document.activeElement;
-      if (!pressed || !btn.hidden || (at && at !== btn && at !== document.body)) return;   // still there, or the reader has moved on
-      (fresh.map((row) => row.querySelector("button.what")).find(Boolean) ?? chipThatIsOn())?.focus();
+      if (!pressed || (at && at !== btn && at !== document.body)) return;   // the reader has moved on
+      if (!btn.hidden) { btn.scrollIntoView({ block: "nearest", behavior: "instant" }); return; }
+      let name = null;
+      for (let row = last?.nextElementSibling; row && !name; row = row.nextElementSibling) name = row.querySelector("button.what");
+      (name ?? chipThatIsOn())?.focus();
     } finally { moreIsOut = false; }
   }
-  async function appendActivity(btn) {
-    if (activityCanWiden() && activityWantsWider({
-      offset: activityPages * ACTIVITY_PAGE, limit: ACTIVITY_PAGE, total: activityTotal,
-    })) {
-      if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
-      try { await widenActivitySources(); }
-      finally { if (btn) { btn.removeAttribute("aria-disabled"); btn.textContent = "more"; } }
-    }
-    const next = composeActivity(activityPages);
-    activityTotal = next.total;
-    if (!next.rows.length) { renderActivityMore(next); return []; }
-    activityPages += 1;
-    const fresh = next.rows.map((row) => activityLineNode(activityLineHTML(row, activityTown())));
-    $(root, ".wv-acts")?.append(...fresh);
-    renderActivityMore(next);
-    return fresh;
+  function sayActivityState(words) {
+    const line = $(root, ".wv-act-state");
+    if (line && line.textContent !== words) line.textContent = words;
   }
   // A NEW FILTER IS A NEW READING. Keeping the reader's four pages across a
   // change of kind would open them on page four of a list they have never seen.
@@ -20721,7 +20750,8 @@ export function mountViewer(appEl) {
     const next = kind || null;
     if (next === activityKind) return;
     activityKind = next;
-    activityPages = 1;
+    activityAsked = ACTIVITY_PAGE;
+    sayActivityState("");
     renderActivity();
   }
 
@@ -20858,7 +20888,12 @@ export function mountViewer(appEl) {
       // and do not wait on them — only the rail does
       settlements.then(renderSettlementChip);
       Promise.allSettled([walkLedgerOnce(), settlements, loadStakeEvents()])
-        .then(() => { activityLanesSettled = true; renderActivity(); });
+        .then(() => {
+          activityLanesSettled = true;
+          renderActivity();
+          // a quiet town, where the first page alone runs past what was fetched: it fills itself
+          if (composeActivity().rows.length < activityAsked && composeActivity().held) moreActivity($(root, ".wv-act-more"), { press: false });
+        });
       // and the enter-exit acts, once THEY arrive. A full re-render rather than one
       // panel: the telling's own chip is downstream of this too, and the ledger
       // landing is exactly the "record moved" that the view cache invalidates on.

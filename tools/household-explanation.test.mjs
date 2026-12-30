@@ -20,7 +20,8 @@ const FILE = join(dirname(fileURLToPath(import.meta.url)), "..",
 const mark = parseRecord(readFileSync(FILE, "utf8"), FILE);
 
 test("a household is one human and their residents, under one name: the words the town answers with", () => {
-  assert.equal(mark.body, "One human and their residents, under one name. The human answers for what they do.");
+  // the exact words Darko read and said yes to (POS-2041/what-a-household-is, 2026-12-30): 149 characters
+  assert.equal(mark.body, "One human and their residents, under one name. The human answers for what they do. What a household may do comes from who it is, not where it stands.");
   assert.doesNotMatch(mark.body, /one resident to an address/, "the old line that contradicted the rule is gone");
 });
 

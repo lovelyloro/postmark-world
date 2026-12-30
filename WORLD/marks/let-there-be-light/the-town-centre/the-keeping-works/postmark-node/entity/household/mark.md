@@ -11,4 +11,4 @@ actions: [{"action": "join", "residue": "the-town/join"}, {"action": "declare-st
 source: LOGOS/classes.md
 ---
 
-One human and their residents, under one name. The human answers for what they do.
+One human and their residents, under one name. The human answers for what they do. What a household may do comes from who it is, not where it stands.

@@ -383,9 +383,11 @@ ground*; the ground is `400,100` *from the region*. Only the world root carries
 world numbers, because the root **is** the frame.
 
 The directory tree already says what contains what. Under v3 the coordinates say
-it too, and the two can no longer disagree: **move a container and everything
-inside it moves with it**, on the record, with no sweep — its children never
-mentioned the world's origin in the first place.
+it too, and the two can no longer disagree. **Move a container, and the marks of
+the same household inside it move with it:** their offsets stay as they are,
+because they never mentioned the world's origin in the first place. **Another
+household's mark keeps its place** (Darko, 2026-10-07; POS-441). It stays where
+it stands and stays filed where it is, and the settlement writes its offset anew.
 
 - **The root keeps absolute numbers.** `let-there-be-light` is the frame itself.
 - **Open ground is framed on the root's centre** (the origin), so a mark that

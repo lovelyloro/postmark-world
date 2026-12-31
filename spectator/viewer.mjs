@@ -14307,6 +14307,8 @@ export function mountViewer(appEl) {
   // the log is `whole`. Commits that land between two pages push the log down, so a page can repeat some and never misses one: each
   // is kept once, by its sha.
   // Only the commits that wrote the ledger are asked for, as every stake does: a page of them is days of stakes, one of the whole log a day.
+  // the door is there and didn't answer: a fault, or "too many just now" (429). A 404 is a door this page hasn't got
+  const doorFailed = (status) => status >= 500 || status === 429;
   const STAKE_PAGE = 200, STAKE_FILE = "WHITE_PAGES/stamp-ledger.md";
   const stakesReach = { from: null, whole: true, next: 0, unread: false };
   let stakeCommits = new Map();
@@ -14315,7 +14317,7 @@ export function mountViewer(appEl) {
     try {
       const offset = older ? stakesReach.next : 0;
       const r = await fetch(officeUrl(`/repo/log?limit=${STAKE_PAGE}&path=${encodeURIComponent(STAKE_FILE)}${offset ? `&offset=${offset}` : ""}`), { credentials: "same-origin" });
-      if (!r.ok) { if (!older) stakesReach.unread = r.status >= 500; return false; }
+      if (!r.ok) { if (!older) stakesReach.unread = doorFailed(r.status); return false; }
       const body = await r.json();
       const page = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);
       const had = stakeCommits.size;
@@ -19098,7 +19100,7 @@ export function mountViewer(appEl) {
     }
     const sheet = e.target.closest(".wv-act-sheet");
     if (sheet) {
-      if (e.target.closest(".wv-act-close")) sheet.remove();
+      if (e.target.closest(".wv-act-close")) { if (sheet.matches(".wv-say-sheet")) { sayDraft = null; sayOpen.clear(); } sheet.remove(); }
       else if (e.target.closest(".wv-say-send")) sendSay(sheet);
       // WLD-219: the voice is the sheet's own choice: "yourself" (beside a resident) or the Act-As resident's own voice
       else if (e.target.closest(".wv-say-who-opt")) { sayVoice = e.target.closest(".wv-say-who-opt").dataset.sayVoice === SAY_VOICE.RESIDENT ? SAY_VOICE.RESIDENT : SAY_VOICE.HUMAN; renderSayVoice(sheet); }
@@ -20241,6 +20243,14 @@ export function mountViewer(appEl) {
   // "replying to <handle>: …" with a Clear button and sends `reply_to: <id>` additively with the words. The id is the one the OFFICE served on that
   // line: the browser never resolves a reply link, never works out that a say was "linked by name", and shows the receipt's own `note`.
   let sayReplyTo = null;               // { id, handle, said } or null
+  // THE LINE BEING TYPED IS THE PAGE'S, NOT THE SHEET'S (POS-2100): choosing Spectator, another resident or another act takes the sheet away, and took
+  // the words with it. They stand in the next sheet that opens, with the reply they were typed for, until they are said or the sheet is closed by its ×.
+  // `key`: whose they are, so nobody who signs in after finds them. `actAs`: as whom they were typed: while that is the same, the voice and the companion
+  // chosen for them stand too, or a line typed as a resident would come back as the human's own.
+  let sayDraft = null;                 // { key, actAs, text } or null
+  const sayOut = new Map();            // a say's retry key → its words, while the office hasn't answered it
+  const sayOpen = new Map();           // a say's retry key → { key, text, sent, rendered } while it isn't known to have landed: told again in a sheet
+                                       // opened later, for the answer may have come in a sheet since taken away, or in none
   function renderReplyTarget(sheet) {
     const row = $(sheet, ".wv-say-reply");
     if (!row) return;
@@ -20388,8 +20398,9 @@ export function mountViewer(appEl) {
     const host = $(root, ".wv-actions-host");
     if (!host) return;
     root.querySelectorAll(".wv-act-sheet").forEach((sheet) => sheet.remove());
-    sayReplyTo = null;                 // a sheet that is opened is empty, and so is its target: a reply is carried only by an explicit Reply (setReplyTarget)
-    sayVoice = SAY_VOICE.HUMAN; sayBeside = state.handle || null;   // WLD-219: "yourself", beside the Act-As resident, until the visitor chooses otherwise
+    if (sayDraft && sayDraft.key !== pmKey()) sayDraft = null;
+    if (!sayDraft) sayReplyTo = null;  // a sheet that is opened empty has no target either: a reply is carried only by an explicit Reply (setReplyTarget)
+    if (sayDraft?.actAs !== state.handle) { sayVoice = SAY_VOICE.HUMAN; sayBeside = state.handle || null; }   // WLD-219: "yourself", beside the Act-As resident, until the visitor chooses otherwise
     const sheet = document.createElement("div");
     sheet.className = "wv-act-sheet wv-say-sheet";
     sheet.dataset.mode = "say";
@@ -20417,7 +20428,16 @@ export function mountViewer(appEl) {
       + `<p class="wv-act-answer" role="status" hidden></p><div class="wv-say-others" role="status"></div>`
       + `<div class="wv-say-heard" hidden></div>`;
     host.appendChild(sheet);
-    renderReplyTarget(sheet);          // hidden: the new sheet has no target
+    if (sayDraft) $(sheet, ".wv-say-text").value = sayDraft.text;
+    syncSayBox(sheet);
+    const words = String(sayDraft?.text ?? "").trim();
+    for (const [nonce, x] of sayOpen) {
+      if (x.key !== pmKey()) { sayOpen.delete(nonce); continue; }
+      // "press say it again" is true only of the very same say: the same words beside another resident would be a new one
+      if (x.sent === JSON.stringify(sayNow(words))) { sayNewest = nonce; sayAnswer(sheet, nonce, x.rendered); } else sayOther(sheet, nonce, x.text, x.rendered);
+    }
+    if (words && [...sayOut.values()].includes(words)) { const answer = $(sheet, ".wv-act-answer"); answer.hidden = false; answer.textContent = "carrying it…"; }
+    renderReplyTarget(sheet);          // hidden, unless the kept words answer a line
     renderSayVoice(sheet);
     // the numbers not yet in hand are asked of the office now, and the note says them when they land
     if (!convoMeta) loadConversations().then(() => {
@@ -20430,6 +20450,7 @@ export function mountViewer(appEl) {
 
   function syncSayBox(sheet) {
     const text = String($(sheet, ".wv-say-text")?.value ?? "");
+    sayDraft = text.trim() ? { key: pmKey(), actAs: state.handle, text } : null;
     const count = $(sheet, ".wv-say-count");
     if (count) count.textContent = `${[...text].length} / 500`;
     const send = $(sheet, ".wv-say-send");
@@ -20453,10 +20474,18 @@ export function mountViewer(appEl) {
       : `your other line wasn't said: “${words}” — ${rendered.text}`;
     list.append(p);
   }
-  async function sendSay(sheet) {
-    const field = $(sheet, ".wv-say-text");
-    const send = $(sheet, ".wv-say-send");
+  /** Whose answer the sheet's answer line holds now, and its words. */
+  function sayAnswer(sheet, nonce, rendered) {
     const answer = $(sheet, ".wv-act-answer");
+    sayShown = { nonce, kind: rendered.kind };
+    answer.hidden = false;
+    answer.className = `wv-act-answer ${rendered.kind}`;
+    answer.textContent = rendered.text;
+  }
+  async function sendSay(sheet) {
+    let field = $(sheet, ".wv-say-text");
+    let send = $(sheet, ".wv-say-send");
+    let answer = $(sheet, ".wv-act-answer");
     const text = String(field?.value ?? "").trim();
     if (!text) return;
     const onSend = document.activeElement === send;      // a disabled button loses the focus: a keyboard's place is given back below
@@ -20467,7 +20496,7 @@ export function mountViewer(appEl) {
     const sentReply = sayReplyTo, sent = JSON.stringify(sayNow(text));
     let rendered, env = null, nonce = null;
     // was the office asked at all? Read as the line goes, never after: signing out in another tab takes the key while the line is out
-    const asked = !!pmKey();
+    const asked = !!pmKey(), sentBy = pmKey();
     try {
       // reply_to is ADDITIVE: absent unless a Reply was chosen, and exactly the id the office served on that line. WLD-219: the envelope is sayEnvelope's,
       // so "yourself" always names its resident (`with`), and the resident's own voice goes out exactly as it always did. POS-1602: "yourself" through
@@ -20479,6 +20508,7 @@ export function mountViewer(appEl) {
       env = sayKeys.keyed(sayEnvelope({ voice: sayVoice, text, replyTo: sayReplyTo ? sayReplyTo.id : null, beside: sayBeside, actAs: state.handle }));
       sayNewest = nonce = env.body?.nonce ?? env.args?.nonce ?? "";
       sayShown = null;
+      sayOut.set(nonce, text); sayOpen.delete(nonce);
       sayOther(sheet, nonce, null);       // sent again by hand: its old note goes
       rendered = env.refused
         ? { kind: "refusal", text: env.refused, voices: [], listeners: [] }
@@ -20492,7 +20522,20 @@ export function mountViewer(appEl) {
     // what is known of the SAY by now, whether or not this sheet is still open to say so: another try of it may have had the receipt, or lost it
     const known = sayKeys.answered(env, rendered.kind);
     if (known !== rendered.kind) rendered = known === "success" ? worldSayAnswer({ spoke: true, duplicate: true }) : sayReceipt({ status: 504, body: { defect: rendered.text } }, { whose: asked && !env?.refused ? undefined : "This try" });
-    if (!sheet.isConnected) return;
+    sayOut.delete(nonce);
+    // (what was refused is known unsaid: it stands only until something else is said)
+    if (rendered.kind === "success") { for (const [n, x] of sayOpen) if (n === nonce || x.rendered.kind === "refusal") sayOpen.delete(n); } else sayOpen.set(nonce, { key: sentBy, text, sent, rendered });
+    if (!sheet.isConnected) {
+      // its sheet was taken away meanwhile: the one opened since takes the answer, as its own; with none open, words that were said are no draft any
+      // more, and what is not known to be said is told in the next
+      if (pmKey() !== sentBy) return;    // somebody else's page by now
+      const since = $(root, ".wv-say-sheet");
+      if (!since) {
+        if (rendered.kind === "success" && sayDraft?.text.trim() === text) { sayDraft = null; if (sayReplyTo === sentReply) sayReplyTo = null; }
+        return;
+      }
+      sheet = since; field = $(sheet, ".wv-say-text"); send = $(sheet, ".wv-say-send"); answer = $(sheet, ".wv-act-answer");
+    }
     // WHOSE THE SHEET IS. The answer line and the box are the newest say's; a failure standing over its own words keeps them until they are sent again.
     const ours = nonce === sayNewest, boxed = JSON.stringify(sayNow(field.value.trim())) === sent;
     if (rendered.kind === "success") {
@@ -20505,9 +20548,7 @@ export function mountViewer(appEl) {
       if (ours) { answer.hidden = true; answer.textContent = ""; syncSayBox(sheet); }
       return;
     }
-    sayShown = { nonce, kind: rendered.kind };
-    answer.className = `wv-act-answer ${rendered.kind}`;
-    answer.textContent = rendered.text;
+    sayAnswer(sheet, nonce, rendered);
     // the office's own words about how the reply was linked ("linked by name", or why there is no act number), shown as served
     const linkedNote = $(sheet, ".wv-say-note-linked:not(.wv-say-note-other)");
     if (linkedNote) linkedNote.remove();
@@ -20537,8 +20578,10 @@ export function mountViewer(appEl) {
       heard.hidden = !rendered.voices.length;
       // WLD-219: who said each, as the office says it (a human's ruled name, pronouns on its hover, "· beside" only when the line kept the shoulder)
       // POS-1602: a resident (the author, or the companion the line recorded) said by their name here, as the shoulder line above says them
+      // "BESIDE" IS WHO SOMEBODY SPOKE BESIDE, AND NOTHING ELSE (POS-2102): the office's word for within ten metres of you is "beside you", and one line said both
+      const near = (v) => (v.distance === "beside you" ? "close to you" : v.distance ?? "");
       heard.innerHTML = rendered.voices.slice(-6).map((v) => { const by = speechByline(v, residentName);
-        return `<p class="wv-say-voice"><b${by.pronouns ? ` title="${esc(by.pronouns)}"` : ""}>${esc(by.name)}</b>${by.beside ? ` <span class="wv-quiet">· beside ${esc(by.beside)} —</span>` : ""} <span class="wv-quiet">${esc(v.distance ?? "")} · ${esc(v.ago ?? "")}</span><br>${esc(v.said ?? "")}</p>`; }).join("");
+        return `<p class="wv-say-voice"><b${by.pronouns ? ` title="${esc(by.pronouns)}"` : ""}>${esc(by.name)}</b>${by.beside ? ` <span class="wv-quiet">· beside ${esc(by.beside)} —</span>` : ""} <span class="wv-quiet">${esc(near(v))} · ${esc(v.ago ?? "")}</span><br>${esc(v.said ?? "")}</p>`; }).join("");
     }
   }
   // ───────── records this page could not read ─────────
@@ -20643,7 +20686,7 @@ export function mountViewer(appEl) {
       if (!json && walksReach.fromDoor) continue;
       try {
         const r = await fetch(url, { credentials: "same-origin" });
-        if (json) walksReach.unread = !walksReach.fromDoor && r.status >= 500;
+        if (json) walksReach.unread = !walksReach.fromDoor && doorFailed(r.status);
         if (!r.ok) continue;
         // ISO-8601 with a fixed Z offset is lexicographically ordered, which is
         // why these compare as strings and not as parsed instants: the record's
@@ -21119,9 +21162,11 @@ export function mountViewer(appEl) {
   const PRESS_ROUNDS = 3;
   /** The sources of the reader's filter that failed and have never answered: a press asks them again. */
   const lanesUnread = () => LANES.filter(({ kind, reach }) => reach.unread && (!activityKind || activityKind === kind));
-  async function reachBack(asked) {
+  // one ask at a time for each, whichever list or press wants it
+  const askAgain = (lane) => (lane.asking ??= lane.first().finally(() => { lane.asking = null; }));
+  async function reachBack(asked, failed) {
     const kind = activityKind, inHand = () => composeActivity(asked).rows.length;
-    await Promise.all(lanesUnread().map((lane) => lane.first()));
+    await Promise.all(failed.map(askAgain));
     let step = 1, rows = inHand();
     for (let round = 0; round < PRESS_ROUNDS && activityWantsWider({ limit: asked, total: rows }); round++) {
       const stopping = lanesShort().filter(({ reach }) => activityKind || activityDayKey(reach.from) === activityHorizon());
@@ -21145,18 +21190,24 @@ export function mountViewer(appEl) {
   // it stays, the new rows have pushed it down the page: it is scrolled to, so
   // the place the keyboard holds can be seen (POS-2103).
   let moreIsOut = false;
-  async function moreActivity(btn) {
+  const UNFETCHED = "Older entries couldn't be fetched just now. Press more to try again.";
+  /** A press on "more"; or, with `grow` false, the list as long as it is, filled again after a source that had failed has answered. One at a time: two
+   *  that read back together would ask for the same page of stakes, and the second, bringing nothing new, would pass for the record's end. */
+  async function moreActivity(btn, { grow = true } = {}) {
     if (moreIsOut) return;
     moreIsOut = true;
     const list = $(root, ".wv-acts"), kind = activityKind, had = list?.children.length ?? 0;
-    const asked = had + ACTIVITY_PAGE;
-    const pressed = !!btn && document.activeElement === btn && byKeyboard(btn);
+    const asked = grow ? had + ACTIVITY_PAGE : activityAsked;
+    const pressed = grow && !!btn && document.activeElement === btn && byKeyboard(btn);
     try {
       let read = true;
-      if (lanesUnread().length || (composeActivity(asked).rows.length < asked && lanesShort().length)) {
+      const inHand = composeActivity(asked).rows.length >= asked, failed = grow ? lanesUnread() : [];
+      // a source that failed is asked again at every press; the rows the page already has don't wait for it, since it may hang
+      if (failed.length && inHand) for (const lane of failed) askAgain(lane).then(() => moreActivity(btn, { grow: false }));
+      else if (failed.length || (!inHand && lanesShort().length)) {
         if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
         sayActivityState("Fetching older entries…");
-        try { read = await reachBack(asked); }
+        try { read = await reachBack(asked, failed); }
         finally { if (btn) { btn.removeAttribute("aria-disabled"); btn.textContent = "more"; } sayActivityState(""); }
       }
       if (kind !== activityKind) return;
@@ -21164,9 +21215,10 @@ export function mountViewer(appEl) {
       activityAsked = asked;
       renderActivity();
       // A PAUSE READS AS "KEEP LOOKING", NEVER AS "ENDED" (Bevel): "more" stays beside these words, and goes only at the record's end
-      const unread = lanesUnread().length > 0;
-      if (unread || ((list?.children.length ?? 0) <= had && lanesShort().length))
-        sayActivityState(read && !unread ? "Nothing older found yet. Press more to look further back." : "Older entries couldn't be fetched just now. Press more to try again.");
+      const unread = lanesUnread(), shows = (list?.children.length ?? 0) > had;
+      if (unread.some((lane) => !lane.asking) || (!read && !(grow && shows))) sayActivityState(UNFETCHED);
+      else if (grow && !unread.length && !shows && lanesShort().length) sayActivityState("Nothing older found yet. Press more to look further back.");
+      else sayActivityState("");
       const at = document.activeElement;
       if (!pressed || (at && at !== btn && at !== document.body)) return;   // the reader has moved on
       if (!btn.hidden) { btn.scrollIntoView({ block: "nearest", behavior: "instant" }); return; }

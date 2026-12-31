@@ -6158,10 +6158,10 @@ export const walkEntryOf = (answer = {}) =>
 export function walkEnterSheetHTML(answer = {}, markId = "", { nameOf = null } = {}) {
   const entry = walkEntryOf(answer);
   if (isTermsAsk(entry)) return enterSheetHTML(entry, markId).replace("data-enter-accept=", "data-walk-enter-accept=");
-  const refused = typeof entry.refused === "string" ? actRefusal({ ...entry, defect: entry.refused }, { act: "enter", nameOf }).replace(/\s*Nothing was recorded\.$/, "")      // the walk was: only the entry wasn't
+  const refused = typeof entry.refused === "string" ? actRefusal({ ...entry, defect: entry.refused }, { act: "enter", nameOf, walkStands: true })
     : String(entry.refused?.because ?? entry.refused?.word ?? "");
   const words = answer?.entry && typeof answer.entry === "object"
-    ? [refused, entryNote(answer.arrived_note ?? entry.note)]
+    ? [refused, entryNote(answer.arrived_note ?? entry.note, { nameOf })]
     : [answer?.note ?? answer?.narration ?? "the office recorded the departure — you cross the threshold when you arrive"];
   const said = words.map((w) => String(w ?? "").trim()).filter(Boolean);
   return `<div class="wv-cross-sheet is-terms" data-for="${esc(markId)}"><div class="wv-cross-head">on the way</div>`

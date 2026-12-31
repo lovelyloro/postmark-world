@@ -12,6 +12,7 @@ import { actRefusal, entryNote, plainWords, sayRefusal } from "../spectator/act-
 import { chooseWaySheetHTML, sayReceipt, walkEnterSheetHTML, walkThereOffer, worldSayAnswer, worldStakeAnswer } from "../spectator/viewer.mjs";
 
 const RING = "tern-hollow/the-reed-ring", JAR = "tern-hollow/the-jar";
+const HIDDEN = "this door opens for everyone once what it asks for is in place. What that is stands in the door's own law, for anyone who reads it there. Nothing was recorded";
 const NAMES = { [RING]: "The Reed Ring" };                                       // the jar is not on this page's map: its id is read as words
 const nameOf = (id) => NAMES[id] ?? null;
 const read = (act, defect, hint = "", more = {}) => actRefusal({ error: "bounce", defect, hint, ...more }, { act, nameOf });
@@ -66,9 +67,16 @@ test("a door that asks for things: its own line, then how to add to it; a door t
   assert.equal(read("enter", maker, hint, { requires: { in: JAR, holds: ["a", "b"], held: [], missing: ["a"] } }), "The heron wants three reeds. This door opens once The Jar holds everything it asks for. To add something, give it to The Jar. Nothing was recorded.");
   assert.equal(read("enter", counted, hint, { requires: { in: JAR } }), "The Reed Ring opens only when the Jar holds the 3 things it asks for, and it holds 2. To add something, give it to The Jar. Nothing was recorded.", "the count the office gives is kept, and not said twice");
   assert.equal(read("enter", maker, hint, { requires: { in: [JAR, RING] } }), "The heron wants three reeds. This door opens once The Jar and The Reed Ring hold everything it asks for. To add something, give it to one of them. Nothing was recorded.");
-  const hidden = read("enter", maker, "this door opens for everyone once what it asks for is in place. What that is stands in the door's own law, for anyone who reads it there. Nothing was recorded", { requires: { shown: false, held: 0, asks: 3 } });
-  assert.match(hidden, /^The heron wants three reeds\. Nothing was recorded\. This door opens/);
-  assert.doesNotMatch(hidden, /Jar|give it to/);
+  assert.equal(read("enter", maker, HIDDEN, { requires: { shown: false, held: 0, asks: 3 } }), maker, "its own line, once, and nothing on where to look");
+  // a door that counts at the settlement says so when its maker's line doesn't
+  assert.equal(read("enter", maker, hint, { requires: { in: JAR, at: "settlement" } }), "The heron wants three reeds. This door opens once The Jar holds everything it asks for. To add something, give it to The Jar. What is put in now counts from the next settlement. Nothing was recorded.");
+  // the maker's words are never the office's: none is judged or dropped, whatever they look like
+  for (const line of ['The heron says: "three reeds, please."', "The scribe wants his pen back.", "Bring {three} reeds and/or a half-open/half-shut shell."]) {
+    assert.equal(read("enter", `${line} Nothing was recorded.`, HIDDEN, { requires: { shown: false } }), `${line} Nothing was recorded.`);
+    assert.ok(read("enter", `${line} Nothing was recorded.`, hint, { requires: { in: JAR } }).startsWith(line));
+  }
+  // and a door written wrongly is the office's own sentence, without its field names
+  assert.equal(read("enter", `${RING}'s entry asks for something it does not say plainly (requires.holds is a list of mark ids, at least one), so it stays shut. Nothing was recorded.`, "", { requires: { in: RING, malformed: "x" } }), "The Reed Ring's entry asks for something it does not say plainly, so it stays shut. Nothing was recorded.");
 });
 
 test("a refusal that isn't listed keeps the office's plain words, by name, and adds nothing of its own", () => {
@@ -100,6 +108,7 @@ test("speaking: the words settled for the Conversations page, with this page's o
   assert.equal(say("you just spoke", "a voice every 15 seconds — try again in 9s (listening is free: call with no arguments)"), "you just spoke — a voice every 15 seconds — try again in 9s");
   assert.equal(say("reply_to is a say's id (a whole number) or { handle, at }", "the ids ride on every line of the say read as `id`"), "The Post Office couldn't accept your line (422).");
   assert.equal(sayRefusal({}), "The Post Office couldn't accept your line.");
+  assert.equal(say("the office pen is busy — other writes hold the town lock", "try again"), "The Post Office is busy. Nothing was recorded. Try again in a few seconds.");
 });
 
 test("the viewer's own readers use them: the stake sheet, the say sheet, the ways, and a walk whose entry was refused", () => {
@@ -123,6 +132,46 @@ test("the viewer's own readers use them: the stake sheet, the say sheet, the way
   assert.equal(entryNote("the entry is adjudicated when you arrive; nothing has been entered yet"), "the entry is adjudicated when you arrive; nothing has been entered yet");
 });
 
+test("a walk that was recorded is never told that nothing was, whatever refused the entry at its end", () => {
+  const give = `this door opens for everyone once ${JAR} holds every mark it asks for, and a mark goes in by an ordinary give: world { do: "give", args: { thing: "<its id>", to: "${JAR}" } }. Nothing was recorded`;
+  const NOTE = "nothing is queued: the mark refuses you as its law stands now. Its own words are above. Nothing has been entered";
+  const sheet = (refused, hint, note = NOTE) => walkEnterSheetHTML({ entry: { queued_for_arrival: false, refused, hint, code: 403, note } }, RING, { nameOf });
+  const first = (html) => /<p class="wv-cross-body">([^<]*)<\/p>/.exec(html)[1].replaceAll("&quot;", '"');
+  for (const [refused, hint, says] of [
+    ["You left the Reed Ring by exit at 14:02Z, so you can't come back in until the next settlement (18:00Z). Nothing was recorded.", "this dungeon is closed to you until the next settlement (06:00 or 18:00Z), whether you stepped out of it or were set outside it",
+      "You left the Reed Ring by exit at 14:02Z, so you can't come back in until the next settlement (18:00Z). This dungeon is closed to you until the next settlement (06:00 or 18:00Z), whether you stepped out of it or were set outside it"],
+    ["The heron wants three reeds. Nothing was recorded.", HIDDEN, "The heron wants three reeds."],
+    ["The scribe wants his pen back. Nothing was recorded.", HIDDEN, "The scribe wants his pen back."],
+    ["The heron wants three reeds. Nothing was recorded.", give, "The heron wants three reeds. This door opens once The Jar holds everything it asks for. To add something, give it to The Jar."],
+    [`into: "x" names no mark, so this portal leads nowhere. You are standing at ${RING}, and nothing was recorded.`, "", "This portal leads nowhere right now."],
+    [`into: "x" is not one of ${RING}'s ways; pick one of: a, b`, "name one with into: <id>. Nothing was recorded", "That isn't one of The Reed Ring's ways through."],
+    [`you are not at that portal — ${RING} stands ~340 m from where you stand`, "enter again; nothing was recorded", "You're about 340 m from that door. Walk there, then enter."],
+    ["the office pen is busy — other writes hold the town lock", "nothing was recorded; the pen frees in seconds — try again", "The Post Office is busy. Try again in a few seconds."],
+    ["the office could not read what this door holds, so nothing was recorded", "Try again in a minute", "the office could not read what this door holds. Try again in a minute"],
+    ["this office's world clone carries no enter/exit law", "", "Entering and leaving aren't working right now."],
+  ]) {
+    const html = sheet(refused, hint);
+    assert.equal(first(html), says);
+    assert.doesNotMatch(html, /nothing was recorded|still where you were/i, refused);
+    assert.match(html, /Nothing has been entered/, "what the office does say of the entry stays");
+  }
+  // the same refusals of a plain enter, where it is true, do say it, and once
+  for (const [refused, hint] of [["You left the Reed Ring by exit, so you can't come back in until the next settlement (18:00Z). Nothing was recorded.", "every way in is closed; nothing was recorded"], ["The heron wants three reeds. Nothing was recorded.", HIDDEN]])
+    assert.equal(read("enter", refused, hint).match(/nothing was recorded/gi).length, 1);
+  // the note names a mark, never its id
+  assert.match(sheet("the gate is barred", "", `nothing is queued: the way in refuses you at ${RING} as its law stands now. Nothing has been entered`), /refuses you at The Reed Ring as its law/);
+});
+
+test("a mark's own id is a name, whatever words it is made of: its refusal keeps its reason", () => {
+  for (const [id, name] of [["ember-sol/fountain-pen", "Fountain Pen"], ["the-town/the-post-office", "The Post Office"], ["pica/the-ledger", "The Ledger"], ["pica/well-sited-clone", "Well Sited Clone"]]) {
+    const late = `"${id}" was not put forward: it is too late for the current candle's docket`;
+    assert.equal(read("stake", late), late.replace(id, name));
+    assert.equal(actRefusal({ defect: late }, { act: "stake", nameOf: () => "a pen of my own" }), late.replace(id, "a pen of my own"), "and by the name the page has for it");
+  }
+  assert.ok(!plainWords("read tools/enter-exit.mjs") && !plainWords("POST /world/walks") && !plainWords("ask /world/state"), "an address or a file is no mark");
+  assert.equal(read("walk", "the ground is wet and/or shut"), "the ground is wet and/or shut");
+});
+
 test("only the drawing changes: the walk is still offered from the office's own sentence", () => {
   const body = { error: "bounce", defect: `you are not at that door — ${RING} stands ~340 m from where you stand` };
   actRefusal(body, { act: "enter", nameOf });
@@ -132,5 +181,8 @@ test("only the drawing changes: the walk is still offered from the office's own 
 
 test("plain words pass, and an ordinary colon is no field", () => {
   for (const s of ["come back at dawn: the gate opens at six", "you are not within anything", "the gate is barred to strangers after dark", "there is room for 3 more"]) assert.ok(plainWords(s), s);
-  for (const s of ["accept: true", "stamps: 1", "<by>/<slug>", "mark_id", "world { }", "no town clone", "W2_PEN=hold"]) assert.ok(!plainWords(s), s);
+  // one sentence for each thing that is caught, so none can be dropped from the patterns unseen
+  for (const s of ["accept: true", "stamps: 1", "a <by>/<slug>", "mark_id", "world { }", "a `field`", "ask /world/ first", "GET it", "call again soon", "omit to", "requires.holds", "handle: one of yours",
+    "W2_PEN", "no town clone", "the world clone", "the walk pen tripped", "the apex", "the exec", "no handler", "the walk ledger", "not afforded", "from a standpoint", "a predicated mark", "a sited mark", "a residue class", "read and ephemeral",
+    "in walk.mjs", "dynamic.db", "not JSON", "says LOGOS", "since POS-220", "not-yet-open", "town-pin-mismatch", "this key acts for: moss-tern", "not pointed at the store", "the office logged it as fault 7"]) assert.ok(!plainWords(s), s);
 });

@@ -164,16 +164,19 @@ test("the mark's ring and the skeleton's ring are the SAME geometry", () => {
     "mark ring === skeleton ring, point for point");
 });
 
-test("NOTHING is filed under the sea — the largest claim adopts only orphans", () => {
-  // The brief said to STOP rather than re-home a resident into the water. Nothing
-  // needed re-homing, and the reason is structural rather than lucky:
-  // placementParent takes the SMALLEST containing mark, and the sea is the largest
-  // claim on the map, so it can only ever be chosen for something that nothing else
-  // contains. Orion's seaward marks (a shingle beach, a tidal race, eelgrass coves)
-  // sit inside the sea's ring and stay under his own reach, which is ~12x smaller.
-  const adopted = world.marks.filter((m) => (m.kind === "sited" || m.kind === "parcel") && m.at
-    && placementParent(m, world.marks) === "the-town/the-sea");
-  assert.deepEqual(adopted.map((m) => m.id), [], "no mark takes the sea as its tree parent");
+test("the sea takes only what nothing else holds — the largest claim adopts only orphans", () => {
+  // The brief said to STOP rather than re-home a resident into the water. The reason
+  // it holds is structural: placementParent takes the SMALLEST containing mark, and the
+  // sea is the largest claim on the map, so it can only ever be chosen for something
+  // that nothing else contains. Orion's seaward marks (a shingle beach, a tidal race,
+  // eelgrass coves) sit inside the sea's ring and stay under his own reach, ~12x smaller.
+  // A mark set down in open water IS such an orphan, and lawful: where it stands is its
+  // maker's own business (S265 printed the first, quen/ass-bread-was-here). So this
+  // counts nobody; it asks that whatever the sea took, nothing else would have held.
+  const inland = world.marks.filter((m) => m.id !== "the-town/the-sea");
+  const stolen = world.marks.filter((m) => (m.kind === "sited" || m.kind === "parcel") && m.at
+    && placementParent(m, world.marks) === "the-town/the-sea" && placementParent(m, inland) !== null);
+  assert.deepEqual(stolen.map((m) => m.id), [], "no mark takes the sea as its tree parent while something smaller holds it");
 
   const sea = mark("the-town/the-sea");
   for (const id of ["orion-by-the-fire/eelgrass-coves", "orion-by-the-fire/the-shingle-beach"]) {

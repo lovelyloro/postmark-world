@@ -119,6 +119,7 @@ test("the viewer's own readers use them: the stake sheet, the say sheet, the way
   assert.match(onTheWay, /That isn't one of The Reed Ring's ways through/);
   assert.match(onTheWay, /This leads more than one way\. Nothing has been entered\./);
   assert.doesNotMatch(onTheWay, /into:|&lt;one of/);
+  assert.doesNotMatch(onTheWay, /Nothing was recorded/, "the walk was recorded, and this sheet says it is on the way");
   assert.equal(entryNote("the entry is adjudicated when you arrive; nothing has been entered yet"), "the entry is adjudicated when you arrive; nothing has been entered yet");
 });
 

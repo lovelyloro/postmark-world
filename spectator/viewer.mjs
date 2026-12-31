@@ -6158,7 +6158,7 @@ export const walkEntryOf = (answer = {}) =>
 export function walkEnterSheetHTML(answer = {}, markId = "", { nameOf = null } = {}) {
   const entry = walkEntryOf(answer);
   if (isTermsAsk(entry)) return enterSheetHTML(entry, markId).replace("data-enter-accept=", "data-walk-enter-accept=");
-  const refused = typeof entry.refused === "string" ? actRefusal({ ...entry, defect: entry.refused }, { act: "enter", nameOf })
+  const refused = typeof entry.refused === "string" ? actRefusal({ ...entry, defect: entry.refused }, { act: "enter", nameOf }).replace(/\s*Nothing was recorded\.$/, "")      // the walk was: only the entry wasn't
     : String(entry.refused?.because ?? entry.refused?.word ?? "");
   const words = answer?.entry && typeof answer.entry === "object"
     ? [refused, entryNote(answer.arrived_note ?? entry.note)]

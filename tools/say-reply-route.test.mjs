@@ -17,6 +17,8 @@
 //   5. the resident's own voice goes through the apex, unchanged; a human say the office refuses is drawn as refused and is never retried elsewhere
 //   6. either door's answer is handled once, as the apex's always was: the creatures it served shown, the held reads asked again once; a refusal moves
 //      nothing. The SAY receipt names who heard it as the heard lines do (4, 5)
+//   10. a typed line stays when its sheet is taken away: Spectator and back, another resident, with the reply it answers; closed by its ×, said while the
+//      sheet was away, or typed by somebody else who has signed out since, it does not come back (POS-2100)
 //
 // The browser is CI's (suite.yml installs playwright); a box without it skips by name. POS1602_SHOTS=<folder> saves the pictures.
 
@@ -1020,5 +1022,74 @@ test("9. #5395 phone (390 px, touch): 'More conversations in this room', tapped,
   }
   await shot(page, "9-phone-after-show-more");
   assert.deepEqual(page.__errors, [], "no page error");
+  await page.close();
+});
+
+// ── POS-2100: a typed line is the page's, not the sheet's ────────────────────
+// Emily and Kogane of Shard House, 30 December 2026: "With Spectator chosen, the say panel goes away altogether, with whatever was typed in it."
+const actAsNow = async (page, who) => { await press(page, `[data-act-as="${who}"]`); await page.waitForFunction((w) => document.querySelector(`[data-act-as="${w}"]`)?.getAttribute("aria-pressed") === "true", who, { timeout: 10_000 }); };
+const openSay = async (page) => { await page.waitForSelector('.wv-actions:not([hidden]) [data-action-verb="say"]', { timeout: 20_000 }); await press(page, '.wv-actions [data-action-verb="say"]'); await page.waitForSelector(".wv-say-sheet .wv-say-text"); };
+
+test("10. a typed line is still there after Spectator and back, and after another resident, with the reply it answers; × puts it away", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: null, hold: {} });
+  const page = await openViewer();
+  await openSay(page);
+  await page.locator(".wv-say-sheet .wv-say-text").fill("Half a sentence, and");
+  await actAsNow(page, "__spectator__");
+  assert.equal((await sheetState(page)).count, 0, "a Spectator has nobody to speak beside, so the sheet goes");
+  await actAsNow(page, ACTOR);
+  await openSay(page);
+  const back = await page.evaluate(() => { const s = document.querySelector(".wv-say-sheet"); return { draft: s.querySelector(".wv-say-text").value, count: s.querySelector(".wv-say-count").textContent, send: !s.querySelector(".wv-say-send").disabled }; });
+  assert.deepEqual(back, { draft: "Half a sentence, and", count: "20 / 500", send: true });
+  await actAsNow(page, MATE);
+  await openSay(page);
+  const mate = await sheetState(page);
+  assert.deepEqual([mate.draft, mate.beside, mate.replying], ["Half a sentence, and", MATE, null], "kept for another of the household too, and the sheet says beside whom it would be said now");
+  await press(page, ".wv-say-sheet .wv-act-close");
+  await openSay(page);
+  assert.equal((await sheetState(page)).draft, "", "closed by its own ×, it is put away");
+
+  // words typed as a reply stay a reply
+  await actAsNow(page, ACTOR);
+  await openConversation(page);
+  await press(page, '.wv-homecol .cr-reply[data-reply="50101"]');
+  await page.waitForFunction(() => document.querySelector(".wv-say-sheet .wv-say-reply:not([hidden])"), null, { timeout: 10_000 });
+  const was = (await sheetState(page)).replying;
+  await page.locator(".wv-say-sheet .wv-say-text").fill("To you, and nobody else");
+  await actAsNow(page, "__spectator__"); await actAsNow(page, ACTOR);
+  await openSay(page);
+  const s = await sheetState(page);
+  assert.deepEqual([s.draft, s.replying], ["To you, and nobody else", was], "and never becomes a line to the whole room unseen");
+  assert.deepEqual(OFFICE.says, [], "and nothing was sent by any of it");
+  assert.deepEqual(page.__errors, []);
+  await page.close();
+});
+
+test("11. a line said while its sheet was away does not come back to be said twice, and one typed under another sign-in is not found", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const page = await openViewer();
+  for (const reopened of [false, true]) {
+    Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: null, hold: {} });
+    const words = `Said while away, ${reopened}.`; let go; OFFICE.hold[words] = new Promise((ok) => { go = ok; });
+    await openSay(page);
+    await page.locator(".wv-say-sheet .wv-say-text").fill(words); await press(page, ".wv-say-sheet .wv-say-send");
+    await t.waitFor(() => assert.equal(OFFICE.landed.length, 1), { interval: 50, timeout: 10_000 });
+    await actAsNow(page, "__spectator__"); await actAsNow(page, ACTOR);
+    if (reopened) { await openSay(page); assert.equal((await sheetState(page)).draft, words, "not known to be said yet, so it stands"); }
+    go(); await page.waitForTimeout(600);
+    if (!reopened) await openSay(page);
+    assert.equal((await sheetState(page)).draft, "", `sheet opened ${reopened ? "before" : "after"} the answer came`);
+    assert.deepEqual(OFFICE.landed, [words]);
+    await press(page, ".wv-say-sheet .wv-act-close");
+  }
+  await openSay(page);
+  await page.locator(".wv-say-sheet .wv-say-text").fill("Mine alone");
+  await actAsNow(page, "__spectator__");
+  await page.evaluate(() => localStorage.setItem("pm_key", "another-rig-key"));
+  await actAsNow(page, ACTOR);
+  await openSay(page);
+  assert.equal((await sheetState(page)).draft, "");
+  assert.deepEqual(page.__errors, []);
   await page.close();
 });

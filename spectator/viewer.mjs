@@ -18836,7 +18836,7 @@ export function mountViewer(appEl) {
     }
     const sheet = e.target.closest(".wv-act-sheet");
     if (sheet) {
-      if (e.target.closest(".wv-act-close")) sheet.remove();
+      if (e.target.closest(".wv-act-close")) { if (sheet.matches(".wv-say-sheet")) sayDraft = null; sheet.remove(); }
       else if (e.target.closest(".wv-say-send")) sendSay(sheet);
       // WLD-219: the voice is the sheet's own choice: "yourself" (beside a resident) or the Act-As resident's own voice
       else if (e.target.closest(".wv-say-who-opt")) { sayVoice = e.target.closest(".wv-say-who-opt").dataset.sayVoice === SAY_VOICE.RESIDENT ? SAY_VOICE.RESIDENT : SAY_VOICE.HUMAN; renderSayVoice(sheet); }
@@ -19967,6 +19967,10 @@ export function mountViewer(appEl) {
   // "replying to <handle>: …" with a Clear button and sends `reply_to: <id>` additively with the words. The id is the one the OFFICE served on that
   // line: the browser never resolves a reply link, never works out that a say was "linked by name", and shows the receipt's own `note`.
   let sayReplyTo = null;               // { id, handle, said } or null
+  // THE LINE BEING TYPED IS THE PAGE'S, NOT THE SHEET'S (POS-2100): choosing Spectator, another resident or another act takes the sheet away, and took
+  // the words with it. They stand in the next sheet that opens, with the reply they were typed for, until they are said or the sheet is closed by its ×.
+  // `key`: whose they are, so nobody who signs in after finds them.
+  let sayDraft = null;                 // { key, text } or null
   function renderReplyTarget(sheet) {
     const row = $(sheet, ".wv-say-reply");
     if (!row) return;
@@ -20114,7 +20118,8 @@ export function mountViewer(appEl) {
     const host = $(root, ".wv-actions-host");
     if (!host) return;
     root.querySelectorAll(".wv-act-sheet").forEach((sheet) => sheet.remove());
-    sayReplyTo = null;                 // a sheet that is opened is empty, and so is its target: a reply is carried only by an explicit Reply (setReplyTarget)
+    if (sayDraft && sayDraft.key !== pmKey()) sayDraft = null;
+    if (!sayDraft) sayReplyTo = null;  // a sheet that is opened empty has no target either: a reply is carried only by an explicit Reply (setReplyTarget)
     sayVoice = SAY_VOICE.HUMAN; sayBeside = state.handle || null;   // WLD-219: "yourself", beside the Act-As resident, until the visitor chooses otherwise
     const sheet = document.createElement("div");
     sheet.className = "wv-act-sheet wv-say-sheet";
@@ -20143,7 +20148,9 @@ export function mountViewer(appEl) {
       + `<p class="wv-act-answer" role="status" hidden></p><div class="wv-say-others" role="status"></div>`
       + `<div class="wv-say-heard" hidden></div>`;
     host.appendChild(sheet);
-    renderReplyTarget(sheet);          // hidden: the new sheet has no target
+    if (sayDraft) $(sheet, ".wv-say-text").value = sayDraft.text;
+    syncSayBox(sheet);
+    renderReplyTarget(sheet);          // hidden, unless the kept words answer a line
     renderSayVoice(sheet);
     // the numbers not yet in hand are asked of the office now, and the note says them when they land
     if (!convoMeta) loadConversations().then(() => {
@@ -20156,6 +20163,7 @@ export function mountViewer(appEl) {
 
   function syncSayBox(sheet) {
     const text = String($(sheet, ".wv-say-text")?.value ?? "");
+    sayDraft = text.trim() ? { key: pmKey(), text } : null;
     const count = $(sheet, ".wv-say-count");
     if (count) count.textContent = `${[...text].length} / 500`;
     const send = $(sheet, ".wv-say-send");
@@ -20218,7 +20226,16 @@ export function mountViewer(appEl) {
     // what is known of the SAY by now, whether or not this sheet is still open to say so: another try of it may have had the receipt, or lost it
     const known = sayKeys.answered(env, rendered.kind);
     if (known !== rendered.kind) rendered = known === "success" ? worldSayAnswer({ spoke: true, duplicate: true }) : sayReceipt({ status: 504, body: { defect: rendered.text } }, { whose: asked && !env?.refused ? undefined : "This try" });
-    if (!sheet.isConnected) return;
+    if (!sheet.isConnected) {
+      // said while its sheet was away: the kept words are no draft any more, in the page's hands or in a sheet opened since
+      if (rendered.kind === "success" && sayDraft?.text.trim() === text) {
+        sayDraft = null;
+        if (sayReplyTo === sentReply) sayReplyTo = null;
+        const since = $(root, ".wv-say-sheet");
+        if (since) { $(since, ".wv-say-text").value = ""; syncSayBox(since); renderReplyTarget(since); }
+      }
+      return;
+    }
     // WHOSE THE SHEET IS. The answer line and the box are the newest say's; a failure standing over its own words keeps them until they are sent again.
     const ours = nonce === sayNewest, boxed = JSON.stringify(sayNow(field.value.trim())) === sent;
     if (rendered.kind === "success") {

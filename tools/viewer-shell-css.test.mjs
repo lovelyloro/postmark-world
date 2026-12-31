@@ -182,10 +182,17 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // RE-PINNED FOR THE LATELY RAIL BY KEYBOARD (lovelyloro, tools/lately-more-on-the-page.test.mjs), knowingly, an INTENDED change to STYLE over
 // train/2026-w54 28a1dd0be's 122492 (982aa08e…): one selector, `.wv-act-more[disabled]` is `.wv-act-more[aria-disabled="true"]`, +12 bytes
 // (122492 -> 122504), because a disabled button lets go of the keyboard. The names wear the cards' own `.wv-pick`, so they add no CSS. Nothing else moved.
+// RE-PINNED FOR A PLACE'S OWN FOCUS RING (lovelyloro, tools/region-doors-by-keyboard.test.mjs), knowingly, an INTENDED change to STYLE over main's 122492
+// (982aa08e…): `.wv-far-art-hit:focus-visible`'s one-line outline becomes a stroke in the place's own shape, with one rule that darkens the line under it
+// and a two-line comment. +444 bytes (122492 -> 122936). Measured by this test's own masked emission; nothing else in STYLE moved.
+// AND FOR THAT RING OVER A PART-FADED PICTURE (the same change, Truey's review): two rules on `.wv-art-fade` that leave the ring whole and the picture at its
+// share, +141 bytes (122936 -> 123077). Measured the same way; nothing else in STYLE moved.
+// WHERE THOSE TWO MEET, in week 54 (main's focus ring joins the train's Lately rail): both changes stand, 122492 + 12 + 585 = 123089 bytes. Nothing else in STYLE moved.
 // RE-PINNED FOR THE LINE UNDER "MORE" (POS-2108), knowingly: two rules, `.wv-act-state` and `.wv-act-state:empty`, +103 bytes (122504 -> 122607),
 // nothing else moved: the same route gives eb1cd9d4…/122504 on train/y1-w31 b6e4be731, and a line diff of the two masked texts is those two lines.
-const PINNED_MASKED_STYLE_SHA256 = "23fe1e6c5ae1c132a1d97073e47ea652d9098f0c2c0a0610d81d049efe99f208";
-const PINNED_MASKED_STYLE_BYTES = 122607;
+// WHERE THEY MEET, in the 10 January train (week 54's focus ring joins the line under "more"): every change stands, 122492 + 12 + 585 + 103 = 123192 bytes. Nothing else in STYLE moved.
+const PINNED_MASKED_STYLE_SHA256 = "c7a216dd81ee4a8738a85bb9404a4f9fd8d67a5b5ca617d4d2af62e2a181b850";
+const PINNED_MASKED_STYLE_BYTES = 123192;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

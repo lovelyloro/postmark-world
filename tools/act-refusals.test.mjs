@@ -155,6 +155,14 @@ test("a walk that was recorded is never told that nothing was, whatever refused 
     assert.doesNotMatch(html, /nothing was recorded|still where you were/i, refused);
     assert.match(html, /Nothing has been entered/, "what the office does say of the entry stays");
   }
+  // a door written wrongly is no door to give things to, and here the answer carries only the words
+  const wrong = first(sheet(`${RING}'s entry asks for something it does not say plainly (requires.holds is a list of mark ids, at least one), so it stays shut. Nothing was recorded.`, give));
+  assert.equal(wrong, "The Reed Ring's entry asks for something it does not say plainly, so it stays shut.");
+  // somebody already at the door: the office's note repeats the whole refusal, which the sheet has just said
+  const there = walkEnterSheetHTML({ entry: { refused: "The heron wants three reeds. Nothing was recorded.", hint: HIDDEN }, arrived_note: "arrived; entry refused: The heron wants three reeds. Nothing was recorded." }, RING, { nameOf });
+  assert.equal(there.match(/The heron wants three reeds/g).length, 1);
+  assert.doesNotMatch(there, /nothing was recorded/i);
+  assert.match(walkEnterSheetHTML({ entry: {}, arrived_note: "arrived, and stepped inside" }, RING), /arrived, and stepped inside/, "and an arrival that went in still says so");
   // the same refusals of a plain enter, where it is true, do say it, and once
   for (const [refused, hint] of [["You left the Reed Ring by exit, so you can't come back in until the next settlement (18:00Z). Nothing was recorded.", "every way in is closed; nothing was recorded"], ["The heron wants three reeds. Nothing was recorded.", HIDDEN]])
     assert.equal(read("enter", refused, hint).match(/nothing was recorded/gi).length, 1);

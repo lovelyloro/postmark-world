@@ -98,8 +98,9 @@ const TOO_FAR = /^you are not at that (?:door|portal)\b(?:.*? stands ~([\d.]+) m
 const tooFar = (m, none) => `${Number(m?.[1]) > 0 ? `You're about ${Number(m[1]).toLocaleString("en-US")} m from that door.` : "You're too far from that door."} Walk there, then enter.${none}`;
 
 /** What a door asks, from the answer's own field, else from the Office's advice (an entry refused at a walk's end carries only the words). */
-function asked(answer, hint) {
-  if (answer?.requires) return answer.requires.malformed ? null : answer.requires;
+function asked(answer, defect, hint) {
+  if (/'s entry asks for something it does not say plainly \(/.test(defect)) return null;      // a door written wrongly: giving it things won't open it
+  if (answer?.requires) return answer.requires;
   const m = /^this door opens for everyone once (?:(what it asks for is in place)|its holders \(([^)]*)\)|(\S+) holds every mark)/.exec(hint);
   return !m ? null : { ...(m[1] ? { shown: false } : { in: m[2] ? m[2].split(", ") : m[3] }), ...(/\bfrom the next settlement\b/.test(hint) ? { at: "settlement" } : {}) };
 }
@@ -130,7 +131,7 @@ const namer = (nameOf) => {
  */
 export function actRefusal(answer, { act = "", nameOf = null, walkStands = false } = {}) {
   const defect = text(answer?.defect), hint = text(answer?.hint), x = namer(nameOf), none = walkStands ? "" : " Nothing was recorded.";
-  const asks = asked(answer, hint);
+  const asks = asked(answer, defect, hint);
   if (asks && defect) return asksForThings(defect, asks, x, none);
   const far = act === "enter" || act === "walk" ? TOO_FAR.exec(defect) : null;
   if (far) return tooFar(far, none);
@@ -155,9 +156,11 @@ export function sayRefusal(answer, { status = null } = {}) {
   return joined(defect && plainWords(defect) ? defect : `The Post Office couldn't accept your line${status ? ` (${status})` : ""}.`, plainAdvice(hint));
 }
 
-/** The Office's note on an entry a walk could not queue ("nothing is queued: …"), for the sheet that says you're on your way. */
+/** The Office's note on an entry a walk could not queue ("nothing is queued: …"), for the sheet that says you're on your way. The note that only repeats the
+ *  refusal (somebody already at the door) is left out: the sheet has just said it. */
 export function entryNote(words, { nameOf = null } = {}) {
   const said = text(words), x = namer(nameOf);
+  if (/^arrived; entry refused: /.test(said)) return "";
   if (/\bleads more than one way\b/.test(said)) return "This leads more than one way. Nothing has been entered.";
   return (plainWords(said) ? said : plainAdvice(said)).replace(ID, (id) => x(id, id));
 }

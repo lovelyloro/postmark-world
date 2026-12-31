@@ -121,7 +121,7 @@ const sayResult = ({ text = "", replyTo, last }) => ({
   voices: [
     { handle: MATE, standing: "resident", said: "The lamp is lit.", distance: "4 m", ago: "1 min ago" },
     { handle: "noe", standing: "resident", said: "Evening.", distance: "9 m", ago: "1 min ago" },
-    { ...last, said: text, distance: "0 m", ago: "just now" },
+    { ...last, said: text, distance: "beside you", ago: "just now" },   // the office's own word within ten metres (src/voices.mjs § distanceWords)
   ],
 });
 const HUMAN_LINE = (beside) => ({ handle: "rig-person", standing: "human", speaker: "the human of Rig House", pronouns: "they/them", beside });
@@ -502,6 +502,8 @@ test("4. yourself, from under a line: ONE say through the flat say door (human, 
   const heard = await heardLines(page);
   assert.deepEqual(heard.map((h) => h.name), ["Rig Mate", "noe", "the human of Rig House"], "a resident author by name, an unnamed resident by handle, a human as the office served: " + JSON.stringify(heard));
   assert.match(heard[2].beside, /^· beside Rig Mate —/, "the companion the human's line recorded, by name");
+  const line = await page.evaluate(() => [...document.querySelectorAll(".wv-say-heard .wv-say-voice")].at(-1).textContent);
+  assert.match(line, /beside Rig Mate — close to you · just now/); assert.equal(line.match(/beside/g).length, 1, "beside means one thing in a line (POS-2102)");
   assert.equal(heard[2].title, "they/them", "the human's served pronouns, on the name's hover");
   assert.ok(!/beside/.test(heard[0].beside) && !/beside/.test(heard[1].beside), "a resident's own line has no beside part");
   const s = await sheetState(page);

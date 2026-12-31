@@ -4224,16 +4224,20 @@ export function activityDayLabel(day, today) {
 
 // A stake is an act the town's own commit log records: the office serves
 // /repo/log, and a stake commit's subject reads
-//   stake: <handle> -> world-mark/<id> · <n>
+//   stake: <handle> -> world-mark/<id> · <n> (via api)
+// with the door it came by at its end ("api" or "web"), and its time in
+// `committed_at`. The page looked for neither until POS-2109, so no stake was
+// ever shown; the bare subject and `date` are still read.
 // Parsed rather than trusted: a subject that does not match contributes nothing,
 // so an unrelated commit can never become a fake backing on the rail.
-export const STAKE_SUBJECT = /^stake:\s*([a-z0-9][a-z0-9-]*)\s*->\s*world-mark\/(\S+?)\s*·\s*(\d+)\s*$/;
+export const STAKE_SUBJECT = /^stake:\s*([a-z0-9][a-z0-9-]*)\s*->\s*world-mark\/(\S+?)\s*·\s*(\d+)(?:\s*\(via [a-z0-9-]+\))?\s*$/;
+const commitTime = (c) => String(c?.committed_at ?? c?.date ?? c?.iso ?? "").trim();
 export function parseStakeCommits(commits) {
   const out = [];
   for (const c of commits ?? []) {
     const m = STAKE_SUBJECT.exec(String(c?.subject ?? c?.message ?? "").trim());
     if (!m) continue;
-    const iso = String(c?.date ?? c?.iso ?? "").trim();
+    const iso = commitTime(c);
     if (!iso) continue;
     out.push({ iso, handle: m[1], mark: m[2], n: Number(m[3]) });
   }
@@ -14094,21 +14098,21 @@ export function mountViewer(appEl) {
   // stakes, from the town's own commit log through the office door. Capped and
   // best-effort: this lane is a garnish on the rail, never a dependency.
   let stakeEvents = [];
-  const commitTime = (c) => String(c?.committed_at ?? c?.date ?? c?.iso ?? "");
   // ── THE STAKE LANE REACHES BACK A PAGE OF COMMITS AT A TIME (POS-90, POS-2108) ──
   //
   // The door gives at most 200 commits (`repoLog`, office `src/town-index-store.mjs`) and says where the next page starts
   // (`next_offset`). `stakesReach.from` is the oldest commit in hand: before it there may be stakes the page hasn't fetched, unless
   // the log is `whole`. Commits that land between two pages push the log down, so a page can repeat some and never misses one: each
   // is kept once, by its sha.
-  const STAKE_PAGE = 200;
+  // Only the commits that wrote the ledger are asked for, as every stake does: a page of them is days of stakes, one of the whole log a day.
+  const STAKE_PAGE = 200, STAKE_FILE = "WHITE_PAGES/stamp-ledger.md";
   const stakesReach = { from: null, whole: true, next: 0 };
   let stakeCommits = new Map();
   /** The newest page, or with `older` the next one back. Answers whether the door was read. */
   async function loadStakeEvents({ older = false } = {}) {
     try {
       const offset = older ? stakesReach.next : 0;
-      const r = await fetch(officeUrl(`/repo/log?limit=${STAKE_PAGE}${offset ? `&offset=${offset}` : ""}`), { credentials: "same-origin" });
+      const r = await fetch(officeUrl(`/repo/log?limit=${STAKE_PAGE}&path=${encodeURIComponent(STAKE_FILE)}${offset ? `&offset=${offset}` : ""}`), { credentials: "same-origin" });
       if (!r.ok) return false;
       const body = await r.json();
       const page = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);

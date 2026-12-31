@@ -14106,18 +14106,18 @@ export function mountViewer(appEl) {
   // is kept once, by its sha.
   // Only the commits that wrote the ledger are asked for, as every stake does: a page of them is days of stakes, one of the whole log a day.
   const STAKE_PAGE = 200, STAKE_FILE = "WHITE_PAGES/stamp-ledger.md";
-  const stakesReach = { from: null, whole: true, next: 0, fromDoor: false };
+  const stakesReach = { from: null, whole: true, next: 0, unread: false };
   let stakeCommits = new Map();
   /** The newest page, or with `older` the next one back. Answers whether the door was read. */
   async function loadStakeEvents({ older = false } = {}) {
     try {
       const offset = older ? stakesReach.next : 0;
       const r = await fetch(officeUrl(`/repo/log?limit=${STAKE_PAGE}&path=${encodeURIComponent(STAKE_FILE)}${offset ? `&offset=${offset}` : ""}`), { credentials: "same-origin" });
-      if (!r.ok) return false;
+      if (!r.ok) { if (!older) stakesReach.unread = r.status >= 500; return false; }
       const body = await r.json();
       const page = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);
       const had = stakeCommits.size;
-      stakesReach.fromDoor = true;
+      stakesReach.unread = false;
       for (const c of page) stakeCommits.set(c?.sha ?? `${commitTime(c)} ${c?.subject}`, c);
       const commits = [...stakeCommits.values()];
       stakeEvents = parseStakeCommits(commits);
@@ -14126,7 +14126,7 @@ export function mountViewer(appEl) {
       // whole: the door says so, or has no next page to give, or gave nothing new
       stakesReach.whole = stakesReach.next === null || body?.complete === true || (older && stakeCommits.size === had);
       return true;
-    } catch { return false; /* a quiet lane contributes nothing, and the rail is unchanged */ }
+    } catch { if (!older) stakesReach.unread = true; return false; /* a quiet lane contributes nothing, and the rail is unchanged */ }
   }
   async function loadSettlements() {
     try {
@@ -20292,8 +20292,9 @@ export function mountViewer(appEl) {
   let departures = [];
   // HOW FAR BACK THE WALKS IN HAND REACH (POS-2108): from `from` on, unless they are the `whole` record. The door says how many it
   // holds in all (`window.count_all`), so a silent fortnight is never taken for the record's end. `fromDoor`: the office answered once,
-  // and its frozen file is never laid over that answer again.
-  const walksReach = { from: null, whole: true, fromDoor: false };
+  // and its frozen file is never laid over that answer again. `unread`: the door is there and hasn't answered yet (a fault, not a
+  // door this page hasn't got), so what is in hand is not the record's end.
+  const walksReach = { from: null, whole: true, fromDoor: false, unread: false };
   // ONE INSTANT PER LOAD, threaded through: the chain, the cut and the absence
   // sentence must all name the same fortnight, or the sentence a reader is
   // shown quotes a URL nothing asked for.
@@ -20310,6 +20311,7 @@ export function mountViewer(appEl) {
       if (!json && walksReach.fromDoor) continue;
       try {
         const r = await fetch(url, { credentials: "same-origin" });
+        if (json) walksReach.unread = !walksReach.fromDoor && r.status >= 500;
         if (!r.ok) continue;
         // ISO-8601 with a fixed Z offset is lexicographically ordered, which is
         // why these compare as strings and not as parsed instants: the record's
@@ -20334,7 +20336,7 @@ export function mountViewer(appEl) {
           drawWalkers();
           return true;
         }
-      } catch { /* try the next one */ }
+      } catch { if (json) walksReach.unread = !walksReach.fromDoor; /* and try the next one */ }
     }
     if (walksReach.fromDoor) return false;   // what the office gave before still stands
     // NOT SILENT. An empty rail and an unread rail look identical, and the
@@ -20632,7 +20634,7 @@ export function mountViewer(appEl) {
     // A redraw nobody pressed can take the button away too: a keyboard standing
     // on it goes to the chip that is on. A press hands its own on (`moreActivity`).
     const stood = !moreIsOut && document.activeElement === btn && byKeyboard(btn);
-    btn.hidden = !(feed?.more === true || lanesShort().length > 0);
+    btn.hidden = !(feed?.more === true || lanesShort().length > 0 || lanesUnread().length > 0);
     if (stood && btn.hidden) chipThatIsOn()?.focus({ preventScroll: true });
   }
   // The index moves without the rail (a resident's read, the town's houses, a
@@ -20695,8 +20697,8 @@ export function mountViewer(appEl) {
   // nothing. Three rounds: they cross fourteen silent weeks of walks, and a
   // press never costs the office more than a handful of reads.
   const PRESS_ROUNDS = 3;
-  /** The sources that have never answered: a press asks them again. */
-  const lanesUnread = () => LANES.filter(({ reach }) => !reach.fromDoor);
+  /** The sources of the reader's filter that failed and have never answered: a press asks them again. */
+  const lanesUnread = () => LANES.filter(({ kind, reach }) => reach.unread && (!activityKind || activityKind === kind));
   async function reachBack(asked) {
     const kind = activityKind, inHand = () => composeActivity(asked).rows.length;
     await Promise.all(lanesUnread().map((lane) => lane.first()));
@@ -20731,7 +20733,7 @@ export function mountViewer(appEl) {
     const pressed = !!btn && document.activeElement === btn && byKeyboard(btn);
     try {
       let read = true;
-      if (composeActivity(asked).rows.length < asked && (lanesShort().length || lanesUnread().length)) {
+      if (lanesUnread().length || (composeActivity(asked).rows.length < asked && lanesShort().length)) {
         if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
         sayActivityState("Fetching older entries…");
         try { read = await reachBack(asked); }
@@ -20741,8 +20743,10 @@ export function mountViewer(appEl) {
       const last = list?.lastElementChild ?? null;
       activityAsked = asked;
       renderActivity();
-      if ((list?.children.length ?? 0) <= had && lanesShort().length)
-        sayActivityState(read ? "Nothing older found yet, press again to look further back." : "Older entries couldn't be fetched just now. Press more to try again.");
+      // A PAUSE READS AS "KEEP LOOKING", NEVER AS "ENDED" (Bevel): "more" stays beside these words, and goes only at the record's end
+      const unread = lanesUnread().length > 0;
+      if (unread || ((list?.children.length ?? 0) <= had && lanesShort().length))
+        sayActivityState(read && !unread ? "Nothing older found yet. Press more to look further back." : "Older entries couldn't be fetched just now. Press more to try again.");
       const at = document.activeElement;
       if (!pressed || (at && at !== btn && at !== document.body)) return;   // the reader has moved on
       if (!btn.hidden) { btn.scrollIntoView({ block: "nearest", behavior: "instant" }); return; }

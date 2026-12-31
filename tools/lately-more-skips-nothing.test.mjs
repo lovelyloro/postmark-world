@@ -21,6 +21,9 @@
 //   · § reachBack: one round                                           → A SHORT LIST UNDER A FILTER, OPENING THE PAGE, ONE PRESS HAS AN END
 //   · § reachBack: no bound on the rounds                              → ONE PRESS HAS AN END
 //   · § reachBack: don't ask the unread sources again                  → A DOOR THAT WAS DOWN
+//   · § moreActivity: ask them only when the rows in hand run out     → A DOOR THAT WAS DOWN
+//   · § renderActivityMore: don't count the unread sources             → A DOOR THAT WAS DOWN
+//   · § moreActivity: don't say that a source failed again             → A DOOR THAT WAS DOWN
 //   · § moreActivity: say nothing when nothing came                    → ONE PRESS HAS AN END
 //   · § moreActivity: drop the scrollIntoView                          → THE KEYBOARD'S PLACE
 //   · § the opening: press "more" for the reader                       → OPENING THE PAGE
@@ -195,7 +198,7 @@ test("STAKES, as the live door sends them, a page at a time: none is missing amo
   await page.close();
 });
 
-test("ONE PRESS HAS AN END: after three reads that bring nothing it stops and says so, and the next goes on from there", async (t) => {
+test("ONE PRESS HAS AN END, and a pause reads as \"keep looking\", never as \"ended\": after three reads that bring nothing it says so, and the next goes on", async (t) => {
   if (!chromium) return t.skip(SKIP);
   // one stake today, one 1500 ledger commits back, and nothing between them
   const commits = [stakeCommit(daysAgo(0), "backer-new", "rig/mark-001"), ...Array.from({ length: 1500 }, (_, i) => logCommit(daysAgo(1 + i / 100), "gift: something else with stamps in it")), stakeCommit(daysAgo(30), "backer-old", "rig/mark-001")];
@@ -204,18 +207,28 @@ test("ONE PRESS HAS AN END: after three reads that bring nothing it stops and sa
   const words = () => page.evaluate(() => document.querySelector(".wv-act-state").textContent);
   const seen = [];
   for (let i = 0; i < 6 && await offered(page); i++) seen.push([(await press(page)).length, logs.length, await words()]);
-  const NOT_YET = "Nothing older found yet, press again to look further back.";
+  const NOT_YET = "Nothing older found yet. Press more to look further back.";
   assert.deepEqual(seen, [[1, 4, NOT_YET], [1, 7, NOT_YET], [2, 8, ""]], "rows, reads of the log in all, and what it says, after each press");
   await page.close();
 });
 
-test("A DOOR THAT WAS DOWN WHEN THE PAGE OPENED is asked again by more", async (t) => {
+test("A DOOR THAT WAS DOWN WHEN THE PAGE OPENED is asked again by more, under its own chip too, and a second failure is said", async (t) => {
   if (!chromium) return t.skip(SKIP);
   const days = Array.from({ length: 13 }, (_, n) => n);
   const { page, door } = await openTown({ walks: days.map((n) => walk(n)), commits: days.map((n) => stakeCommit(daysAgo(n), `backer-${n}`, "rig/mark-001")), marks: days.concat(13, 14, 15, 16).map(mark), down: true });
   const kinds = () => page.evaluate(() => [...new Set([...document.querySelectorAll(".wv-acts .wv-act-line")].map((li) => li.dataset.kind))].sort());
   assert.deepEqual(await kinds(), ["mark"], "the premise: neither walks nor stakes were read");
+  const words = () => page.evaluate(() => document.querySelector(".wv-act-state").textContent);
+  const FAILED = "Older entries couldn't be fetched just now. Press more to try again.";
+  await press(page);
+  assert.equal(await words(), FAILED, "marks came, and the two that failed again are said");
+  await page.click('.wv-act-kinds [data-act-kind="stake"]');
+  assert.deepEqual([await rows(page), await offered(page)], [[], true], "no stake in hand is not the end of the stakes");
+  assert.deepEqual([await press(page), await offered(page), await words()], [[], true, FAILED]);
   door.fail = false;
+  assert.equal((await press(page)).length, 13);
+  assert.deepEqual([await offered(page), await words()], [false, ""], "all of them, so now it has ended");
+  await page.click('.wv-act-kinds [data-act-kind=""]');
   await press(page);
   assert.deepEqual(await kinds(), ["mark", "stake", "walk"]);
   await page.close();

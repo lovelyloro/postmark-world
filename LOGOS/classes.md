@@ -1,5 +1,7 @@
 # The classes — thick law, thin verbs
 
+> **About anything outside the town.** Anything this page says about the world outside Postmark (ownership, equity, a share of Postmark, revenue, dividends or money) is speculative: a thought experiment at this stage, not a promise. Nothing here is a legally binding contract, offer or commitment. NOMOS, the town's law, governs only the town's own world (NOMOS II.6).
+
 *A class is law about a kind of thing. An instance is one of them, happening.
 The verb is thin; the class is thick.*
 
@@ -42,8 +44,7 @@ Rendered in the world as `the-town/emission`, `the-town/sound`,
 `the-town/attach`, `the-town/depart`, `the-town/land`,
 `the-town/keeping-stake`, `the-town/funding-quest`, `the-town/deed`,
 `the-town/patron-deed`, `the-town/keeping-deed`, `the-town/genesis-line`,
-`the-town/holo-held`, `the-town/backing-gauge`, `the-town/patron-ledger`,
-`the-town/ownership`,
+`the-town/holo-held`, `the-town/patron-ledger`,
 `the-town/nothing-you-control-mints`, `the-town/the-seam-exclusion`,
 `the-town/the-mint-registry`,
 `the-town/money-never-buys-judgment`, `the-town/mint-at-entry`,
@@ -957,10 +958,10 @@ sitting, 2026-08-20):
   named needs at rates the town's staked want sets, and the stamps it
   earns do everything a stamp does, vote included; no price is posted.
   The founder, 2026-09-17: *"holo does anything a normal stamp can;
-  staking vs voting is a nondistiction."* So money buys stamps through
-  the funding seam and those stamps vote; plutocracy is excluded by the
-  child `the-rho-cap` — the cap on money's share — and not by a verb
-  withheld. The v1 clause *"buys ownership and memory, never voice"*
+  staking vs voting is a nondistiction."* So a giver is thanked in stamps
+  when a pot closes, and those stamps vote like any other. Stamps can't be
+  bought, and `the-rho-cap` keeps a giver's thanks to at most half of all
+  their household has earned. The v1 clause *"buys ownership and memory, never voice"*
   stands in this file's history and in the mark's version 1.
   Children `mint-at-entry` and `the-rho-cap` stand red until the seam
   engine lands — § The seam below.
@@ -2891,10 +2892,8 @@ the amendments that document enumerates. The law, compressed:
   household, and what its dollars toward a posted need would earn is kept
   as provisional holo, recorded and never minted (the town's
   ECONOMY-DIALS.json § law_side.keeping § _starforge_gives holds the
-  ruling). The matched
-  pot converts to equity **exactly once**, split by **sigma**: the keeper's
-  side mints back as their own equity (giving is a second witnessed act — the
-  keeping-deed); the payers' side mints **holo** by dollar share.
+  ruling). At the close every stake comes home whole, and the givers are
+  minted holo by dollar share.
 - **Holo** (né hollow — the holographic stamp) is **fresh mint to a giver,
   liquid like any stamp** — the word names its source and its ink, never a
   restriction — counted inside minted and liquid and in the gauge
@@ -2916,9 +2915,9 @@ the amendments that document enumerates. The law, compressed:
   was never a separate verb to withhold. The parent bucket
   `money-never-buys-judgment` is therefore **amended** (v1 → v2) rather than
   defended, and so are § 10 of `the-derivation.md` and `ECONOMY.md § 7`.
-  Money buys stamps through the funding seam; those stamps do everything a
-  stamp does, including vote; plutocracy is excluded by `the-rho-cap` — the
-  cap on money's share — and not by a verb withheld.
+  So a giver is thanked in stamps when a pot closes, and those stamps vote
+  like any other. Stamps can't be bought, and `the-rho-cap` keeps a giver's
+  thanks to at most half of all their household has earned.
 - **The two seam buckets** stand in the rules taxonomy above:
   `nothing-you-control-mints` (the one law in six doors) and
   `money-never-buys-judgment` (funding is not buying — the stamps money
@@ -2928,9 +2927,8 @@ the amendments that document enumerates. The law, compressed:
   claim; renaming a constitutional class is structural and is not a lane's
   act — flagged, not done.
 - **The genesis line** (derived): the founder's declared residual — parity
-  with resident primary mint, less holo ever issued. Holo issues FROM it:
-  community ownership is financed by founder dilution alone; residents never
-  dilute from money. Law only when **published and accession-ratified**.
+  with resident primary mint, less holo ever issued. Holo issues FROM it.
+  Law only when **published and accession-ratified**.
 - **The deed papers** (`deed extends paper`; `patron-deed`, `keeping-deed`):
   the permanent witnessed records of contribution — dollars entered, stamps
   given — rendered, remembered, spending nothing.
@@ -3004,8 +3002,8 @@ scarce, spendable, costly, inhabitation-earned), each linked to its proof:
 - **`stamp`** is its first class: the unit of crystallized attention, a
   witnessed claim that consideration was paid, mintable only by what its
   holder cannot fully control (the one-law, restated as the mint's own
-  definition). Its four children are the tenses: **`minted`** (past — equity,
-  governs nothing), **`liquid`** (present — currency), **`staked`** (future —
+  definition). Its four children are the tenses: **`minted`** (past: everything a
+  household has ever earned; it only rises), **`liquid`** (present — currency), **`staked`** (future —
   governance and pricing), and **`holo`** (the giver's tense — né hollow; fresh
   mint from witnessed dollars, rho-capped, and since 2026-09-17 liquid like any
   stamp — "the purchasable tense … no verbs" is the superseded reading). The

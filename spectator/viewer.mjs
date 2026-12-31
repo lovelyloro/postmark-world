@@ -3395,36 +3395,52 @@ export function fillOwnFromTown(byId, townMarks = [], own = new Map()) {
  *
  * The order is the reader's own likely intent, strongest first: the thing they
  * typed the id of, then the thing whose name they typed, then a name they began,
- * then an id they began, then anything containing it. Ties break alphabetically
- * so the list does not reshuffle under the cursor between keystrokes.
+ * then an id they began, then anything containing it. A name's leading "The" is
+ * no part of it: "porch" is The Porch's whole name (POS-2110, where thirty-two
+ * Porch Bowls stood before the seven of them). Equally good answers stand
+ * nearest first, from `from` when the page gives one, then alphabetically, so
+ * the list does not reshuffle under the cursor between keystrokes.
+ *
+ * A mark that says `whose` it is gets that and its distance for its second line,
+ * since several places share a name; otherwise its id is there, as it was.
  */
-export function searchTheTown({ query, marks = [], people = [], limit = 8 } = {}) {
+export function searchTheTown({ query, marks = [], people = [], limit = 8, from = null } = {}) {
+  return rankTheTown({ query, marks, people, from }).slice(0, Math.max(0, limit)).map((found) => searchRowOf(found, from));
+}
+// EVERY ANSWER, RANKED, AND ONLY THE ONES SHOWN WRITTEN OUT. One letter answers with thousands of a town's names, at every key:
+// a distance and a direction for each, and a plain localeCompare, took a third of a second on a slow machine (POS-2110).
+const byLabel = new Intl.Collator().compare;
+const bareOf = (name) => name.replace(/^the\s+/, "");
+function searchRowOf({ m, p, rank }, from) {
+  if (p) return { kind: "person", handle: p.handle, label: p.name || p.handle, sub: p.handle, at: p.at ?? null, rank };
+  const sub = m.whose ? [m.whose, m.placed && from ? formatRelativePosition(from, m.at) : ""].filter(Boolean).join(" · ") : m.id;
+  return { kind: "mark", id: m.id, label: m.name || m.id, sub, placed: !!m.placed, rank };
+}
+function rankTheTown({ query, marks, people, from }) {
   const q = String(query ?? "").trim().toLowerCase();
   if (!q) return [];
   const rank = (id, name) => {
-    const i = String(id ?? "").toLowerCase(), n = String(name ?? "").toLowerCase();
+    const i = String(id ?? "").toLowerCase(), n = String(name ?? "").toLowerCase(), bare = bareOf(n);
     if (i === q) return 0;
-    if (n === q) return 1;
-    if (n.startsWith(q)) return 2;
+    if (n === q || bare === bareOf(q)) return 1;   // either way round: "the porch" is a place called Porch, too
+    if (n.startsWith(q) || bare.startsWith(q)) return 2;
     if (i.startsWith(q)) return 3;
     if (n.includes(q)) return 4;
     if (i.includes(q)) return 5;
     return -1;
   };
-  const rows = [];
+  const away = (at) => { const d = from && at ? Math.hypot(Number(at.x) - from.x, Number(at.y) - from.y) : NaN; return Number.isFinite(d) ? d : Infinity; };
+  const found = [];
   for (const m of marks) {
     const r = rank(m?.id, m?.name);
-    if (r < 0) continue;
-    rows.push({ kind: "mark", id: m.id, label: m.name || m.id, sub: m.id, placed: !!m.placed, rank: r });
+    if (r >= 0) found.push({ m, rank: r, far: away(m.at), label: String(m.name || m.id) });
   }
   for (const p of people) {
     const r = rank(p?.handle, p?.name);
-    if (r < 0) continue;
-    rows.push({ kind: "person", handle: p.handle, label: p.name || p.handle, sub: p.handle,
-      at: p.at ?? null, rank: r });
+    if (r >= 0) found.push({ p, rank: r, far: away(p.at), label: String(p.name || p.handle) });
   }
-  rows.sort((a, b) => a.rank - b.rank || String(a.label).localeCompare(String(b.label)));
-  return rows.slice(0, Math.max(0, limit));
+  // (two with no distance are equally far: Infinity less Infinity is no number, and the names decide)
+  return found.sort((a, b) => a.rank - b.rank || (a.far - b.far) || byLabel(a.label, b.label));
 }
 
 export function townHouseMarks(marks = [], world = null) {
@@ -6745,11 +6761,12 @@ export const WV_SEARCH_CSS = `.wv-search-input { width:calc(25ch + 2.55rem); min
 .wv-search-hit:hover, .wv-search-hit:focus { background:rgba(232,197,106,.16); outline:none; }
 .wv-search-hit .sub { display:block; color:var(--dim); font-family:var(--mono); font-size:.7rem; }
 .wv-search-none { padding:6px 8px; color:var(--dim); font-size:.78rem; line-height:1.35; }`;
-/** The result list's rows for what `searchTheTown` returned, or the empty note's row. Pure; the page writes it into
- *  `.wv-search-results`. Hoisted out of `mountViewer`'s renderSearchResults, markup unchanged (WLD-105 A19). */
-export function searchResultsHTML(rows, emptyNote) {
+/** The result list's rows for what `searchTheTown` returned, and over them a `note` when there is one (under
+ *  them it lay below the list's edge); or the empty note's row.
+ *  Pure; the page writes it into `.wv-search-results`. Hoisted out of `mountViewer`'s renderSearchResults, markup unchanged (WLD-105 A19). */
+export function searchResultsHTML(rows, emptyNote, note = "") {
   return rows.length
-    ? rows.map((r) => `<li><button type="button" class="wv-search-hit"`
+    ? (note ? `<li class="wv-search-none">${esc(note)}</li>` : "") + rows.map((r) => `<li><button type="button" class="wv-search-hit"`
         + ` data-kind="${esc(r.kind)}" data-hit="${esc(r.kind === "person" ? r.handle : r.id)}">`
         + `${esc(r.label)}<span class="sub">${esc(r.kind === "person" ? `resident · ${r.sub}` : r.sub)}</span>`
         + `</button></li>`).join("")
@@ -6819,12 +6836,14 @@ export function markIconsOf(mark, { cls = classToken(instanceClassOf(mark)), cre
 }
 
 /** The marks `searchTheTown` ranks: every mark by its shown name (`nameOf(mark)` answers `{ name }`, 2D's markName, else the
- *  deslugged id), and whether it is placed. Hoisted out of `mountViewer`'s searchMarkIndex (WLD-105 A19). */
-export function markSearchIndex(marks, nameOf) {
+ *  deslugged id), and whether it is placed; with `whose(mark)`, also whose it is and where (POS-2110). Hoisted out of
+ *  `mountViewer`'s searchMarkIndex (WLD-105 A19). */
+export function markSearchIndex(marks, nameOf, { whose = null } = {}) {
   return (marks ?? []).map((m) => ({
     id: m?.id,
     name: nameOf(m).name || deslugMarkId(m?.id ?? ""),
     placed: !!(m?.at && Number.isFinite(m.at.x)),
+    ...(whose ? { whose: whose(m), at: m?.at ?? null } : {}),
   })).filter((m) => m.id);
 }
 /** The people `searchTheTown` ranks: the site's roster first (`handles`), the live bodies laid over it (`walkers`: rows with a
@@ -6842,15 +6861,17 @@ export function peopleSearchIndex({ handles, walkers, faceOf }) {
 /** The pill's own behaviour over its two elements: the ranked rows for what is typed, the list written (or put away when the
  *  field is empty), the field cleared, the field focused. What a hit DOES is each page's (a callback it wires to a click on a
  *  row); so are its other keys. `searchMarks()` / `searchPeople()` give the two lists at the time of asking, `emptyNote()` the
- *  words for no answer. Hoisted out of `mountViewer`'s searchRows / renderSearchResults / clearSearch / focusSearch. */
-export function createSearchPill({ input, box, searchMarks, searchPeople, emptyNote = () => "Nothing by that name.", limit = 8 }) {
-  const rows = () => searchTheTown({ query: input?.value ?? "", marks: searchMarks(), people: searchPeople(), limit });
+ *  words for no answer, `listNote(shown, found)` the words over a list, `from()` where the reader looks from. Hoisted out of `mountViewer`'s searchRows / renderSearchResults / clearSearch / focusSearch. */
+export function createSearchPill({ input, box, searchMarks, searchPeople, emptyNote = () => "Nothing by that name.", listNote = () => "", from = () => null, limit = 8 }) {
+  const rows = () => searchTheTown({ query: input?.value ?? "", marks: searchMarks(), people: searchPeople(), limit, from: from() });
   function render() {
     if (!box || !input) return;
     const q = String(input.value ?? "").trim();
     if (!q) { box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
-    box.innerHTML = searchResultsHTML(rows(), emptyNote());
+    const at = from(), all = rankTheTown({ query: q, marks: searchMarks(), people: searchPeople(), from: at });
+    const shown = all.slice(0, limit).map((found) => searchRowOf(found, at));
+    box.innerHTML = searchResultsHTML(shown, emptyNote(), listNote(shown.length, all.length));
   }
   function clear({ blur = false } = {}) {
     if (!input) return;
@@ -9726,12 +9747,16 @@ export function mountViewer(appEl) {
   // own; it asks which of your rows this set holds (mineForSight). Null until the
   // record lands, and then the lens keeps none of your rows, as it always did.
   let townSeen = null;
+  let townById = null;            // id → the record's own row, for a mark the search found outside the read (POS-2110)
+  let townDetermined = null;      // the names residents gave, from the same record
+  let townSearchRows = null;      // the search's list of the whole town, made at the first search
   let townHousesPending = null;
   function loadTownHouses() {
     if (townHouses || townHousesPending) return townHousesPending;
     townHousesPending = fetchWorldState(recordSources("/WORLD/world-state.json").map((source) => source.url), { credentials: "same-origin" })
       .then(({ json }) => {
-        townWorld = sightOf({ marks: json?.marks ?? [], parcels: json?.parcels ?? [], households: json?.households ?? {} });
+        // nobody's in particular: a dungeon the reader stands in now would stay in it after they have left (POS-2110)
+        townWorld = sightOf({ marks: json?.marks ?? [], parcels: json?.parcels ?? [], households: json?.households ?? {} }, null);
         townHouses = townHouseMarks(townWorld.marks, townWorld);
         // the same record townHouseMarks just read is kept whole: the resident
         // path's index is the read's nearby entries plus these houses, and homes
@@ -9740,6 +9765,8 @@ export function mountViewer(appEl) {
         // inside a parcel: the read's nearby entries carry no parents
         townChain = new Map(townWorld.marks.map((m) => [m.id, { kind: m.kind ?? null, parent: m.parent ?? null, placementParent: m.placementParent ?? null }]));
         townSeen = seenIdsOf(townWorld);
+        townById = new Map(townWorld.marks.map((m) => [m.id, m]));
+        townDetermined = json?.determined ?? null;
         if (onResidentPath()) {
           // under the lens the index was laid with none of your rows; lay it again now the record can say which stay
           if (state.outsider) relayOwnRows(); else withTownHouses();
@@ -9751,7 +9778,7 @@ export function mountViewer(appEl) {
         console.warn(`[world] the town's houses could not be read (${String(e?.message ?? e).slice(0, 120)}) — the map shows the read's own`);
         lensRecordUnread();
       })
-      .finally(() => { townHousesPending = null; });
+      .finally(() => { townHousesPending = null; searchAgain(); });
     return townHousesPending;
   }
   // the houses ride into the resident's index UNDER the read: an id the read
@@ -9933,9 +9960,8 @@ export function mountViewer(appEl) {
   // function the office's reads call, asked of the enter ledger at the page's
   // clock. The Spectator has entered nothing, so every dungeon draws as its own
   // mark alone. There is no second implementation here, on purpose.
-  const sightOf = (w) => standpointSight(w, {
-    occupancy: viewerOccupancyAt(enterExitLedger.acts, occupancyClock()),
-    handle: isSpectating() ? null : (state.handle || null),
+  const sightOf = (w, handle = isSpectating() ? null : (state.handle || null)) => standpointSight(w, {
+    occupancy: viewerOccupancyAt(enterExitLedger.acts, occupancyClock()), handle,
   });
 
   function applyWorldLayer() {
@@ -10137,7 +10163,7 @@ export function mountViewer(appEl) {
   }
   function markName(m) {
     const full = byId.get(m?.id) ?? m;
-    return resolveMarkName(full, data?.worldState?.determined ?? {});
+    return resolveMarkName(full, data?.worldState?.determined ?? townDetermined ?? {});
   }
   // FROM WHOM A DISTANCE IS MEASURED (play row 72: a room ~150 m from darko read
   // "6,684 m · northeast", which is its distance from the camera's resting place).
@@ -14099,7 +14125,8 @@ export function mountViewer(appEl) {
       const k = markerScale(mapCtx.zoomK);
       return `<circle cx="${mapCtx.originPx.x + c.x / mapCtx.mPerPx}" cy="${mapCtx.originPx.y + c.y / mapCtx.mPerPx}" r="${24 / k}" class="wv-hl-creature"/>`;
     }
-    const m = id && byId.get(id);
+    // a place the search found outside the read is on no layer, so this outline and its name are all that show where it is (POS-2110)
+    const m = id && (byId.get(id) ?? offMapRecord(id));
     const target = nearestEmbodiedAncestor(m, byId);
     if (!m || !target) return "";
     const k = markerScale(mapCtx.zoomK);
@@ -14150,8 +14177,9 @@ export function mountViewer(appEl) {
     // In painting-only the bubble carries the name, so the SVG label stands down
     // — two boxes saying the same word over the same dot is one box too many.
     // The geometry (the wash, the dot, the edge arrow) is not a label and stays.
+    // (a place out of the read has no pip to open into a pill, so its label stays)
     // the same box an off-screen mark gets, in this mark's own colour
-    if (!state.paintingOnly)
+    if (!state.paintingOnly || !byId.has(id))
       s += hoverLabelSVG({ text: identity, at: p, unit, view: mapCtx.view, className: `wv-hl-label ${t}` });
     return s;
   }
@@ -17022,7 +17050,7 @@ export function mountViewer(appEl) {
     const where = radialWhere(mark);
     // an off-map mark's relatives are its close look's, the one read that knows it
     const reading = offMap ? markCloseLook(id) : columnReading(id);
-    const unread = offMap && !reading ? (loadCloseLook("mark", id)?.at ? "the office could not open this one" : "looking closer…") : null;
+    const unread = offMap && !reading && !townById?.has(id) ? (loadCloseLook("mark", id)?.at ? "the office could not open this one" : "looking closer…") : null;
     const d = reading && !reading.error ? reading : null;
     // THE DOOR, gated exactly as the card's was (enterAffordance owns all four)
     const key = standpointKey();
@@ -17087,7 +17115,7 @@ export function mountViewer(appEl) {
       region: id === sceneRoomId ? "you are inside" : where.detail,
       leadImage: markImagePath(mark),
       door: { description: unread ?? (typeof mark.body === "string" ? mark.body : "") },
-      byline: offMap ? `made by ${mark.by}` : markByline(mark),
+      byline: offMap && !mark.date ? `made by ${mark.by}` : markByline(mark),
       enterId: enter, canEnter: !!enter,
       facts, relations, back: backTo, icons,
       stamps: weight, footprint, tokens,
@@ -17718,9 +17746,16 @@ export function mountViewer(appEl) {
     if (walkerHandleFromHoverId(from)) bubbleTrail = [from];
     return followInBubble(id);
   }
-  /** The record a column reads for an off-map id: its close look, in a record's shape; null for any id the map holds. */
+  /** The record a column reads for an off-map id: its close look, in a record's shape, over the town's own row where the page has
+   *  one; null for any id the map holds. The row is the last settlement's and stands at once; the look says how it is now, and a
+   *  thing somebody has picked up since is in their hands, not at the row's old place. */
   function offMapRecord(id) {
-    return offMapIds.has(id) && !byId.has(id) ? recordFromLook(id, markCloseLook(id)) : null;
+    if (!offMapIds.has(id) || byId.has(id)) return null;
+    const look = markCloseLook(id), row = townById?.get(id), now = recordFromLook(id, look);
+    if (!row || !now) return row ?? now;
+    // gone since the last settlement: it has no place any more, the office's note says why, and somebody may still have it
+    if (look?.standing === false) return { ...row, at: undefined, held_by: look.held_by, body: String(look.note ?? "").trim() || row.body };
+    return look ? { ...row, at: undefined, held_by: undefined, owned_by: undefined, ...now, kind: look.kind ?? row.kind, household: row.household } : row;
   }
   function bubbleBack() {
     if (bubbleTrail.length < 2) return;
@@ -19242,6 +19277,12 @@ export function mountViewer(appEl) {
   // No fetch and no office door: the marks are `allMarks()` and the people are
   // the site's roster with the office's live walker list laid over it.
   //
+  // THE WHOLE TOWN, FOR A RESIDENT TOO (POS-2110). Their index is the read's, so
+  // a place out of sight was left out, and the page said so only when it found
+  // nothing at all. The town's record is already on the page (`loadTownHouses`):
+  // what it holds beyond the read is searched as well, from a list made once,
+  // when the field gets the cursor, so that no letter waits for it.
+  //
   // ⚑ THE WALKERS ARE NOT A GARNISH, THEY ARE THE FALLBACK (reviewer's ruling,
   // 2026-09-13). `residents-meta.json` is SITE-BUILT, and it is the artifact
   // that sat frozen on an 08-27 snapshot until site #74 — a stale copy makes
@@ -19250,23 +19291,35 @@ export function mountViewer(appEl) {
   // findable whatever the roster says. The live entry wins on purpose: it also
   // carries a position, which is what a hit needs.
   // (markSearchIndex / peopleSearchIndex, above, are the lists; the pill's behaviour is createSearchPill: shared with the 3D view)
-  const searchMarkIndex = () => markSearchIndex(allMarks(), markName);
+  const searchMarkIndex = () => {
+    const held = markSearchIndex(allMarks(), markName, { whose: kickerOf });
+    if (!onResidentPath() || !townWorld) return held;
+    townSearchRows ??= markSearchIndex(townWorld.marks, markName, { whose: kickerOf });
+    return held.concat(townSearchRows.filter((m) => !byId.has(m.id)));
+  };
+  // a resident looks from where they stand, a spectator from the middle of the map
+  const searchFrom = () => { const f = whereFrom(); return f.who === "you" ? f.at : viewCentreM(mapCtx) ?? f.at; };
   const searchPeopleIndex = () => peopleSearchIndex({ handles: residentsMeta.keys(), walkers: walkState.walkers, faceOf });
-  // WHAT COULD NOT BE SEARCHED, SAID PLAINLY (reviewer, 2026-09-13). A resident's
-  // index is their read plus their own marks plus the town's houses, which
-  // `loadTownHouses` already put there — so houses and parcels ARE findable
-  // signed in, and other placed marks are not. An empty result that does not say
-  // which of those it is reads as a broken search.
-  const searchEmptyNote = () => (onResidentPath()
-    ? "Nothing by that name. Houses and parcels are searched; other marks are outside what you can see from where you stand."
-    : "Nothing by that name.");
+  // WHAT COULD NOT BE SEARCHED, SAID PLAINLY (reviewer, 2026-09-13), over every
+  // list and not only an empty one: two wrong answers don't say that the right
+  // one was left out. Until the town's record lands, a resident's search has
+  // their read and their own marks, and not even the houses.
+  const searchUnread = () => (!onResidentPath() || townWorld ? ""
+    : `${townHousesPending ? "The rest of the town is still loading" : "The rest of the town couldn't be read just now"}. Only your own marks and what's in sight were searched.`);
+  const searchEmptyNote = () => ["Nothing by that name.", searchUnread()].filter(Boolean).join(" ");
+  const searchListNote = (shown, found) => [found > shown ? `Showing ${shown} of ${found} matches. Type more of the name.` : "", searchUnread()].filter(Boolean).join(" ");
   let searchFrame = 0;
   const searchPill = () => createSearchPill({
     input: $(root, ".wv-search-input"), box: $(root, ".wv-search-results"),
     searchMarks: searchMarkIndex, searchPeople: searchPeopleIndex, emptyNote: searchEmptyNote,
+    listNote: searchListNote, from: searchFrom,
   });
   function searchRows() { return searchPill().rows(); }
   function renderSearchResults() { searchPill().render(); }
+  // the town's record landed, or failed to, under a search already typed; a keyboard standing on a result keeps its place
+  function searchAgain() {
+    if ($(root, ".wv-search-input")?.value.trim() && !$(root, ".wv-search-results")?.contains(document.activeElement)) renderSearchResults();
+  }
   // ── THERE IS NO OPEN AND CLOSED ANY MORE, ONLY EMPTY AND NOT ────────────
   //
   // The field is always there at its full width, so the only state left is
@@ -19329,7 +19382,11 @@ export function mountViewer(appEl) {
       if (parcel) { selectMark(parcel.id); goTo(parcel.at); }
       return;
     }
-    const mark = byId.get(key) ?? allMarks().find((m) => m?.id === key);
+    // out of the read: the town's own row says what and where it is, and its column opens as any mark's off the map does. No walk is
+    // offered from there: the walk's preview asks the read's marks.
+    const beyond = byId.has(key) || !onResidentPath() ? null : townById?.get(key);
+    if (beyond) offMapIds.add(key);
+    const mark = byId.get(key) ?? beyond ?? allMarks().find((m) => m?.id === key);
     const placed = !!(mark?.at && Number.isFinite(mark.at.x));
     // a mark with nowhere to go still has words: scroll its cell up instead
     selectMark(key, { scrollCell: !placed });
@@ -19338,6 +19395,7 @@ export function mountViewer(appEl) {
     // opens on a parcel that is off-screen or a bead at town width.
     if (placed) goTo(mark.at);
   }
+  root.addEventListener("focusin", (e) => { if (e.target.closest?.(".wv-search-input")) searchMarkIndex(); });
   root.addEventListener("input", (e) => {
     if (!e.target.closest(".wv-search-input")) return;
     // off the render spine: a keystroke must not queue a full re-render

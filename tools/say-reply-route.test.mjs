@@ -19,6 +19,7 @@
 //      nothing. The SAY receipt names who heard it as the heard lines do (4, 5)
 //   10. a typed line stays when its sheet is taken away: Spectator and back, another resident, with the reply it answers; closed by its ×, said while the
 //      sheet was away, or typed by somebody else who has signed out since, it does not come back (POS-2100)
+//   12. the voice and the companion stay with a kept line, so that sent again it is the same say; an answer that came meanwhile is told
 //
 // The browser is CI's (suite.yml installs playwright); a box without it skips by name. POS1602_SHOTS=<folder> saves the pictures.
 
@@ -1092,6 +1093,54 @@ test("11. a line said while its sheet was away does not come back to be said twi
   await actAsNow(page, ACTOR);
   await openSay(page);
   assert.equal((await sheetState(page)).draft, "");
+  assert.deepEqual(page.__errors, []);
+  await page.close();
+});
+
+test("12. the voice and the companion stay with a kept line, so it goes out again as the same say; an answer that came while its sheet was away is told", async (t) => {
+  if (!chromium) return t.skip(skipReason);
+  const page = await openViewer();
+  const away = async () => { await actAsNow(page, "__spectator__"); await actAsNow(page, ACTOR); };
+  const sendHeld = async (words) => { let go; OFFICE.hold[words] = new Promise((ok) => { go = ok; }); await page.locator(".wv-say-sheet .wv-say-text").fill(words); await press(page, ".wv-say-sheet .wv-say-send"); return go; };
+  for (const voice of [2, 1]) {       // the resident's own voice; yourself, beside another of the household
+    Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: null, hold: {} });
+    const words = `Kept in voice ${voice}.`;
+    await openSay(page);
+    await press(page, `.wv-say-sheet .wv-say-who-opt:nth-child(${voice})`);
+    if (voice === 1) await page.locator(".wv-say-sheet .wv-say-shoulder-pick").selectOption(MATE);
+    const was = await sheetState(page);
+    OFFICE.lose = "page";
+    await page.locator(".wv-say-sheet .wv-say-text").fill(words);
+    await press(page, ".wv-say-sheet .wv-say-send");
+    await waitOr(page, () => /^not sure that was said/.test(document.querySelector(".wv-say-sheet .wv-act-answer")?.textContent ?? ""), null, 10_000);
+    OFFICE.lose = null;
+    await away(); await openSay(page);
+    const now = await sheetState(page);
+    assert.deepEqual([now.voice, now.draft], [was.voice, words]);
+    if (voice === 1) assert.deepEqual([was.beside, now.beside], [MATE, MATE], "beside the one chosen, not the Act-As one again");
+    await press(page, ".wv-say-sheet .wv-say-send");
+    await waitOr(page, () => /^said/.test(document.querySelector(".wv-say-sheet .wv-act-answer")?.textContent ?? ""), null, 10_000);
+    assert.deepEqual([OFFICE.landed, new Set(OFFICE.keys).size], [[words], 1], "sent twice under one key, it is said once");
+    await press(page, ".wv-say-sheet .wv-act-close");
+  }
+
+  // the answer lost while the sheet was away: with one opened since, and with none until later
+  for (const reopened of [true, false]) {
+    Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: "page", hold: {} });
+    const words = `Lost while away, ${reopened}.`;
+    await openSay(page);
+    let go; const held = new Promise((ok) => { go = ok; });
+    await page.route("**/world/say", async (route) => { await held; await route.continue(); });
+    await page.locator(".wv-say-sheet .wv-say-text").fill(words); await press(page, ".wv-say-sheet .wv-say-send");
+    await away();
+    if (reopened) { await openSay(page); assert.equal((await answerOf(page))?.text, "carrying it…", "the line is on its way, and the sheet says so"); }
+    go(); await page.waitForTimeout(700); await page.unroute("**/world/say");
+    if (!reopened) await openSay(page);
+    assert.match((await answerOf(page))?.text ?? "", /^not sure that was said/, `sheet opened ${reopened ? "before" : "after"} the answer came`);
+    assert.equal((await sheetState(page)).draft, words);
+    OFFICE.lose = null;
+    await press(page, ".wv-say-sheet .wv-act-close");
+  }
   assert.deepEqual(page.__errors, []);
   await page.close();
 });

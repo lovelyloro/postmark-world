@@ -23,6 +23,7 @@
 //   · § reachBack: don't ask the unread sources again                  → A DOOR THAT WAS DOWN
 //   · § moreActivity: ask them only when the rows in hand run out     → A DOOR THAT WAS DOWN
 //   · § moreActivity: let the rows in hand wait for them               → A DOOR THAT HANGS
+//   · § moreActivity: fill again outside the one-at-a-time guard          → TWO PRESSES CLOSE TOGETHER
 //   · § doorFailed: a fault only, not a 429                            → A DOOR THAT HANGS
 //   · § renderActivityMore: don't count the unread sources             → A DOOR THAT WAS DOWN
 //   · § moreActivity: don't say that a source failed again             → A DOOR THAT WAS DOWN
@@ -273,6 +274,25 @@ test("A DOOR THAT DOESN'T COUNT ends the list as it always did, and never asks f
   assert.deepEqual(await rows(page), walks.map((w) => w.handle));
   assert.equal(await offered(page), false);
   assert.ok(asked.length < 12, `${asked.length} reads of the walk door`);
+  await page.close();
+});
+
+test("TWO PRESSES CLOSE TOGETHER, while a source that had failed is asked again, end nothing early", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  // 1000 ledger commits over fifty days, every fifth a stake: five pages; and marks enough that the first presses never run out of rows
+  const commits = Array.from({ length: 1000 }, (_, i) => (i % 5 ? logCommit(daysAgo(i / 20), "gift: something else with stamps in it") : stakeCommit(daysAgo(i / 20), `backer-${String(i / 5).padStart(3, "0")}`, "rig/mark-001")));
+  const marks = Array.from({ length: 200 }, (_, n) => ({ ...mark(n), date: daysAgo(n / 4).slice(0, 10) }));
+  const { page, door, logs } = await openTown({ commits, marks, walks: [walk(0)], down: true });
+  for (let i = 0; i < 6; i++) await press(page);
+  door.fail = false; door.wait = new Promise((ok) => setTimeout(ok, 250));
+  await page.evaluate(async () => { const b = document.querySelector(".wv-act-more"); b.click(); await new Promise((ok) => setTimeout(ok, 100)); b.click(); });
+  await page.waitForFunction(() => document.querySelector('.wv-acts [data-kind="stake"]') && document.querySelector(".wv-act-more").getAttribute("aria-disabled") !== "true", null, { timeout: 20_000 });
+  await page.waitForTimeout(500);
+  await pressToTheEnd(page);
+  const backers = await page.evaluate(() => [...document.querySelectorAll('.wv-acts [data-kind="stake"] .who')].map((e) => e.textContent));
+  assert.equal(new Set(backers).size, 200, "every stake of the record is there when the button goes");
+  const pages = logs.map((l) => l.get("offset") ?? "0").filter((o) => o !== "0");
+  assert.deepEqual(pages, ["200", "400", "600", "800"], "and no older page was asked twice");
   await page.close();
 });
 

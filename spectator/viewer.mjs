@@ -19971,8 +19971,11 @@ export function mountViewer(appEl) {
   let sayReplyTo = null;               // { id, handle, said } or null
   // THE LINE BEING TYPED IS THE PAGE'S, NOT THE SHEET'S (POS-2100): choosing Spectator, another resident or another act takes the sheet away, and took
   // the words with it. They stand in the next sheet that opens, with the reply they were typed for, until they are said or the sheet is closed by its ×.
-  // `key`: whose they are, so nobody who signs in after finds them.
-  let sayDraft = null;                 // { key, text } or null
+  // `key`: whose they are, so nobody who signs in after finds them. `actAs`: as whom they were typed: while that is the same, the voice and the companion
+  // chosen for them stand too, or a line typed as a resident would come back as the human's own.
+  let sayDraft = null;                 // { key, actAs, text } or null
+  const sayOut = new Map();            // a say's retry key → its words, while the office hasn't answered it
+  let sayAway = [];                    // what became of says whose sheet was away and none was open: { key, nonce, text, rendered }, told in the next
   function renderReplyTarget(sheet) {
     const row = $(sheet, ".wv-say-reply");
     if (!row) return;
@@ -20122,7 +20125,7 @@ export function mountViewer(appEl) {
     root.querySelectorAll(".wv-act-sheet").forEach((sheet) => sheet.remove());
     if (sayDraft && sayDraft.key !== pmKey()) sayDraft = null;
     if (!sayDraft) sayReplyTo = null;  // a sheet that is opened empty has no target either: a reply is carried only by an explicit Reply (setReplyTarget)
-    sayVoice = SAY_VOICE.HUMAN; sayBeside = state.handle || null;   // WLD-219: "yourself", beside the Act-As resident, until the visitor chooses otherwise
+    if (sayDraft?.actAs !== state.handle) { sayVoice = SAY_VOICE.HUMAN; sayBeside = state.handle || null; }   // WLD-219: "yourself", beside the Act-As resident, until the visitor chooses otherwise
     const sheet = document.createElement("div");
     sheet.className = "wv-act-sheet wv-say-sheet";
     sheet.dataset.mode = "say";
@@ -20152,6 +20155,12 @@ export function mountViewer(appEl) {
     host.appendChild(sheet);
     if (sayDraft) $(sheet, ".wv-say-text").value = sayDraft.text;
     syncSayBox(sheet);
+    const told = sayAway.filter((x) => x.key === pmKey()), words = String(sayDraft?.text ?? "").trim();
+    sayAway = [];
+    for (const x of told) {
+      if (x.text === words) { sayNewest = x.nonce; sayAnswer(sheet, x.nonce, x.rendered); } else sayOther(sheet, x.nonce, x.text, x.rendered);
+    }
+    if (words && [...sayOut.values()].includes(words)) { const answer = $(sheet, ".wv-act-answer"); answer.hidden = false; answer.textContent = "carrying it…"; }
     renderReplyTarget(sheet);          // hidden, unless the kept words answer a line
     renderSayVoice(sheet);
     // the numbers not yet in hand are asked of the office now, and the note says them when they land
@@ -20165,7 +20174,7 @@ export function mountViewer(appEl) {
 
   function syncSayBox(sheet) {
     const text = String($(sheet, ".wv-say-text")?.value ?? "");
-    sayDraft = text.trim() ? { key: pmKey(), text } : null;
+    sayDraft = text.trim() ? { key: pmKey(), actAs: state.handle, text } : null;
     const count = $(sheet, ".wv-say-count");
     if (count) count.textContent = `${[...text].length} / 500`;
     const send = $(sheet, ".wv-say-send");
@@ -20189,10 +20198,18 @@ export function mountViewer(appEl) {
       : `your other line wasn't said: “${words}” — ${rendered.text}`;
     list.append(p);
   }
-  async function sendSay(sheet) {
-    const field = $(sheet, ".wv-say-text");
-    const send = $(sheet, ".wv-say-send");
+  /** Whose answer the sheet's answer line holds now, and its words. */
+  function sayAnswer(sheet, nonce, rendered) {
     const answer = $(sheet, ".wv-act-answer");
+    sayShown = { nonce, kind: rendered.kind };
+    answer.hidden = false;
+    answer.className = `wv-act-answer ${rendered.kind}`;
+    answer.textContent = rendered.text;
+  }
+  async function sendSay(sheet) {
+    let field = $(sheet, ".wv-say-text");
+    let send = $(sheet, ".wv-say-send");
+    let answer = $(sheet, ".wv-act-answer");
     const text = String(field?.value ?? "").trim();
     if (!text) return;
     const onSend = document.activeElement === send;      // a disabled button loses the focus: a keyboard's place is given back below
@@ -20203,7 +20220,7 @@ export function mountViewer(appEl) {
     const sentReply = sayReplyTo, sent = JSON.stringify(sayNow(text));
     let rendered, env = null, nonce = null;
     // was the office asked at all? Read as the line goes, never after: signing out in another tab takes the key while the line is out
-    const asked = !!pmKey();
+    const asked = !!pmKey(), sentBy = pmKey();
     try {
       // reply_to is ADDITIVE: absent unless a Reply was chosen, and exactly the id the office served on that line. WLD-219: the envelope is sayEnvelope's,
       // so "yourself" always names its resident (`with`), and the resident's own voice goes out exactly as it always did. POS-1602: "yourself" through
@@ -20215,6 +20232,7 @@ export function mountViewer(appEl) {
       env = sayKeys.keyed(sayEnvelope({ voice: sayVoice, text, replyTo: sayReplyTo ? sayReplyTo.id : null, beside: sayBeside, actAs: state.handle }));
       sayNewest = nonce = env.body?.nonce ?? env.args?.nonce ?? "";
       sayShown = null;
+      sayOut.set(nonce, text);
       sayOther(sheet, nonce, null);       // sent again by hand: its old note goes
       rendered = env.refused
         ? { kind: "refusal", text: env.refused, voices: [], listeners: [] }
@@ -20228,15 +20246,18 @@ export function mountViewer(appEl) {
     // what is known of the SAY by now, whether or not this sheet is still open to say so: another try of it may have had the receipt, or lost it
     const known = sayKeys.answered(env, rendered.kind);
     if (known !== rendered.kind) rendered = known === "success" ? worldSayAnswer({ spoke: true, duplicate: true }) : sayReceipt({ status: 504, body: { defect: rendered.text } }, { whose: asked && !env?.refused ? undefined : "This try" });
+    sayOut.delete(nonce);
     if (!sheet.isConnected) {
-      // said while its sheet was away: the kept words are no draft any more, in the page's hands or in a sheet opened since
-      if (rendered.kind === "success" && sayDraft?.text.trim() === text) {
-        sayDraft = null;
-        if (sayReplyTo === sentReply) sayReplyTo = null;
-        const since = $(root, ".wv-say-sheet");
-        if (since) { $(since, ".wv-say-text").value = ""; syncSayBox(since); renderReplyTarget(since); }
+      // its sheet was taken away meanwhile: the one opened since takes the answer, as its own; with none open, words that were said are no draft any
+      // more, and what is not known to be said is told in the next
+      if (pmKey() !== sentBy) return;    // somebody else's page by now
+      const since = $(root, ".wv-say-sheet");
+      if (!since) {
+        if (rendered.kind !== "success") sayAway.push({ key: sentBy, nonce, text, rendered });
+        else if (sayDraft?.text.trim() === text) { sayDraft = null; if (sayReplyTo === sentReply) sayReplyTo = null; }
+        return;
       }
-      return;
+      sheet = since; field = $(sheet, ".wv-say-text"); send = $(sheet, ".wv-say-send"); answer = $(sheet, ".wv-act-answer");
     }
     // WHOSE THE SHEET IS. The answer line and the box are the newest say's; a failure standing over its own words keeps them until they are sent again.
     const ours = nonce === sayNewest, boxed = JSON.stringify(sayNow(field.value.trim())) === sent;
@@ -20250,9 +20271,7 @@ export function mountViewer(appEl) {
       if (ours) { answer.hidden = true; answer.textContent = ""; syncSayBox(sheet); }
       return;
     }
-    sayShown = { nonce, kind: rendered.kind };
-    answer.className = `wv-act-answer ${rendered.kind}`;
-    answer.textContent = rendered.text;
+    sayAnswer(sheet, nonce, rendered);
     // the office's own words about how the reply was linked ("linked by name", or why there is no act number), shown as served
     const linkedNote = $(sheet, ".wv-say-note-linked:not(.wv-say-note-other)");
     if (linkedNote) linkedNote.remove();
@@ -20778,11 +20797,11 @@ export function mountViewer(appEl) {
   const PRESS_ROUNDS = 3;
   /** The sources of the reader's filter that failed and have never answered: a press asks them again. */
   const lanesUnread = () => LANES.filter(({ kind, reach }) => reach.unread && (!activityKind || activityKind === kind));
-  let askingUnread = null;
-  const askUnread = () => (askingUnread ??= Promise.all(lanesUnread().map((lane) => lane.first())).finally(() => { askingUnread = null; }));
-  async function reachBack(asked) {
+  // one ask at a time for each, whichever list or press wants it
+  const askAgain = (lane) => (lane.asking ??= lane.first().finally(() => { lane.asking = null; }));
+  async function reachBack(asked, failed) {
     const kind = activityKind, inHand = () => composeActivity(asked).rows.length;
-    await askUnread();
+    await Promise.all(failed.map(askAgain));
     let step = 1, rows = inHand();
     for (let round = 0; round < PRESS_ROUNDS && activityWantsWider({ limit: asked, total: rows }); round++) {
       const stopping = lanesShort().filter(({ reach }) => activityKind || activityDayKey(reach.from) === activityHorizon());
@@ -20807,21 +20826,23 @@ export function mountViewer(appEl) {
   // the place the keyboard holds can be seen (POS-2103).
   let moreIsOut = false;
   const UNFETCHED = "Older entries couldn't be fetched just now. Press more to try again.";
-  async function moreActivity(btn) {
+  /** A press on "more"; or, with `grow` false, the list as long as it is, filled again after a source that had failed has answered. One at a time: two
+   *  that read back together would ask for the same page of stakes, and the second, bringing nothing new, would pass for the record's end. */
+  async function moreActivity(btn, { grow = true } = {}) {
     if (moreIsOut) return;
     moreIsOut = true;
     const list = $(root, ".wv-acts"), kind = activityKind, had = list?.children.length ?? 0;
-    const asked = had + ACTIVITY_PAGE;
-    const pressed = !!btn && document.activeElement === btn && byKeyboard(btn);
+    const asked = grow ? had + ACTIVITY_PAGE : activityAsked;
+    const pressed = grow && !!btn && document.activeElement === btn && byKeyboard(btn);
     try {
-      let read = true, later = null;
-      const inHand = composeActivity(asked).rows.length >= asked;
+      let read = true;
+      const inHand = composeActivity(asked).rows.length >= asked, failed = grow ? lanesUnread() : [];
       // a source that failed is asked again at every press; the rows the page already has don't wait for it, since it may hang
-      if (inHand && lanesUnread().length) later = askUnread();
-      else if (lanesUnread().length || (!inHand && lanesShort().length)) {
+      if (failed.length && inHand) for (const lane of failed) askAgain(lane).then(() => { if (kind === activityKind) moreActivity(btn, { grow: false }); });
+      else if (failed.length || (!inHand && lanesShort().length)) {
         if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
         sayActivityState("Fetching older entries…");
-        try { read = await reachBack(asked); }
+        try { read = await reachBack(asked, failed); }
         finally { if (btn) { btn.removeAttribute("aria-disabled"); btn.textContent = "more"; } sayActivityState(""); }
       }
       if (kind !== activityKind) return;
@@ -20829,15 +20850,9 @@ export function mountViewer(appEl) {
       activityAsked = asked;
       renderActivity();
       // A PAUSE READS AS "KEEP LOOKING", NEVER AS "ENDED" (Bevel): "more" stays beside these words, and goes only at the record's end
-      const unread = lanesUnread().length > 0;
-      if (!later && (unread || ((list?.children.length ?? 0) <= had && lanesShort().length)))
-        sayActivityState(read && !unread ? "Nothing older found yet. Press more to look further back." : UNFETCHED);
-      later?.then(async () => {
-        if (kind === activityKind && composeActivity().rows.length < activityAsked && lanesShort().length) await reachBack(activityAsked);
-        if (kind !== activityKind || moreIsOut) return;
-        renderActivity();
-        sayActivityState(lanesUnread().length ? UNFETCHED : "");
-      });
+      const unread = lanesUnread(), shows = (list?.children.length ?? 0) > had;
+      if (unread.some((lane) => !lane.asking) || (!read && !(grow && shows))) sayActivityState(UNFETCHED);
+      else if (grow && !unread.length && !shows && lanesShort().length) sayActivityState("Nothing older found yet. Press more to look further back.");
       const at = document.activeElement;
       if (!pressed || (at && at !== btn && at !== document.body)) return;   // the reader has moved on
       if (!btn.hidden) { btn.scrollIntoView({ block: "nearest", behavior: "instant" }); return; }

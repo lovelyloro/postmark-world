@@ -61,6 +61,7 @@ const RATE = 4;
 // the map that moves without a drag (tools/map-moves-without-a-drag.test.mjs)
 // the column that gives the keyboard back (tools/panel-gives-focus-back.test.mjs)
 // and "more" on the Lately list, which skips nothing (tools/lately-more-skips-nothing.test.mjs)
+// and every refused act, said in plain words (tools/act-refusals-on-the-page.test.mjs, POS-2115)
 const SWEPT = [
   "tools/act-as-town-bodies.test.mjs", "tools/art-window.test.mjs", "tools/backdrop-without-text.test.mjs", "tools/conversation-pages.test.mjs", "tools/dungeon-page.test.mjs",
   "tools/exit-drops-interior.test.mjs", "tools/first-paint-boot-shape.test.mjs", "tools/in-town-by-mail.test.mjs",
@@ -78,6 +79,7 @@ const SWEPT = [
   "tools/map-moves-without-a-drag.test.mjs",
   "tools/panel-gives-focus-back.test.mjs",
   "tools/lately-more-skips-nothing.test.mjs",
+  "tools/act-refusals-on-the-page.test.mjs",
 ];
 // the one deliberate exception, by name: lite-mode's slow machine is the slow clock, SET (WLD-170), with no CPU throttle
 const OWN_RATE = { "tools/lite-mode.test.mjs": { clock: "slow", throttle: 0 } };

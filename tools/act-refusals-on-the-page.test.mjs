@@ -146,7 +146,7 @@ const CARD = `.wv-card[data-id="${MARK}"]`;
 const waitText = async (page, selector, not = []) => (await page.waitForFunction(([s, n]) => [...document.querySelectorAll(s)].filter((e) => !e.hidden).map((e) => e.textContent.trim())
   .find((w) => w && !n.includes(w) && !/^The office is|^carrying it/.test(w)) ?? null, [selector, not], { timeout: 20_000 })).jsonValue();
 
-const skip = () => (browser ? false : `${NO_PLAYWRIGHT}: the page's refusals go unguarded here (npm ci installs playwright, this package's devDependency)`);
+const skip = () => (browser ? false : `${NO_PLAYWRIGHT}: playwright is absent, so the page's refusals go unguarded: run npm ci here (playwright is this package's devDependency)`);
 for (const [name, viewport] of [["1440", { width: 1440, height: 900 }], ["390", { width: 390, height: 844 }]])
   test(`${name}: every act, refused once, tells a person what they can do`, { timeout: 240_000 }, async (t) => {
     const why = skip();

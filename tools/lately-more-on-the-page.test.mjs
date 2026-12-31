@@ -32,6 +32,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { machinePage, readsSettled } from "./page-machine.mjs";
+import { logCommit, repoLogAnswer, stakeCommit } from "./repo-log-door.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Where a shot goes when one is asked for. Off the tree by default — session
@@ -80,18 +81,13 @@ const ALL_WALKS = Array.from({ length: WALKS_INSIDE + WALKS_OLDER }, (_, i) => {
   };
 });
 
-// 24 stake commits, in the office's `/repo/log` body shape. Only the subjects
+// 24 stake commits, in the live door's shape (repo-log-door.mjs). Only the subjects
 // that match `STAKE_SUBJECT` become rows, so two unrelated commits ride along
 // to prove the parser is still the parser.
 const STAKE_COMMITS = [
-  ...Array.from({ length: 24 }, (_, i) => ({
-    sha: "s".repeat(7) + i,
-    date: ago(1 + i * 0.4, 3).toISOString(),
-    author: "rig",
-    subject: `stake: rig-backer-${String(i).padStart(2, "0")} -> world-mark/rig-house/mark-${i} · ${2 + i}`,
-  })),
-  { sha: "nope001", date: ago(2).toISOString(), author: "rig", subject: "settlement: sweep 3 published" },
-  { sha: "nope002", date: ago(3).toISOString(), author: "rig", subject: "chore: not a stake at all" },
+  ...Array.from({ length: 24 }, (_, i) => stakeCommit(ago(1 + i * 0.4, 3).toISOString(), `rig-backer-${String(i).padStart(2, "0")}`, `rig-house/mark-${i}`, 2 + i)),
+  logCommit(ago(2).toISOString(), "settlement: sweep 3 published"),
+  logCommit(ago(3).toISOString(), "chore: not a stake at all"),
 ];
 
 // 8 blessings, so the settlement lane is on the rail too and "all" is genuinely
@@ -130,8 +126,7 @@ async function bootStubOffice() {
     }
     if (url.pathname === "/repo/log") {
       // and the door's own clamp, so a page asking for more than 200 is handed 200
-      const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 30, 1), 200);
-      return send({ commits: STAKE_COMMITS.slice(0, limit), total: STAKE_COMMITS.length });
+      return send(repoLogAnswer(STAKE_COMMITS, url.searchParams));
     }
     if (url.pathname === "/world/settlements") return send({ current: BLESSINGS[0], recent: BLESSINGS });
     res.writeHead(404, { "content-type": "application/json" });

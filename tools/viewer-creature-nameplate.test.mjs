@@ -254,8 +254,10 @@ test("wiring: the closure is gone, and the one call site passes the looked-up ro
 // empty space given back to the map; ten added lines, +1004 (121488 -> 122492); tools/viewer-shell-css.test.mjs carries the exact account. CREATURE_CSS and both of its neighbours are untouched.
 // RE-PINNED FOR THE LATELY RAIL BY KEYBOARD: one selector, `.wv-act-more[aria-disabled="true"]` for `[disabled]`, +12 bytes (122492 -> 122504);
 // tools/viewer-shell-css.test.mjs carries the account. CREATURE_CSS and both of its neighbours are untouched.
-const PINNED_MASKED_STYLE_SHA256 = "eb1cd9d4980bf5378fd9f1aea4d0e692c7086abf8ee4f55e132bd0e861d27827";
-const PINNED_MASKED_STYLE_BYTES = 122504;
+// RE-PINNED FOR THE LINE UNDER "MORE" (POS-2108), knowingly: two rules, `.wv-act-state` and `.wv-act-state:empty`, +103 bytes (122504 -> 122607),
+// nothing else moved: the same route gives eb1cd9d4…/122504 on train/y1-w31 b6e4be731, and a line diff of the two masked texts is those two lines.
+const PINNED_MASKED_STYLE_SHA256 = "23fe1e6c5ae1c132a1d97073e47ea652d9098f0c2c0a0610d81d049efe99f208";
+const PINNED_MASKED_STYLE_BYTES = 122607;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";

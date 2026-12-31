@@ -298,20 +298,33 @@ test("TWO PRESSES CLOSE TOGETHER, while a source that had failed is asked again,
 
 test("A DOOR THAT HANGS doesn't keep back the rows the page has; TOO MANY JUST NOW (429) is a failure, not a missing door", async (t) => {
   if (!chromium) return t.skip(SKIP);
-  const { page, door } = await openTown({ walks: [walk(0), walk(1)], commits: [stakeCommit(daysAgo(0), "backer-0", "rig/mark-001")], marks: Array.from({ length: 40 }, (_, n) => mark(n)), down: 429 });
+  const { page, door } = await openTown({ walks: [walk(0), walk(1)], commits: [stakeCommit(daysAgo(0), "backer-0", "rig/mark-001")], marks: Array.from({ length: 60 }, (_, n) => mark(n)), down: 429 });
   const words = () => page.evaluate(() => document.querySelector(".wv-act-state").textContent);
   let letGo; door.wait = new Promise((ok) => { letGo = ok; });
   assert.equal((await press(page)).length, 28, "fourteen more marks at once, with both other doors hanging");
   letGo(); door.wait = null;
   await page.waitForFunction(() => document.querySelector(".wv-act-state").textContent !== "", null, { timeout: 10_000 });
   assert.equal(await words(), "Older entries couldn't be fetched just now. Press more to try again.");
+  // up for one press, with rows enough in hand: what was said of the failure goes when the sources have answered
+  door.fail = false;
+  await press(page);
+  await page.waitForFunction(() => document.querySelector('.wv-acts [data-kind="stake"]'), null, { timeout: 10_000 });
+  await page.waitForTimeout(200);
+  assert.equal(await words(), "");
+  await page.close();
+
+  const again = await openTown({ walks: [walk(0), walk(1)], commits: [stakeCommit(daysAgo(0), "backer-0", "rig/mark-001")], marks: [mark(1)], down: 429 });
+  await stakesAfterTooMany(again);
+});
+async function stakesAfterTooMany({ page, door }) {
+  const words = () => page.evaluate(() => document.querySelector(".wv-act-state").textContent);
   await page.click('.wv-act-kinds [data-act-kind="stake"]');
   assert.deepEqual([await rows(page), await offered(page)], [[], true], "refused for being too many, the stakes are not at their end");
   door.fail = false;
   assert.equal((await press(page)).length, 1);
   assert.deepEqual([await offered(page), await words()], [false, ""]);
   await page.close();
-});
+}
 
 // wide, where the column scrolls; and small, where the page does. (720 px and narrower shows no Lately list at all.)
 for (const viewport of [{ width: 1500, height: 950 }, { width: 1500, height: 480 }, { width: 800, height: 480 }])

@@ -1118,6 +1118,7 @@ test("12. the voice and the companion stay with a kept line, so it goes out agai
     const now = await sheetState(page);
     assert.deepEqual([now.voice, now.draft], [was.voice, words]);
     if (voice === 1) assert.deepEqual([was.beside, now.beside], [MATE, MATE], "beside the one chosen, not the Act-As one again");
+    assert.match((await answerOf(page))?.text ?? "", /^not sure that was said/, "and what was known of it stands with it");
     await press(page, ".wv-say-sheet .wv-say-send");
     await waitOr(page, () => /^said/.test(document.querySelector(".wv-say-sheet .wv-act-answer")?.textContent ?? ""), null, 10_000);
     assert.deepEqual([OFFICE.landed, new Set(OFFICE.keys).size], [[words], 1], "sent twice under one key, it is said once");
@@ -1141,6 +1142,25 @@ test("12. the voice and the companion stay with a kept line, so it goes out agai
     OFFICE.lose = null;
     await press(page, ".wv-say-sheet .wv-act-close");
   }
+
+  // refused, reworded and said: the refusal is not told again
+  Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: null, hold: {}, turns: [{ end: "refused", gate: Promise.resolve() }] });
+  await openSay(page);
+  await sayIt(page, "Too much."); assert.match((await answerOf(page)).cls, /refusal/);
+  await away(); await openSay(page); assert.match((await answerOf(page))?.cls ?? "", /refusal/, "the reason stands with the kept line");
+  await page.locator(".wv-say-sheet .wv-say-text").fill(""); await sayIt(page, "Less."); assert.match((await answerOf(page)).cls, /success/);
+  await away(); await openSay(page);
+  assert.deepEqual([await answerOf(page), await page.locator(".wv-say-sheet .wv-say-others").textContent()], [null, ""]);
+  await press(page, ".wv-say-sheet .wv-act-close");
+
+  // lost while away, and the next sheet is another resident's: the same words would be another say there, so "press say it again" isn't said of them
+  Object.assign(OFFICE, { says: [], keys: [], landed: [], lose: "page", hold: {} });
+  await openSay(page);
+  await page.locator(".wv-say-sheet .wv-say-text").fill("Beside the first."); await press(page, ".wv-say-sheet .wv-say-send");
+  await actAsNow(page, "__spectator__"); await page.waitForTimeout(700); OFFICE.lose = null;
+  await actAsNow(page, MATE); await openSay(page);
+  assert.equal(await answerOf(page), null, "no answer stands as this sheet's own");
+  assert.match(await page.locator(".wv-say-sheet .wv-say-others").textContent(), /may not have been said: “Beside the first\.”/, "it is told as the other line it is");
   assert.deepEqual(page.__errors, []);
   await page.close();
 });

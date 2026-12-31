@@ -22,6 +22,8 @@
 //   · § reachBack: no bound on the rounds                              → ONE PRESS HAS AN END
 //   · § reachBack: don't ask the unread sources again                  → A DOOR THAT WAS DOWN
 //   · § moreActivity: ask them only when the rows in hand run out     → A DOOR THAT WAS DOWN
+//   · § moreActivity: let the rows in hand wait for them               → A DOOR THAT HANGS
+//   · § doorFailed: a fault only, not a 429                            → A DOOR THAT HANGS
 //   · § renderActivityMore: don't count the unread sources             → A DOOR THAT WAS DOWN
 //   · § moreActivity: don't say that a source failed again             → A DOOR THAT WAS DOWN
 //   · § moreActivity: say nothing when nothing came                    → ONE PRESS HAS AN END
@@ -75,7 +77,7 @@ async function openTown({ walks = [], marks = [], commits = [], counts = true, d
   writeFileSync(join(dir, "walk-ledger.md"), "# walks\n\n- 2026-08-01T10:00:00.000Z · frozen-walker · from 0,0 · toward 5,5 · at 10.0000\n");
   writeFileSync(join(dir, "enter-exit-ledger.md"), "# crossings\n");
   const officePort = await freePort(), asked = [], logs = [];
-  const door = { fail: down, wait: null };
+  const door = { fail: !!down, code: typeof down === "number" ? down : 503, wait: null };
   const office = createHttp(async (req, res) => {
     const u = new URL(req.url, "http://x");
     for (const h of ["Origin", "Headers", "Methods"]) res.setHeader(`Access-Control-Allow-${h}`, "*");
@@ -85,14 +87,15 @@ async function openTown({ walks = [], marks = [], commits = [], counts = true, d
       const since = u.searchParams.get("since") ?? "";
       asked.push(since);
       if (door.wait) await door.wait;
-      if (door.fail) return send({ error: "bounce", defect: "the store did not answer" }, 503);
+      if (door.fail) return send({ error: "bounce", defect: "the store did not answer" }, door.code);
       const got = walks.filter((w) => w.iso >= since);
       return send({ count: got.length, window: { since, last: null, ...(counts ? { count_all: walks.length } : {}) }, walks: got });
     }
     if (u.pathname === "/world/settlements") return send({ current: null, recent: [] });
     if (u.pathname === "/repo/log") {
       logs.push(u.searchParams);
-      if (door.fail) return send({ error: "bounce", defect: "the store did not answer" }, 503);
+      if (door.wait) await door.wait;
+      if (door.fail) return send({ error: "bounce", defect: "the store did not answer" }, door.code);
       return send(repoLogAnswer(commits, u.searchParams));
     }
     send({ error: "bounce", defect: "no such door in the rig" }, 404);
@@ -230,6 +233,7 @@ test("A DOOR THAT WAS DOWN WHEN THE PAGE OPENED is asked again by more, under it
   assert.deepEqual([await offered(page), await words()], [false, ""], "all of them, so now it has ended");
   await page.click('.wv-act-kinds [data-act-kind=""]');
   await press(page);
+  await page.waitForFunction(() => document.querySelector('.wv-acts [data-kind="walk"]'), null, { timeout: 10_000 });
   assert.deepEqual(await kinds(), ["mark", "stake", "walk"]);
   await page.close();
 });
@@ -269,6 +273,23 @@ test("A DOOR THAT DOESN'T COUNT ends the list as it always did, and never asks f
   assert.deepEqual(await rows(page), walks.map((w) => w.handle));
   assert.equal(await offered(page), false);
   assert.ok(asked.length < 12, `${asked.length} reads of the walk door`);
+  await page.close();
+});
+
+test("A DOOR THAT HANGS doesn't keep back the rows the page has; TOO MANY JUST NOW (429) is a failure, not a missing door", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  const { page, door } = await openTown({ walks: [walk(0), walk(1)], commits: [stakeCommit(daysAgo(0), "backer-0", "rig/mark-001")], marks: Array.from({ length: 40 }, (_, n) => mark(n)), down: 429 });
+  const words = () => page.evaluate(() => document.querySelector(".wv-act-state").textContent);
+  let letGo; door.wait = new Promise((ok) => { letGo = ok; });
+  assert.equal((await press(page)).length, 28, "fourteen more marks at once, with both other doors hanging");
+  letGo(); door.wait = null;
+  await page.waitForFunction(() => document.querySelector(".wv-act-state").textContent !== "", null, { timeout: 10_000 });
+  assert.equal(await words(), "Older entries couldn't be fetched just now. Press more to try again.");
+  await page.click('.wv-act-kinds [data-act-kind="stake"]');
+  assert.deepEqual([await rows(page), await offered(page)], [[], true], "refused for being too many, the stakes are not at their end");
+  door.fail = false;
+  assert.equal((await press(page)).length, 1);
+  assert.deepEqual([await offered(page), await words()], [false, ""]);
   await page.close();
 });
 

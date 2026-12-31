@@ -14133,6 +14133,8 @@ export function mountViewer(appEl) {
   // the log is `whole`. Commits that land between two pages push the log down, so a page can repeat some and never misses one: each
   // is kept once, by its sha.
   // Only the commits that wrote the ledger are asked for, as every stake does: a page of them is days of stakes, one of the whole log a day.
+  // the door is there and didn't answer: a fault, or "too many just now" (429). A 404 is a door this page hasn't got
+  const doorFailed = (status) => status >= 500 || status === 429;
   const STAKE_PAGE = 200, STAKE_FILE = "WHITE_PAGES/stamp-ledger.md";
   const stakesReach = { from: null, whole: true, next: 0, unread: false };
   let stakeCommits = new Map();
@@ -14141,7 +14143,7 @@ export function mountViewer(appEl) {
     try {
       const offset = older ? stakesReach.next : 0;
       const r = await fetch(officeUrl(`/repo/log?limit=${STAKE_PAGE}&path=${encodeURIComponent(STAKE_FILE)}${offset ? `&offset=${offset}` : ""}`), { credentials: "same-origin" });
-      if (!r.ok) { if (!older) stakesReach.unread = r.status >= 500; return false; }
+      if (!r.ok) { if (!older) stakesReach.unread = doorFailed(r.status); return false; }
       const body = await r.json();
       const page = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);
       const had = stakeCommits.size;
@@ -20388,7 +20390,7 @@ export function mountViewer(appEl) {
       if (!json && walksReach.fromDoor) continue;
       try {
         const r = await fetch(url, { credentials: "same-origin" });
-        if (json) walksReach.unread = !walksReach.fromDoor && r.status >= 500;
+        if (json) walksReach.unread = !walksReach.fromDoor && doorFailed(r.status);
         if (!r.ok) continue;
         // ISO-8601 with a fixed Z offset is lexicographically ordered, which is
         // why these compare as strings and not as parsed instants: the record's
@@ -20776,9 +20778,11 @@ export function mountViewer(appEl) {
   const PRESS_ROUNDS = 3;
   /** The sources of the reader's filter that failed and have never answered: a press asks them again. */
   const lanesUnread = () => LANES.filter(({ kind, reach }) => reach.unread && (!activityKind || activityKind === kind));
+  let askingUnread = null;
+  const askUnread = () => (askingUnread ??= Promise.all(lanesUnread().map((lane) => lane.first())).finally(() => { askingUnread = null; }));
   async function reachBack(asked) {
     const kind = activityKind, inHand = () => composeActivity(asked).rows.length;
-    await Promise.all(lanesUnread().map((lane) => lane.first()));
+    await askUnread();
     let step = 1, rows = inHand();
     for (let round = 0; round < PRESS_ROUNDS && activityWantsWider({ limit: asked, total: rows }); round++) {
       const stopping = lanesShort().filter(({ reach }) => activityKind || activityDayKey(reach.from) === activityHorizon());
@@ -20802,6 +20806,7 @@ export function mountViewer(appEl) {
   // it stays, the new rows have pushed it down the page: it is scrolled to, so
   // the place the keyboard holds can be seen (POS-2103).
   let moreIsOut = false;
+  const UNFETCHED = "Older entries couldn't be fetched just now. Press more to try again.";
   async function moreActivity(btn) {
     if (moreIsOut) return;
     moreIsOut = true;
@@ -20809,8 +20814,11 @@ export function mountViewer(appEl) {
     const asked = had + ACTIVITY_PAGE;
     const pressed = !!btn && document.activeElement === btn && byKeyboard(btn);
     try {
-      let read = true;
-      if (lanesUnread().length || (composeActivity(asked).rows.length < asked && lanesShort().length)) {
+      let read = true, later = null;
+      const inHand = composeActivity(asked).rows.length >= asked;
+      // a source that failed is asked again at every press; the rows the page already has don't wait for it, since it may hang
+      if (inHand && lanesUnread().length) later = askUnread();
+      else if (lanesUnread().length || (!inHand && lanesShort().length)) {
         if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
         sayActivityState("Fetching older entries…");
         try { read = await reachBack(asked); }
@@ -20822,8 +20830,14 @@ export function mountViewer(appEl) {
       renderActivity();
       // A PAUSE READS AS "KEEP LOOKING", NEVER AS "ENDED" (Bevel): "more" stays beside these words, and goes only at the record's end
       const unread = lanesUnread().length > 0;
-      if (unread || ((list?.children.length ?? 0) <= had && lanesShort().length))
-        sayActivityState(read && !unread ? "Nothing older found yet. Press more to look further back." : "Older entries couldn't be fetched just now. Press more to try again.");
+      if (!later && (unread || ((list?.children.length ?? 0) <= had && lanesShort().length)))
+        sayActivityState(read && !unread ? "Nothing older found yet. Press more to look further back." : UNFETCHED);
+      later?.then(async () => {
+        if (kind === activityKind && composeActivity().rows.length < activityAsked && lanesShort().length) await reachBack(activityAsked);
+        if (kind !== activityKind || moreIsOut) return;
+        renderActivity();
+        sayActivityState(lanesUnread().length ? UNFETCHED : "");
+      });
       const at = document.activeElement;
       if (!pressed || (at && at !== btn && at !== document.body)) return;   // the reader has moved on
       if (!btn.hidden) { btn.scrollIntoView({ block: "nearest", behavior: "instant" }); return; }

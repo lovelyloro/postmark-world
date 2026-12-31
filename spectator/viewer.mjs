@@ -17497,6 +17497,8 @@ export function mountViewer(appEl) {
     if (!offMapIds.has(id) || byId.has(id)) return null;
     const look = markCloseLook(id), row = townById?.get(id), now = recordFromLook(id, look);
     if (!row || !now) return row ?? now;
+    // gone since the last settlement: it has no place any more, the office's note says why, and somebody may still have it
+    if (look?.standing === false) return { ...row, at: undefined, held_by: look.held_by, body: String(look.note ?? "").trim() || row.body };
     return look ? { ...row, at: undefined, held_by: undefined, owned_by: undefined, ...now, kind: look.kind ?? row.kind, household: row.household } : row;
   }
   function bubbleBack() {
@@ -19045,7 +19047,7 @@ export function mountViewer(appEl) {
   const searchUnread = () => (!onResidentPath() || townWorld ? ""
     : `${townHousesPending ? "The rest of the town is still loading" : "The rest of the town couldn't be read just now"}. Only your own marks and what's in sight were searched.`);
   const searchEmptyNote = () => ["Nothing by that name.", searchUnread()].filter(Boolean).join(" ");
-  const searchListNote = (shown, found) => [found > shown ? `${shown} of ${found} shown. Type more of the name.` : "", searchUnread()].filter(Boolean).join(" ");
+  const searchListNote = (shown, found) => [found > shown ? `Showing ${shown} of ${found} matches. Type more of the name.` : "", searchUnread()].filter(Boolean).join(" ");
   let searchFrame = 0;
   const searchPill = () => createSearchPill({
     input: $(root, ".wv-search-input"), box: $(root, ".wv-search-results"),

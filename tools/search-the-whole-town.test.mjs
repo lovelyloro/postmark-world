@@ -15,6 +15,7 @@
 //   · § actOnSearchHit: don't let the mark in as one off the map           → A PLACE OUT OF SIGHT
 //   · § offMapRecord: the close look alone                                 → A PLACE OUT OF SIGHT
 //   · § offMapRecord: the town's row alone                                 → A THING SOMEBODY HAS SINCE PICKED UP
+//   · § offMapRecord: a mark that no longer stands, as any other          → A PLACE TAKEN DOWN
 //   · § renderOneMarkHighlight: the read's marks alone                   → A PLACE OUT OF SIGHT
 //   · § searchResultsHTML: the note after the rows                       → A PLACE OUT OF SIGHT
 //   · § searchListNote: say nothing over a list                           → A PLACE OUT OF SIGHT, WHILE THE TOWN LOADS
@@ -45,9 +46,9 @@ const HERE = { x: 20, y: 40 };
 // far, near, and one a step from the middle of the town's map, whichever way the page opens it
 const PORCHES = [["ann", 1600, 3900], ["bea", 220, 40], ["cal", 880, 1400], ["dov", -430, 4860], ["eve", 940, 5630], ["fay", 2700, 3800], ["gil", -900, 2600]].map(([by, x, y]) => mark(by, "the-porch", x, y));
 const BOWLS = Array.from({ length: 32 }, (_, i) => mark(`bowler-${String(i).padStart(2, "0")}`, "porch-bowl", 30 + i, 40, { kind: "thing", extent: { w: 1, h: 1 } }));
-const LAMP = mark("hal", "quay-lamp", 25, 45), CAKE = mark("ida", "the-unlit-cake", 1200, 900), CUP = mark("jon", "tin-cup", -700, 700, { kind: "thing", extent: { w: 1, h: 1 } });
+const LAMP = mark("hal", "quay-lamp", 25, 45), CAKE = mark("ida", "the-unlit-cake", 1200, 900), CUP = mark("jon", "tin-cup", -700, 700, { kind: "thing", extent: { w: 1, h: 1 } }), SHED = mark("lou", "old-shed", -800, 500), KEY = mark("mia", "brass-key", -600, 400, { kind: "thing", extent: { w: 1, h: 1 } });
 const REGIONS = townRegionMarks(SERVED.marks), FRAME = SERVED.marks.filter((m) => m.id === "the-town/let-there-be-light");
-const TOWN = { ...SERVED, marks: [...FRAME, ...REGIONS.filter((m) => !FRAME.includes(m)), ...PORCHES, ...BOWLS, LAMP, CAKE, CUP], parcels: [], households: {}, vague: [], rivalries: [], portfolios: {}, determined: { "ida/the-unlit-cake::name": "The Lit Cake" } };
+const TOWN = { ...SERVED, marks: [...FRAME, ...REGIONS.filter((m) => !FRAME.includes(m)), ...PORCHES, ...BOWLS, LAMP, CAKE, CUP, SHED, KEY], parcels: [], households: {}, vague: [], rivalries: [], portfolios: {}, determined: { "ida/the-unlit-cake::name": "The Lit Cake" } };
 const READ = { handle: "hal", standpoint: { ...HERE, name: "the quay" }, within: [], nearby: [], records: Object.fromEntries([...REGIONS, LAMP].map((m) => [m.id, m])), telling: "The air is clear.", present: { residents: [] } };
 
 const listen = (handler) => new Promise((ok) => { const s = createHttp(handler); s.listen(0, "127.0.0.1", () => { CLEANUP.push(() => s.close()); ok(s.address().port); }); });
@@ -70,6 +71,8 @@ before(async () => {
     if (u.pathname === "/world/walkers") return send({ at: 187.5, walkers: [{ handle: "hal", ...HERE, standing: true }], standing: [] });
     if (u.pathname === "/world/apex" && !u.searchParams.get("mark")) return send(READ);
     if (u.pathname === "/world/apex" && u.searchParams.get("mark") === CUP.id) return send({ focus: { id: CUP.id, kind: "thing", household: "jon", weight: 0, body: CUP.body, held_by: "kit" } });
+    if (u.pathname === "/world/apex" && u.searchParams.get("mark") === SHED.id) return send({ focus: { mark: SHED.id, standing: false, receipt: { status: "withdrawn" }, note: "Lou took the old shed down." } });
+    if (u.pathname === "/world/apex" && u.searchParams.get("mark") === KEY.id) return send({ focus: { mark: KEY.id, standing: false, held_by: "kit", left_the_world: true, note: "it is in kit's hands, and it stands nowhere: it has left the World." } });
     send({ error: "bounce", defect: "no such door in the rig" }, 404);
   });
   const atlas = await listen((req, res) => { if (!req.url.startsWith("/atlas/")) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": "text/html" });
@@ -122,7 +125,7 @@ test("A PLACE OUT OF SIGHT is found by a resident, nearest first; choosing it ta
   const got = await search(page, "porch");
   assert.deepEqual(got.hits.slice(0, 7).map((h) => h.id), nearest(HERE), "the seven, from where the resident stands");
   assert.deepEqual(got.hits[0], { id: "bea/the-porch", name: "The Porch", sub: "bea · 200 m · east" });
-  assert.equal(got.note, "8 of 39 shown. Type more of the name.");
+  assert.equal(got.note, "Showing 8 of 39 matches. Type more of the name.");
   const seen = await page.evaluate(() => { const n = document.querySelector(".wv-search-none").getBoundingClientRect(), b = document.querySelector(".wv-search-results").getBoundingClientRect(); return n.top >= b.top && n.bottom <= b.bottom; });
   assert.ok(seen, "and that line is in sight without scrolling the list");
   const before = { records: records.length, asked: asked.length };
@@ -161,6 +164,20 @@ test("A THING SOMEBODY HAS SINCE PICKED UP is in their hands, whatever the last 
   await page.close();
 });
 
+test("A PLACE TAKEN DOWN since the last settlement says so, and no outline stands where it was", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  const { page } = await open();
+  // the office's two answers for a mark that stands nowhere: taken down, and gone from the World in somebody's hands
+  for (const [name, ...says] of [["old shed", "Lou took the old shed down."], ["brass key", "it has left the World.", "in kit's hands"]]) {
+    await search(page, name);
+    await page.click(".wv-search-hit");
+    await page.waitForFunction((all) => { const t = document.querySelector(".wv-homecol:not([hidden])")?.textContent ?? ""; return all.every((x) => t.includes(x)); }, says, { timeout: 10_000 });
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.querySelector("#wv-hl-layer").innerHTML), "", name);
+  }
+  await page.close();
+});
+
 test("A SPECTATOR gets the same order, from the middle of the map", async (t) => {
   if (!chromium) return t.skip(SKIP);
   const { page } = await open({ resident: false });
@@ -187,7 +204,7 @@ test("WHILE THE TOWN LOADS, or when it can't be read, every list says what was s
   assert.deepEqual(await search(slow.page, "porch"), { hits: [], note: `Nothing by that name. ${LOADING}` });
   letGo();
   await slow.page.waitForFunction(() => document.querySelectorAll(".wv-search-hit").length === 8, null, { timeout: 20_000 });
-  assert.equal((await list(slow.page)).note, "8 of 39 shown. Type more of the name.");
+  assert.equal((await list(slow.page)).note, "Showing 8 of 39 matches. Type more of the name.");
   await slow.page.close();
 
   const down = await open({ record: (route) => route.fulfill({ status: 503, body: "" }) });

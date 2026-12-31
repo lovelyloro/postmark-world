@@ -2896,8 +2896,8 @@ the amendments that document enumerates. The law, compressed:
   minted holo by dollar share.
 - **Holo** (né hollow — the holographic stamp) is **fresh mint to a giver,
   liquid like any stamp** — the word names its source and its ink, never a
-  restriction — counted inside minted and liquid and in the gauge
-  (`holo-held`, `backing-gauge` — both derived, never stored). Capped by
+  restriction — counted inside minted and liquid
+  (`holo-held` — derived, never stored). Capped by
   `the-rho-cap`: holo ≤ rho × the household's mint from **every** source, holo
   included; DARKO sets rho in the band [0, 0.5], and its ceiling, which is
   constitutional and doubles as the genesis floor.

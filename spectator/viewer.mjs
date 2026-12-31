@@ -3410,6 +3410,7 @@ export function searchTheTown({ query, marks = [], people = [], limit = 8, from 
 // EVERY ANSWER, RANKED, AND ONLY THE ONES SHOWN WRITTEN OUT. One letter answers with thousands of a town's names, at every key:
 // a distance and a direction for each, and a plain localeCompare, took a third of a second on a slow machine (POS-2110).
 const byLabel = new Intl.Collator().compare;
+const bareOf = (name) => name.replace(/^the\s+/, "");
 function searchRowOf({ m, p, rank }, from) {
   if (p) return { kind: "person", handle: p.handle, label: p.name || p.handle, sub: p.handle, at: p.at ?? null, rank };
   const sub = m.whose ? [m.whose, m.placed && from ? formatRelativePosition(from, m.at) : ""].filter(Boolean).join(" · ") : m.id;
@@ -3419,9 +3420,9 @@ function rankTheTown({ query, marks, people, from }) {
   const q = String(query ?? "").trim().toLowerCase();
   if (!q) return [];
   const rank = (id, name) => {
-    const i = String(id ?? "").toLowerCase(), n = String(name ?? "").toLowerCase(), bare = n.replace(/^the\s+/, "");
+    const i = String(id ?? "").toLowerCase(), n = String(name ?? "").toLowerCase(), bare = bareOf(n);
     if (i === q) return 0;
-    if (n === q || bare === q) return 1;
+    if (n === q || bare === bareOf(q)) return 1;   // either way round: "the porch" is a place called Porch, too
     if (n.startsWith(q) || bare.startsWith(q)) return 2;
     if (i.startsWith(q)) return 3;
     if (n.includes(q)) return 4;
@@ -9660,7 +9661,8 @@ export function mountViewer(appEl) {
     if (townHouses || townHousesPending) return townHousesPending;
     townHousesPending = fetchWorldState(recordSources("/WORLD/world-state.json").map((source) => source.url), { credentials: "same-origin" })
       .then(({ json }) => {
-        townWorld = sightOf({ marks: json?.marks ?? [], parcels: json?.parcels ?? [], households: json?.households ?? {} });
+        // nobody's in particular: a dungeon the reader stands in now would stay in it after they have left (POS-2110)
+        townWorld = sightOf({ marks: json?.marks ?? [], parcels: json?.parcels ?? [], households: json?.households ?? {} }, null);
         townHouses = townHouseMarks(townWorld.marks, townWorld);
         // the same record townHouseMarks just read is kept whole: the resident
         // path's index is the read's nearby entries plus these houses, and homes
@@ -9855,9 +9857,8 @@ export function mountViewer(appEl) {
   // function the office's reads call, asked of the enter ledger at the page's
   // clock. The Spectator has entered nothing, so every dungeon draws as its own
   // mark alone. There is no second implementation here, on purpose.
-  const sightOf = (w) => standpointSight(w, {
-    occupancy: viewerOccupancyAt(enterExitLedger.acts, occupancyClock()),
-    handle: isSpectating() ? null : (state.handle || null),
+  const sightOf = (w, handle = isSpectating() ? null : (state.handle || null)) => standpointSight(w, {
+    occupancy: viewerOccupancyAt(enterExitLedger.acts, occupancyClock()), handle,
   });
 
   function applyWorldLayer() {

@@ -20,6 +20,8 @@
 //   · § searchResultsHTML: the note after the rows                       → A PLACE OUT OF SIGHT
 //   · § searchListNote: say nothing over a list                           → A PLACE OUT OF SIGHT, WHILE THE TOWN LOADS
 //   · § loadTownHouses: don't search again when it lands                   → WHILE THE TOWN LOADS
+//   · § loadTownHouses: the resident's own sight of the record              → A DUNGEON'S OWN MARKS
+//   · § rankTheTown: keep the "the" that was typed                          → THE ORDER
 //   · § markName: without the town's given names                           → A GIVEN NAME
 //
 //   node --test tools/search-the-whole-town.test.mjs
@@ -47,13 +49,15 @@ const HERE = { x: 20, y: 40 };
 const PORCHES = [["ann", 1600, 3900], ["bea", 220, 40], ["cal", 880, 1400], ["dov", -430, 4860], ["eve", 940, 5630], ["fay", 2700, 3800], ["gil", -900, 2600]].map(([by, x, y]) => mark(by, "the-porch", x, y));
 const BOWLS = Array.from({ length: 32 }, (_, i) => mark(`bowler-${String(i).padStart(2, "0")}`, "porch-bowl", 30 + i, 40, { kind: "thing", extent: { w: 1, h: 1 } }));
 const LAMP = mark("hal", "quay-lamp", 25, 45), CAKE = mark("ida", "the-unlit-cake", 1200, 900), CUP = mark("jon", "tin-cup", -700, 700, { kind: "thing", extent: { w: 1, h: 1 } }), SHED = mark("lou", "old-shed", -800, 500), KEY = mark("mia", "brass-key", -600, 400, { kind: "thing", extent: { w: 1, h: 1 } });
+// a dungeon, and a lamp in it that nobody outside is shown
+const WELL = mark("ned", "deep-well", 700, -700, { kind: "dungeon", extent: { w: 60, h: 60 } }), WELL_LAMP = mark("ned", "lamp-below", 700, -700, { extent: { w: 2, h: 2 } });
 const REGIONS = townRegionMarks(SERVED.marks), FRAME = SERVED.marks.filter((m) => m.id === "the-town/let-there-be-light");
-const TOWN = { ...SERVED, marks: [...FRAME, ...REGIONS.filter((m) => !FRAME.includes(m)), ...PORCHES, ...BOWLS, LAMP, CAKE, CUP, SHED, KEY], parcels: [], households: {}, vague: [], rivalries: [], portfolios: {}, determined: { "ida/the-unlit-cake::name": "The Lit Cake" } };
+const TOWN = { ...SERVED, marks: [...FRAME, ...REGIONS.filter((m) => !FRAME.includes(m)), ...PORCHES, ...BOWLS, LAMP, CAKE, CUP, SHED, KEY, WELL, WELL_LAMP], parcels: [], households: {}, vague: [], rivalries: [], portfolios: {}, determined: { "ida/the-unlit-cake::name": "The Lit Cake" } };
 const READ = { handle: "hal", standpoint: { ...HERE, name: "the quay" }, within: [], nearby: [], records: Object.fromEntries([...REGIONS, LAMP].map((m) => [m.id, m])), telling: "The air is clear.", present: { residents: [] } };
 
 const listen = (handler) => new Promise((ok) => { const s = createHttp(handler); s.listen(0, "127.0.0.1", () => { CLEANUP.push(() => s.close()); ok(s.address().port); }); });
 const freePort = () => new Promise((ok, no) => { const s = createServer(); s.on("error", no); s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
-let chromium = null, browser = null, port = 0, office = 0, asked = [];
+let chromium = null, browser = null, port = 0, office = 0, asked = [], ledger = null;
 before(async () => {
   try { chromium = (await import("playwright")).chromium; } catch { return; }
   const dir = mkdtempSync(join(tmpdir(), "whole-town-"));
@@ -68,6 +72,7 @@ before(async () => {
     asked.push(u.pathname + u.search);
     if (u.pathname === "/ops/whoami") return send({ principal: "rig", handles: ["hal"] });
     if (u.pathname === "/world/my-marks") return send({ drafts: [], docket: [], published: [], backed: [], counts: { drafts: 0, docket: 0, published: 0, backed: 0 }, complete: true });
+    if (u.pathname === "/world/enter-exit-ledger" && ledger) return send({ ledger });
     if (u.pathname === "/world/walkers") return send({ at: 187.5, walkers: [{ handle: "hal", ...HERE, standing: true }], standing: [] });
     if (u.pathname === "/world/apex" && !u.searchParams.get("mark")) return send(READ);
     if (u.pathname === "/world/apex" && u.searchParams.get("mark") === CUP.id) return send({ focus: { id: CUP.id, kind: "thing", household: "jon", weight: 0, body: CUP.body, held_by: "kit" } });
@@ -114,6 +119,7 @@ test("THE ORDER: a leading \"the\" is no part of a name, equally good answers st
   assert.equal(got[0].sub, "bea · 200 m · east");
   assert.equal(got.at(-1).sub, "zed", "no place, no distance");
   assert.deepEqual(searchTheTown({ query: "the porch", marks, from: HERE, limit: 99 }).map((r) => r.id), [...nearest(HERE), "zed/the-porch"], "typed whole, the same, and no bowl");
+  assert.deepEqual(searchTheTown({ query: "The Porch", marks: [...marks, { id: "yan/porch", name: "Porch", placed: true, whose: "yan", at: HERE }], from: HERE }).map((r) => r.id), ["yan/porch", ...nearest(HERE)], "and it finds a place called only Porch");
   assert.equal(searchTheTown({ query: "porch b", marks, from: HERE })[0].id, "bowler-00/porch-bowl", "a name begun is still a better answer than none");
   assert.deepEqual(searchTheTown({ query: "porch", marks }).map((r) => r.id).slice(0, 3), ["ann/the-porch", "bea/the-porch", "cal/the-porch"], "with nowhere to look from, as they came");
   assert.equal(searchTheTown({ query: "porch", marks: [{ id: "ann/the-porch", name: "The Porch" }] })[0].sub, "ann/the-porch", "a page that doesn't say whose keeps the id");
@@ -142,6 +148,19 @@ test("A PLACE OUT OF SIGHT is found by a resident, nearest first; choosing it ta
   assert.ok(since.length >= 1 && since.every((p) => p.includes("mark=cal%2Fthe-porch")), `the one mark is asked for, and nothing wider: ${JSON.stringify(since)}`);
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test("A DUNGEON'S OWN MARKS are not in the town's list, even when its record lands while the resident stands in there", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  ledger = "# crossings\n\n- 2026-12-29T10:00:00.000Z · hal · enters ned/deep-well · at 400.0000 · word neutral\n";
+  try {
+    // the town's record waits until the page knows that hal is inside
+    const { page } = await open({ record: async (route) => { while (!asked.some((p) => p.includes("enter-exit-ledger"))) await new Promise((ok) => setTimeout(ok, 50)); await new Promise((ok) => setTimeout(ok, 600)); await route.continue(); } });
+    await page.fill(".wv-search-input", "deep well");
+    await page.waitForFunction(() => document.querySelector('.wv-search-hit[data-hit="ned/deep-well"]'), null, { timeout: 20_000 });
+    assert.deepEqual((await search(page, "lamp below")).hits, []);
+    await page.close();
+  } finally { ledger = null; }
 });
 
 test("A GIVEN NAME is found by a resident too, and its column says it", async (t) => {

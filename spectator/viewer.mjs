@@ -35,7 +35,7 @@ import { crossingsOnSegment, waterFeatures, seaFeature } from "../tools/water.mj
 // the town's own roster of regions, stated once in the record's own view: a water
 // mark carries a ring too, and the sea is not a region anyone is filed under
 import { REGION_SLUGS } from "../tools/region-outsiders.mjs";
-import { parseEnterExitLedger, occupancyAt, occupantsOf, withinOf, isMark, isEntity, entryLawOf, edgeArticle, endsInStop } from "../tools/enter-exit.mjs";
+import { parseEnterExitLedger, occupancyAt, occupantsOf, withinOf, isMark, isEntity, entryLawOf, edgeArticle, endsInStop, stampAt } from "../tools/enter-exit.mjs";
 import { deslugMarkId, resolveMarkName } from "../tools/mark-name.mjs";
 // WHERE A RECORD MAY BE READ FROM — one decision, in one place, with the
 // guardrail it answers to quoted in its header ("tags only, never main tip").
@@ -4716,6 +4716,9 @@ export function placedArtSVG({ at, extent, minSize = 0, href, label = "", id = "
   const url = safeAvatarUrl(href);
   if (![x, y].every(Number.isFinite) || !url) return "";
   const clip = `wv-art-clip-${String(id).replace(/[^a-z0-9-]/gi, "")}`;
+  // A PICTURE THAT IS A DOOR IS SAID ONCE, BY ITS BUTTON (lovelyloro, 2026-12-27): role="img" makes everything inside it part of one
+  // picture (ARIA: its children are presentational), so a button in there is one a screen reader may never offer, or offers after the same name.
+  const says = clickable ? "" : ` role="img" aria-label="${esc(String(label ?? ""))}"`;
   const hit = (shape) => (clickable
     ? shape.replace("/>", ` class="wv-far-art-hit" data-id="${esc(id)}" role="button" tabindex="0"`
       + ` aria-label="${esc(String(label ?? ""))}"/>`)
@@ -4748,7 +4751,7 @@ export function placedArtSVG({ at, extent, minSize = 0, href, label = "", id = "
     if (!(rw > 0 && rh > 0)) return "";
     const points = pts.map((p) => `${Number(p.x).toFixed(1)},${Number(p.y).toFixed(1)}`).join(" ");
     const rbox = `x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}"`;
-    return `<g class="wv-far-art wv-far-art-ringed" role="img" aria-label="${esc(String(label ?? ""))}">`
+    return `<g class="wv-far-art wv-far-art-ringed"${says}>`
       + `<clipPath id="${clip}"><polygon points="${points}"/></clipPath>`
       + `<image href="${url}" ${rbox} preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`
       + `<polygon points="${points}" class="wv-far-art-ring"/>`
@@ -4765,7 +4768,7 @@ export function placedArtSVG({ at, extent, minSize = 0, href, label = "", id = "
   if (!(w > 0 && h > 0)) return "";
   const box = `x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}"`;
   const rx = Math.min(w, h) * 0.02;
-  return `<g class="wv-far-art" role="img" aria-label="${esc(String(label ?? ""))}">`
+  return `<g class="wv-far-art"${says}>`
     + `<clipPath id="${clip}"><rect ${box} rx="${rx}"/></clipPath>`
     + `<image href="${url}" ${box}`
     + ` preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`
@@ -7917,8 +7920,13 @@ ${PIP_CSS}
    amber, thin and low, rather than a rectangle drawn around the same place */
 .wv-far-art-ring { fill:none; stroke:var(--amber); stroke-width:1.2; opacity:.45;
   stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
-.wv-far-art-hit:focus-visible { outline:2px solid var(--amber); outline-offset:2px; }
+/* the keyboard's ring is the place's own shape, amber between two dark lines, so it is seen on the pale ground and the dark one; an outline
+   here was a box in the map's units, thinner the further out the map was (lovelyloro, 2026-12-27) */
+.wv-far-art-hit:focus-visible { outline:none; stroke:var(--amber); stroke-width:4; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.wv-far-art:has(> .wv-far-art-hit:focus-visible) > :is(.wv-far-art-ring, .wv-far-art-frame) { stroke:var(--night); stroke-width:10; opacity:1; }
 .wv-far-art-frame { fill:none; stroke:var(--amber); stroke-width:1.5; opacity:.7; vector-effect:non-scaling-stroke; }
+.wv-art-fade:has(.wv-far-art-hit:focus-visible) { opacity:1; }
+.wv-art-fade:has(.wv-far-art-hit:focus-visible) image { opacity:var(--art); }
 .wv-walk-leg { stroke:#e0507a; stroke-width:2; stroke-dasharray:5 4; opacity:.75; vector-effect:non-scaling-stroke; }
 .wv-walk-dest { fill:none; stroke:#e0507a; stroke-width:2; vector-effect:non-scaling-stroke; }
 /* A WALK IS GREEN (Keemin, 2026-08-04) — the colour a resident and a home already
@@ -9302,6 +9310,92 @@ export function readsAcrossThresholds(keys, before, now) {
   return [...(keys ?? [])].filter((k) => { const h = String(k).split("|")[0].split("#").pop(); return !same(before(h), now(h)); });
 }
 
+// ───────── YOUR OWN CROSSING, DRAWN FROM ITS ANSWER (POS-1812)
+//
+// Darko, 2026-12-23: "step outside and inside is REALLY spotty from a UI pov. like it either hangs on what looks like a call, or when it
+// goes through the page doesn't properly update until you hard refresh." The page used to learn its own crossing only by reading the
+// enter-exit ledger again, and the front door keeps that read for 60 seconds and serves the kept copy while it fetches a new one. So for
+// up to a minute the page was told the reader was still where they had just left, drew that, and a second press was refused.
+//
+// The office has already said where the crossing left you: its answer's `within` is the chain the record now holds for you
+// (`occupancyAt` over the acts it just wrote, src/crossing-exec.mjs). So, as a walk is drawn from what it declared (`ownWalkDeclared`),
+// a crossing is drawn from what it answered: the page holds your own acts, each the step from your chain before it to the answer's
+// `within`, beside the ledger it last read, and every reader of the crossings folds the two.
+//
+// AND THE READ AFTER YOUR ACT MISSES THE KEPT COPY (§ perActAddress). The front door keys its copy on the whole address, query and all
+// (`proxy_cache_key "$host$uri$is_args$args|…"` in the office's deploy/nginx-api.conf), so that one read asks an address no copy is
+// kept under and reaches the office, which derives the ledger from the record at every call (src/enter-exit-ledger.mjs, the passage
+// mark read each time); the record has your act before the office answers it. So that read, asked AFTER the answer, holds every
+// answer acknowledged before it was asked, whatever else it holds: those answers are let go when it lands, and the record wins, your
+// act and anyone's later moves alike (§ heldOwnCrossings). No other read lets an answer go (the crossings tick still asks the kept
+// copy): a read that merely holds rows of yours cannot say whether your act is among them. An older read never lands over a newer one
+// (§ olderRead). Other readers' crossings are the ledger's alone. Nothing is held past OWN_CROSSING_HOLD_MS.
+
+/** How long the page holds an answered crossing when the read after it never lands (an office that could not be reached, a fallback
+ *  to the staged file): the front door's 60 s copy, the one stale answer it serves while it fetches again, and the 30 s crossings tick,
+ *  with room to spare. Past it the record is believed as read. */
+export const OWN_CROSSING_HOLD_MS = 180_000;
+
+/** THE ADDRESS OF THE READ AFTER AN ACT: the ledger's own office route with `after=<token>`, a token no earlier read has used, so the
+ *  front door, which keys its kept copy on the whole address, has none for it and asks the office. The office's route reads its path
+ *  only (src/server.mjs), so the query changes nothing it answers. Pure. */
+export function perActAddress(url, token) {
+  const u = String(url ?? "");
+  return `${u}${u.includes("?") ? "&" : "?"}after=${encodeURIComponent(String(token))}`;
+}
+
+const sameChain = (a, b) => (a ?? []).join("\n") === (b ?? []).join("\n");
+/** A handle's chain as the acts hold it, root first, read to the end of the record. Pure. */
+export function chainOf(acts, handle) {
+  return [...(occupancyAt(acts ?? [], Infinity).get(handle) ?? [])];
+}
+
+/** The acts that take `handle` from its chain in `acts` to the office's answered `within`: an exit at the first mark the two part at
+ *  (which leaves it and everything inside it), then an enter for each mark of `within` past that point. Stamped at the page's clock when
+ *  the answer came, `at` (stampAt's floor, as every writer stamps), and marked `own`. `[]` when the chains already agree. Pure. */
+export function ownCrossingActs(acts, { handle, within, at, iso = new Date().toISOString() }) {
+  if (!handle || !Array.isArray(within) || !Number.isFinite(Number(at))) return [];
+  const before = chainOf(acts, handle);
+  const want = within.map(String);
+  if (sameChain(before, want)) return [];
+  let k = 0;
+  while (k < before.length && k < want.length && before[k] === want[k]) k += 1;
+  const stamp = stampAt(at);
+  const row = (act, mark) => ({ iso, handle, act, mark, at: stamp, word: act === "enters" ? "neutral" : null, line: null, own: true });
+  return [...(k < before.length ? [row("exits", before[k])] : []), ...want.slice(k).map((mark) => row("enters", mark))];
+}
+
+/** The page's own answered crossings after a read of the ledger. `own` is `{ handle, pending: [{ press, within, acts, atMs }] }`, each
+ *  answer numbered in the order the office acknowledged it. `covers` is the number of the last answer acknowledged before the read was
+ *  ASKED, when the read reached the office past the kept copy (§ perActAddress); 0 for any other read. The answers it covers are in it
+ *  (the record had them before the office answered them), so they are let go and the read stands as the record, your later moves and
+ *  anyone else's included; the later answers are kept, drawn after it. A read that covers nothing lets nothing go, whatever rows of
+ *  yours it holds: rows written before your act and rows written after it read alike, and only when the read was asked tells them apart.
+ *  Nothing is kept for another reader, or past OWN_CROSSING_HOLD_MS. `null` for none. Pure. */
+export function heldOwnCrossings(own, { handle, nowMs = Date.now(), covers = 0 } = {}) {
+  if (!own?.pending?.length || own.handle !== handle) return null;
+  if (own.pending.some((p) => !(nowMs - p.atMs <= OWN_CROSSING_HOLD_MS))) return null;
+  const later = own.pending.filter((p) => p.press > covers);
+  if (later.length === own.pending.length) return own;
+  return later.length ? { handle, pending: later } : null;
+}
+
+/** WHETHER A READ OF THE LEDGER IS OLDER THAN THE ONE THE PAGE HOLDS (the 30 s tick's read and the read after your act can overlap,
+ *  and the older answer can arrive last). The ledger only grows, so a read whose acts are a strict prefix of the held read's is older,
+ *  and is not landed over it; a read that differs any other way is the record's, and lands. Pure. */
+export function olderRead(held, next) {
+  const a = held ?? [], b = next ?? [];
+  if (b.length >= a.length) return false;
+  for (let i = 0; i < b.length; i += 1) if ((a[i]?.line ?? null) !== (b[i]?.line ?? null)) return false;
+  return true;
+}
+
+/** The crossings every reader folds: the ledger as read, then the page's own held answered acts after it. Pure. */
+export function effectiveCrossings(readActs, own) {
+  const acts = Array.isArray(readActs) ? readActs : [];
+  return own?.pending?.length ? [...acts, ...own.pending.flatMap((p) => p.acts)] : acts;
+}
+
 /** COPY THE WORLD READ (play row 67, Darko 18:55: a chat-only agent "can't" make
  *  the follow-up calls the old text suggested, so "much better … is being able to
  *  copy the world read"; 19:06: "good"). What the button copies, as text:
@@ -9774,6 +9868,15 @@ export function mountViewer(appEl) {
   // the RECORD; the rooms are recomputed at whatever clock is asked for.
   let enterExitLedger = { acts: [], unrecognized: 0 };
   let enterExitEpoch = 0;    // bumped when the ledger lands; a pane built before it is stale
+  // POS-1812: `enterExitLedger.acts` is what every reader folds, the ledger AS READ (`enterExitRead`) and then the page's own answered
+  // crossings a read has not caught up with yet (`ownCrossings`, § heldOwnCrossings). The record stays the record: only its reader's
+  // own just-answered steps are held beside it, and only until the read asked after them lands.
+  let enterExitRead = { acts: [], unrecognized: 0 };
+  let ownCrossings = null;
+  let answeredPress = 0;     // the number of the last answer drawn (§ ownCrossingAnswered); a read asked after it covers it
+  // the reads after acts each ask an address no earlier read of this page has asked (§ perActAddress)
+  const perActNonce = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  let perActReads = 0;
   // HOW OFTEN THE WALK LAYER'S WORK IS DONE (#2912). Counters, not behaviour:
   // the page tests read them through the dev handle to prove a wheel tick with
   // no data change does none of this work, and a walkers answer does it once.
@@ -11022,14 +11125,20 @@ export function mountViewer(appEl) {
       }
       // a passage sets you down somewhere: that is an event, drawn in this frame (row 69)
       if (answer.landed) ownStopAt(state.handle, answer.landed);
-      // CROSSED. The ledger is the answer, so go and read it rather than
-      // assuming — and then the interior takes over on its own, off insideOf,
-      // because that path already exists and is the one the record drives.
+      // CROSSED. The office's answer says where the record now holds you
+      // (`within`), so the page draws that at once (POS-1812, § ownCrossingAnswered)
+      // and the interior takes over on its own, off insideOf, because that path
+      // already exists and is the one the record drives. The read of the ledger
+      // that follows asks past the front door's kept copy (§ perActAddress) and
+      // brings the record, your crossing in it and anyone's after it.
       // A passage says where it set you down (row 68 (b)): the body goes there
       // in the same render that mounts the room, never a poll later.
       if (answer.landed?.recorded) { walkState.walkers = placeLanded(walkState.walkers, state.handle, answer.landed); walkState.selfLive = null; }
-      await loadEnterExitLedger();
+      const press = ownCrossingAnswered(answer) ? crossingWorking("in") : 0;
+      if (press) renderCurrent();
+      await loadEnterExitLedger({ afterAct: true });
       renderCurrent();
+      crossingSettled(press);
     } catch (err) {
       if (button) { button.disabled = false; button.textContent = label ?? "enter"; }
       clearSheet();
@@ -11098,9 +11207,16 @@ export function mountViewer(appEl) {
         return;
       }
       if (answer.set_down?.recorded) { walkState.walkers = placeLanded(walkState.walkers, state.handle, answer.set_down); walkState.selfLive = null; }
-      // the ledger is the answer, so go and read it rather than assuming the act
-      // landed the way this page expected
-      await loadEnterExitLedger();
+      // the office's answer says where the record now holds you (`within`), so the
+      // page draws that at once rather than waiting on a read a front door may
+      // answer from its kept copy (POS-1812, § ownCrossingAnswered); the read that
+      // follows asks past that copy (§ perActAddress) and brings the record
+      const rim = rimPointOf(room, originFor(state.handle));
+      const frameRim = () => mapCtx?.setView?.(mapCtx.frameOn(rim, { keepZoom: true }), true);
+      const drawn = ownCrossingAnswered(answer);
+      const press = drawn ? crossingWorking("out") : 0;
+      if (drawn) { renderCurrent(); frameRim(); }
+      await loadEnterExitLedger({ afterAct: true });
       renderCurrent();
       // AND THE VIEW COMES OUT TO THE RIM — the VIEW, not the resident.
       //
@@ -11132,8 +11248,11 @@ export function mountViewer(appEl) {
       // THE HALF THIS DOES NOT DECIDE: whether "step outside" should leave the
       // whole stack rather than one mark. That is what the record means by a
       // crossing, and it is the founder's call, not the camera's.
-      const rim = rimPointOf(room, originFor(state.handle));
-      mapCtx?.setView?.(mapCtx.frameOn(rim, { keepZoom: true }), true);
+      // Framed ONCE: at the answer's own render above when it drew the exit, else
+      // here, after the read (an office whose answer names no `within`), so a
+      // reader who pans while the read runs is not pulled back.
+      if (!drawn) frameRim();
+      crossingSettled(press);
     } catch (err) {
       if (button) { button.disabled = false; button.textContent = label ?? "↤ step outside"; }
       // said beside the button that was pressed — the room card's exit row since
@@ -11515,6 +11634,25 @@ export function mountViewer(appEl) {
       draft: isDraft(full),
     });
   };
+  // GOING A STEP IN AND COMING BACK KEEP THE KEYBOARD (lovelyloro, 2026-12-27). Each step writes the expansion whole, so the button that was
+  // pressed leaves the page and a keyboard fell to the top of it. In: the keyboard goes to "back". Back: to the name it went in by. While
+  // the office is asked, it waits on the card's own name. Only the keyboard's own focus (:focus-visible) is moved.
+  function keepCardKeyboard(card, from = null) {
+    const a = document.activeElement;
+    card._keyboard = card.querySelector(".wv-expand")?.contains(a) && a.matches(":focus-visible") ? { from, on: null } : null;
+  }
+  function placeCardKeyboard(card, { waiting = false } = {}) {
+    const kept = card._keyboard;
+    if (!kept) return;
+    const a = document.activeElement;
+    if (kept.on && a !== kept.on) { card._keyboard = null; return; }   // the reader has gone elsewhere meanwhile
+    const name = [...card.querySelectorAll(".cname .wv-pick")].find((b) => !b.closest(".wv-expand")) ?? null;
+    const into = waiting ? null : card.querySelector(".wv-expand .wv-back")
+      ?? (kept.from ? card.querySelector(`.wv-expand .wv-rnode[data-id="${CSS.escape(kept.from)}"] .wv-pick`) : null);
+    const to = into ?? name;
+    to?.focus({ preventScroll: !into });
+    if (waiting) kept.on = to; else card._keyboard = null;
+  }
   function renderExpansion(card) {
     const stack = card._stack ?? [];
     let box = card.querySelector(".wv-expand");
@@ -11552,12 +11690,14 @@ export function mountViewer(appEl) {
         loadInvestigate(id).then((got) => { if (got) renderExpansion(card); });
         if (!box) { box = document.createElement("div"); box.className = "wv-expand"; card.appendChild(box); }
         box.innerHTML = `<div class="wv-quiet">looking closer…</div>`;
+        placeCardKeyboard(card, { waiting: true });
         return;
       }
     }
     if (d.error) {
       if (!box) { box = document.createElement("div"); box.className = "wv-expand"; card.appendChild(box); }
       box.innerHTML = `<div class="wv-err">${esc(d.error)}</div>`;
+      placeCardKeyboard(card);
       return;
     }
     const drilled = stack.length > 1;
@@ -11567,7 +11707,7 @@ export function mountViewer(appEl) {
     const target = byId.get(d.id) ?? d;
     const targetIdentity = markName(target);
     const html = `
-      ${drilled ? `<div class="wv-crumbs"><span class="wv-back" role="button" tabindex="0">◂ back</span><b class="wv-crumb-name${targetIdentity.determined ? " is-determined" : ""}">${esc(targetIdentity.name)}</b>${tierChip(tierOf(target))}</div>
+      ${drilled ? `<div class="wv-crumbs"><button type="button" class="wv-back wv-pick">◂ back</button><b class="wv-crumb-name${targetIdentity.determined ? " is-determined" : ""}">${esc(targetIdentity.name)}</b>${tierChip(tierOf(target))}</div>
       <div class="cbody" style="margin-bottom:6px">${esc(d.body ?? "")}</div>
       ${markCellBylineRow(target, backingButton(d.id, d.weight ?? d.stamps))}` : ""}
       ${d.sovereign ? `<div class="cmeta" style="margin-bottom:4px"><span class="wv-chip">sovereign</span></div>` : ""}
@@ -11580,9 +11720,10 @@ export function mountViewer(appEl) {
     // rule and padding, so a reading with no relations and no unrevealed attributes
     // — which is now every reading of the frame — left a dashed line under the cell
     // and a hand's width of empty dark below it.
-    if (!html.trim()) { box?.remove(); syncMarkInteractionViews(); return; }
+    if (!html.trim()) { box?.remove(); placeCardKeyboard(card); syncMarkInteractionViews(); return; }
     if (!box) { box = document.createElement("div"); box.className = "wv-expand"; card.appendChild(box); }
     box.innerHTML = html;
+    placeCardKeyboard(card);
     syncMarkInteractionViews();
   }
   // ───────── the painting (the town's ground, drawn from the record) ─────────
@@ -11684,6 +11825,9 @@ export function mountViewer(appEl) {
       // paper live outside them and are the picture's actual job.
       for (const g of svg.querySelectorAll("g.region")) {
         for (const el of g.querySelectorAll('rect[fill="none"], svg, rect[fill="transparent"]')) el.remove();
+        // …AND THE BUTTON THE HIT RECT WAS (lovelyloro, 2026-12-27). The group still said role="button" with a Tab stop and a name, so
+        // the keyboard met every region here, where nothing answers, and again on its hung picture. The hung picture is the one door.
+        for (const name of ["role", "tabindex", "aria-label"]) g.removeAttribute(name);
       }
       // ── AND THE WASHES BECOME THE RECORD'S OWN SHAPES (Keemin, 2026-09-13:
       //    "can we actually correct the background map html's region washes to
@@ -11897,6 +12041,30 @@ export function mountViewer(appEl) {
     const placedArtLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
     placedArtLayer.setAttribute("id", "wv-placed-art-layer");
     placedArtLayer.style.pointerEvents = "none";
+    // reached by key, a place says its name as it does under a pointer, and is brought into sight; left, the name goes. Heard on the map, which
+    // is a Tab stop already: Chrome makes an svg element that listens for focus one too, so on the layer this was a stop with no name.
+    svg.addEventListener("focusin", (e) => {
+      const id = regionDoorKept ? null : regionDoorId(e.target);
+      if (!id) return;
+      regionDoorByKey = e.target.matches(":focus-visible");
+      if (regionDoorByKey) { showRegionDoor(e.target); hoverMark(id); }
+    });
+    svg.addEventListener("focusout", (e) => {
+      if (regionDoorKept || !regionDoorByKey) return;
+      if (markInteraction.getState().hoveredId === regionDoorId(e.target)) hoverMark(null);
+      regionDoorByKey = false;
+    });
+    // a pointer on a button the keyboard was on: it is the pointer's now, and no second focusin says so
+    let pointerAnswered = false;   // a pointer went down on a picture; the click that follows it is one pointerup has answered already
+    placedArtLayer.addEventListener("pointerdown", () => { regionDoorByKey = false; pointerAnswered = true; });
+    // A PRESS WITH NO POINTER: a screen reader's or voice control's "activate" is a bare click on the button (pointerType ""), and it opens the
+    // place. A pointer's own click is never a second press: a mouse's lands on the svg, which holds the pointer from pointerdown, but a
+    // FINGER'S lands here, and answering it too would close what the tap had just opened.
+    svg.addEventListener("click", (e) => {
+      const again = pointerAnswered && e.pointerType !== "", id = regionDoorId(e.target);
+      pointerAnswered = false;
+      if (id && !again) { e.stopPropagation(); pressRegionDoor(id); }
+    });
     svg.appendChild(placedArtLayer);
     // THE VEIL (POS-466): over the ground and its art, under everything the
     // record draws, so the land darkens and the pips still read
@@ -12013,7 +12181,9 @@ export function mountViewer(appEl) {
     // name are the sheet's own and are kept (read live, 2026-12-16: the town's sheet arrives as role="img", named "The ground of
     // Postmark — the sea, the water, the terrain and the regions, without the houses"); a sheet that brings none is named "The map".
     svg.setAttribute("tabindex", "0");
-    if (!svg.getAttribute("role")) svg.setAttribute("role", "img");
+    // …EXCEPT THAT IT HOLDS BUTTONS (lovelyloro, 2026-12-27): the regions' hung pictures are doors, and role="img" says there is nothing inside
+    // to reach. So the mounted sheet is a "group" under the same name. The standalone sheet keeps its own role.
+    if ((svg.getAttribute("role") ?? "img") === "img") svg.setAttribute("role", "group");
     if (!svg.getAttribute("aria-label") && !svg.getAttribute("aria-labelledby")) svg.setAttribute("aria-label", "The map");
     svg.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown ArrowLeft ArrowRight");
     boxEl.appendChild(stage);
@@ -14497,6 +14667,76 @@ export function mountViewer(appEl) {
   /** is this mark one the town's ground pass may hang from the whole record (a
    *  place), as against one that must also be in the reader's drawn set (a thing)? */
   const isPlace = (m) => placedArtSpanM(m) >= PLACE_M;
+  let regionDoorKept = false;   // true only while a redraw hands the keyboard back to the button it was on
+  let regionDoorByKey = false;  // the button in focus was reached by key, not pressed by a pointer (which focuses it too)
+  /** the region whose hung picture this element is the button of, or null */
+  const regionDoorId = (el) => (mapCtx?.placedArtLayer?.contains(el) && el.matches(".wv-far-art-hit") ? el.getAttribute("data-id") : null);
+  const regionDoorFor = (id) => mapCtx?.placedArtLayer?.querySelector(`.wv-far-art-hit[data-id="${CSS.escape(id)}"]`) ?? null;
+  // THE OPEN COLUMN NEVER HIDES WHERE THE KEYBOARD IS (WCAG 2.4.11; Truey's F1 on World #600, 2026-12-28). It stands over the map's right side.
+  // With room beside it (820 px and up, where the map's controls step left, and COLUMN_ROOM of map still showing) a place the keyboard reaches is
+  // brought into what is left. Without, it covers the map, controls and all, so it is one or the other: while the keyboard is on anything of
+  // the map's, the column stands aside, still open; when the keyboard goes back into it, it is back as it was.
+  const mapPane = () => $(root, ".wv-minimap");
+  const COLUMN_ROOM = 360;   // px: the controls' row beside an open column needs this much, and so does a place with its name
+  const columnBeside = () => (typeof matchMedia !== "function" || matchMedia("(min-width:820px)").matches)
+    && (mapPane()?.clientWidth ?? 0) - ($(root, ".wv-homecol")?.offsetWidth ?? 0) >= COLUMN_ROOM;
+  const columnAside = () => !!mapPane()?.classList.contains("is-homecol-aside");
+  function settleColumn(at) {
+    const pane = mapPane(), col = $(root, ".wv-homecol");
+    pane?.classList.toggle("is-homecol-aside", !!at && homeColumn.isOpen() && !columnBeside() && pane.contains(at) && !col.contains(at) && at.matches(":focus-visible"));
+  }
+  /** the window changed shape (a page zoomed to 200% is one) with the keyboard on the map: what was in sight may not be */
+  function resettleColumn() {
+    const at = document.activeElement, door = regionDoorByKey && !!regionDoorId(at);
+    if (door || columnAside()) settleColumn(at);
+    if (door) showRegionDoor(at);
+  }
+  let regionReadByKey = null;   // the place a key opened whose column took the keyboard: Enter on its name is not the walk's
+  /** a press with no pointer on a place: what a click does, and the reader is left where they can see they are */
+  function pressRegionDoor(id) {
+    // a bare click need not have brought the focus with it, and the place is what closing the column comes back to. At every width: whether
+    // the column will cover the map cannot be asked before it is open and has one.
+    if (regionDoorId(document.activeElement) !== id) regionDoorFor(id)?.focus({ preventScroll: true });
+    if (!selectMark(id) || !homeColumn.isOpen()) return;
+    if (!columnBeside()) { if (homeColumn.takeFocus()) regionReadByKey = id; return; }
+    const el = regionDoorFor(id);
+    if (el && el === document.activeElement) showRegionDoor(el);
+  }
+  /** the part of the map that can be seen: the pane, less the column where it stands beside it and the Filters panel while it is open. What a
+   *  panel leaves is cut on the side that keeps the most map (the column leaves its left; on a phone the panel leaves what is above it). */
+  function clearOfMap() {
+    const p = mapCtx?.svg?.parentElement?.getBoundingClientRect();
+    if (!p) return null;
+    let clear = { left: p.left, right: p.right, top: p.top, bottom: p.bottom };
+    const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
+    for (const el of [homeColumn.isOpen() && columnBeside() ? $(root, ".wv-homecol") : null, state.displayOpen ? $(root, ".wv-dpanel") : null]) {
+      const c = el?.getBoundingClientRect();
+      if (!c || !(c.width > 0) || c.right <= clear.left || c.left >= clear.right || c.bottom <= clear.top || c.top >= clear.bottom) continue;
+      clear = [{ ...clear, right: c.left }, { ...clear, bottom: c.top }, { ...clear, left: c.right }, { ...clear, top: c.bottom }].reduce((a, b) => (area(b) > area(a) ? b : a));
+    }
+    return clear;
+  }
+  /** a region's button the keyboard has reached is brought WHOLE into the part of the map that can be seen, ring and all: pictures hang a
+   *  screen past the edge (the cull's margin), and the browser does not scroll an svg to what it focuses. One in sight moves nothing; one
+   *  partly out moves by what is missing; one wholly out comes to the middle; one larger than the room shows an edge of its ring. */
+  function showRegionDoor(el) {
+    const pane = clearOfMap(), b = el.getBoundingClientRect(), m = mapCtx?.svg?.getScreenCTM?.();
+    if (!pane || !m || !(m.a > 0) || !(m.d > 0) || !mapCtx.setView) return;
+    const RING = 12;   // the ring's width outside the shape, and air
+    const out = b.right <= pane.left || b.left >= pane.right || b.bottom <= pane.top || b.top >= pane.bottom;
+    const axis = (lo, hi, from, to) => {
+      if (out) return (lo + hi - from - to) / 2;
+      from += RING; to -= RING;
+      if (hi - lo <= to - from) return Math.min(0, lo - from) + Math.max(0, hi - to);
+      return Math.max(0, lo - from) + Math.min(0, hi - to);   // larger than the room: fill it
+    };
+    const dx = axis(b.left, b.right, pane.left, pane.right);
+    let dy = axis(b.top, b.bottom, pane.top, pane.bottom);
+    if (!out && b.left + RING < pane.left && b.right - RING > pane.right && b.top + RING < pane.top && b.bottom - RING > pane.bottom) dy = b.top - pane.top - RING;
+    if (!dx && !dy) return;
+    const v = mapCtx.view;
+    mapCtx.setView({ ...v, x: v.x + dx / m.a, y: v.y + dy / m.d });
+  }
   function drawPlacedArt(bounds, tier, admit = () => true) {
     if (!mapCtx?.placedArtLayer) return { shown: new Map(), subjects: [], spans: [] };
     if (sceneRoomId && tier === "near") { mapCtx.placedArtLayer.innerHTML = ""; return { shown: new Map(), subjects: [], spans: [] }; }
@@ -14607,9 +14847,20 @@ export function mountViewer(appEl) {
         // same px() every other coordinate here goes through.
         ring: (polygonOf(m) ?? []).length >= 3 ? polygonOf(m).map(px) : null,
       });
-      s += art && a < 1 ? `<g class="wv-art-fade" opacity="${a}">${art}</g>` : art;
+      // the share is written for the style sheet too: a door's ring is drawn whole over a picture that is part faded
+      s += art && a < 1 ? `<g class="wv-art-fade" opacity="${a}" style="--art:${a}">${art}</g>` : art;
     }
-    mapCtx.placedArtLayer.innerHTML = s;
+    // THE KEYBOARD STAYS ON THE PLACE IT IS ON (lovelyloro, 2026-12-27): this layer is written whole, so a region's button that has focus
+    // is a new node after every draw. It goes back to the same place; when that picture is no longer hung, to the map. Only the
+    // keyboard's own focus is ever moved (:focus-visible); a click's or a tap's is left alone.
+    const held = regionDoorByKey ? regionDoorId(document.activeElement) : null;
+    regionDoorKept = !!held;   // kept, not reached: the map does not move to it (a reader panning away from it is never pulled back)
+    try {
+      mapCtx.placedArtLayer.innerHTML = s;
+      const again = held && regionDoorFor(held);
+      if (held) (again ?? mapCtx.svg).focus({ preventScroll: true });
+      if (held && !again) { regionDoorByKey = false; queueMicrotask(() => { if (markInteraction.getState().hoveredId === held) hoverMark(null); }); }
+    } finally { regionDoorKept = false; }
     // THE SHARES, not just the ids: the outline pass below has to know which
     // marks are wearing a picture and how much of one, so it can lay the outline
     // at the complement and paint none over a full picture. The subjects and
@@ -15985,6 +16236,9 @@ export function mountViewer(appEl) {
   }
 
   function selectMark(id, { scrollCell = false, trail = null, keepWalk = false } = {}) {
+    regionReadByKey = null;
+    // a second press puts a column away, but one that only stands aside is not on the screen: the press brings it back
+    if (id && columnAside() && markInteraction.getState().selectedId === id) { settleColumn(null); return true; }
     // choosing anything else ends the finding — two things cannot both be the
     // one the reader just asked for — and it puts the query down with it, which
     // is what "a click on the painting clears it" comes to: the map's own
@@ -16610,7 +16864,8 @@ export function mountViewer(appEl) {
     // refusals (crossInto). No callback: a second handler here crossed twice.
     // WCAG 2.4.3: when the column closes with the keyboard in it and whatever opened it has left the page (a search hit
     // is gone once picked), the keyboard goes to the search field, the page's own way to the next place: never the top of the page
-    returnFocus: () => $(root, ".wv-search-input"),
+    // (a region's button is a new node after a redraw: the same place's button is where it goes, lovelyloro, 2026-12-27)
+    returnFocus: (was) => (was?.matches?.(".wv-far-art-hit") ? regionDoorFor(was.getAttribute("data-id")) : null) ?? $(root, ".wv-search-input"),
   });
   // WLD-249: when this viewer's host sets (or sets again, or clears) its speaker identity, the open conversation's labels are drawn again in place
   // (the column's speakers row, plain lines and its reader's bylines): no remount, no read, the camera and selection untouched
@@ -17932,7 +18187,9 @@ export function mountViewer(appEl) {
     // it still does.)
     const selected = markInteraction.getState().selectedId;
     const column = chooserColumnView(selected) ?? convoColumnView(selected) ?? parcelColumnView(selected) ?? regionColumnView(selected) ?? creatureColumnView(selected) ?? residentColumnView(selected) ?? markColumnView(selected);
+    const was = homeColumn.shownKey();
     if (column) homeColumn.open(column); else homeColumn.close();
+    if (homeColumn.shownKey() !== was) settleColumn(null);   // another subject, or none: nothing stands aside for the last one
     renderConvoWash(); // the selected thread keeps its wash drawn, and clearing the selection takes it away
     // ── AND THE MAP HAS TO HEAR ABOUT IT (2026-09-12) ─────────────────────
     //
@@ -18531,6 +18788,7 @@ export function mountViewer(appEl) {
   // a window resize is the same event as a toggle, only slower
   const onViewerResize = () => { mapCtx?.refit?.(); sizeSearchField(); seatRoomCard(); positionBubbles(); placeTour(); paintLensNote(); };
   window.addEventListener("resize", onViewerResize);
+  window.addEventListener("resize", resettleColumn);   // after it: the pane has its new shape
   // THE COCKPIT'S ONE WORD TO THIS PANE — see standOutOfRoom for why the redraw
   // cannot wait for the ledger's clock. Guarded like the dock and feed seams
   // beside it: a page with no cockpit never fires it, and a detail that names
@@ -18923,7 +19181,7 @@ export function mountViewer(appEl) {
     // GitHub pill via the pm_key bridge; the viewer collects no credentials)
     // investigate: back-crumb / tree node / card
     const back = e.target.closest(".wv-back");
-    if (back) { const card = back.closest(".wv-card"); card._stack.pop(); renderExpansion(card); return; }
+    if (back) { const card = back.closest(".wv-card"); keepCardKeyboard(card, card._stack.pop()); renderExpansion(card); return; }
     const attribute = e.target.closest(".wv-attribute");
     if (attribute?.dataset.id) {
       // an attribute reached from inside the bubble is a step deeper, so it owes
@@ -18947,6 +19205,7 @@ export function mountViewer(appEl) {
           .find((candidate) => candidate.dataset.id === tn.dataset.id);
         if (targetCard && targetCard !== card) openCardById(tn.dataset.id);
         else {
+          keepCardKeyboard(card);
           card._stack.push(tn.dataset.id);
           renderExpansion(card);
         }
@@ -19169,6 +19428,11 @@ export function mountViewer(appEl) {
     // the arrow keys move the map while the keyboard is on it (mapArrowWanted says when): one step, as the move buttons
     const moveDir = mapArrowWanted(event, document.activeElement);
     if (moveDir) { event.preventDefault(); const [fx, fy] = MAP_MOVE_STEPS[moveDir]; mapCtx?.panBy?.(fx, fy); return; }
+    // A REGION'S PICTURE IS A BUTTON, SO THE KEYBOARD PRESSES IT (lovelyloro, 2026-12-27): Enter or Space does what a click on it does.
+    // Asked before the walk's own Enter below, so a press on a place never sets anybody walking. A held key is one press. But a place a
+    // POINTER pressed has focus too, and its walk is drawn and waiting: there Enter is still the walk's, as it was.
+    const regionDoor = event.key === "Enter" || event.key === " " ? regionDoorId(document.activeElement) : null;
+    if (regionDoor && !event.altKey && !event.ctrlKey && !event.metaKey && (regionDoorByKey || event.key === " " || !walkState.destination)) { event.preventDefault(); if (!event.repeat) pressRegionDoor(regionDoor); return; }
     if (event.key === "Enter" && event.target?.matches?.("[data-dsel-size]")) { event.preventDefault(); typeDisplaySize(event.target.value); return; }
     // ── "/" OPENS THE SEARCH, BUT NEVER OUT OF SOMEBODY'S SENTENCE ────────
     //
@@ -19179,7 +19443,8 @@ export function mountViewer(appEl) {
     if (searchSlashWanted(event, document.activeElement) && focusSearch()) { event.preventDefault(); return; }
     if (event.key === "Enter" && walkState.destination) {
       const el = document.activeElement;
-      const busy = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.tagName === "BUTTON" || el.isContentEditable);
+      const busy = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.tagName === "BUTTON" || el.isContentEditable
+        || el.matches("a[href], summary") || (el.matches(".wv-homecol-title") && !!regionReadByKey && regionReadByKey === markInteraction.getState().selectedId));
       const b = $(root, ".wv-walk-confirm");
       if (!busy && b && !b.disabled) { event.preventDefault(); confirmSelectedWalk(); return; }
     }
@@ -19193,10 +19458,15 @@ export function mountViewer(appEl) {
     // Escape returns early whenever the only standing state is the search's own
     // highlight — nothing is selected, nothing is armed — and the marked walker
     // outlives every press. Measured: the falsifier reds on exactly that.
-    if (!markInteraction.getState().selectedId && !walkState.destination && !walkState.foundHandle) return;
+    if (!markInteraction.getState().selectedId && !walkState.destination && !walkState.foundHandle) {
+      // with nothing else to put down, the name a place shows the keyboard, which can lie over its neighbors (WCAG 1.4.13): the keyboard stays
+      if (regionDoorByKey && regionDoorId(document.activeElement)) hoverMark(null);
+      return;
+    }
     clearSelectionAndDestination();
   };
   document.addEventListener("keydown", onViewerKeydown);
+  root.addEventListener("focusin", (e) => settleColumn(e.target));
   function openCardById(id) {
     const card = [...root.querySelectorAll(".wv-card")].find((c) => c.dataset.id === id);
     if (card) { card._stack = [id]; renderExpansion(card); card.scrollIntoView({ behavior: "smooth", block: "center" }); }
@@ -20456,30 +20726,118 @@ export function mountViewer(appEl) {
   // (`tools/record-sources.test.mjs` reads these bytes to prove it).
   const enterExitLedgerSources = () =>
     recordSources("/WORLD/enter-exit-ledger.md", { office: officeUrl("/world/enter-exit-ledger") });
-  async function loadEnterExitLedger() {
+  /** The crossings land: what every reader folds is the ledger as read and the reader's own held answered acts after it
+   *  (§ effectiveCrossings), and every pane and kept read built across the move is dropped. */
+  function landCrossings() {
+    // the stacks the kept reads were asked under, before the new crossings
+    // land (none on the first landing: a read taken before the ledger was in
+    // hand is still the office's own answer, with the office's own stack)
+    const kept = enterExitEpoch > 0 ? [...readCache.keys()] : [];
+    const stacksBefore = new Map(kept.map((k) => String(k).split("|")[0].split("#").pop()).map((h) => [h, enterStackOf(h)]));
+    enterExitLedger = { acts: effectiveCrossings(enterExitRead.acts, ownCrossings), unrecognized: enterExitRead.unrecognized };
+    enterExitEpoch += 1;   // every pane built before this one is stale
+    // …and so is every kept read whose reader stepped in or out (row 3)
+    for (const k of readsAcrossThresholds(kept, (h) => stacksBefore.get(h), enterStackOf)) readCache.delete(k);
+  }
+  /** YOUR OWN CROSSING, FROM ITS ANSWER (POS-1812): an accepted enter or exit's `within` is where the record now holds the reader, so
+   *  the page draws it at once, and holds it until the read asked after it lands (§ ownCrossingActs, § heldOwnCrossings). An answer
+   *  that names no `within` (an office older than the field) holds nothing, and the read that follows decides, as before. */
+  function ownCrossingAnswered(answer) {
+    const handle = state.handle;
+    if (!handle || !Array.isArray(answer?.within)) return false;
+    const acts = ownCrossingActs(enterExitLedger.acts, { handle, within: answer.within, at: fractionalCrossing() });
+    if (!acts.length) return false;
+    const base = ownCrossings?.handle === handle ? ownCrossings : { handle, pending: [] };
+    answeredPress += 1;
+    ownCrossings = { ...base, pending: [...base.pending, { press: answeredPress, within: answer.within.map(String), acts, atMs: Date.now() }] };
+    landCrossings();
+    return true;
+  }
+  /** STILL WORKING, SAID PLAINLY (POS-1812: "it either hangs on what looks like a call"). The act took a second or two; the reads that
+   *  follow it (the ledger, then what you can see from where you now stand) take a few more, and nothing on the page said so once the
+   *  button had gone. A status line says it from the answer until those reads have landed (§ crossingSettled). Not a second door: it
+   *  says what the office already answered and what the page is still reading, nothing else. Each press that shows it owns it, by
+   *  number, and the line is the latest press's: a second press made while the first one's reads still run takes it over, and only
+   *  its own settling removes it (§ crossingSettled). Returns that number. */
+  let workingPress = 0;
+  function crossingWorking(way) {
+    let el = root.querySelector("#wv-crossing-working");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "wv-crossing-working";
+      el.className = "wv-crossing-working";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      // its own style, inline: one transient line, so the page's STYLE (pinned byte for byte, tools/viewer-shell-css.test.mjs) is unchanged
+      el.style.cssText = "position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:60; max-width:min(92vw, 520px);"
+        + " padding:8px 14px; border:1px solid var(--amber-dark); border-radius:10px; background:var(--night); color:var(--paper);"
+        + " font-size:.86rem; line-height:1.35; box-shadow:0 4px 18px rgba(0,0,0,.35); pointer-events:none;";
+      root.appendChild(el);
+    }
+    el.textContent = way === "in"
+      ? "You're inside. Loading the room…"
+      : "You're outside. Loading what's around you…";
+    workingPress += 1;
+    return workingPress;
+  }
+  /** …until the reads it was waiting on have landed: the ledger (awaited by the caller) and, when the render asks one, the reader's own
+   *  read from the new standpoint. A render asks it within a moment (stepping out, the telling asks what you can see); a room entered may
+   *  ask none (its pane draws from what the page holds). So the line waits a short moment for that read to be asked, and then for it to
+   *  land if it was; it never says the page is reading what it is not. `press` is the number crossingWorking gave this press (0 for a
+   *  press that showed no line): a press whose line a later press has taken over leaves it alone, so the line stays while the later
+   *  press's reads run. */
+  async function crossingSettled(press) {
+    if (!press || press !== workingPress) return;
+    const key = residentStandpointKey(null, state.handle);
+    const askedBy = Date.now() + 1000;
+    let pending = readPending.get(key);
+    while (!pending && onResidentPath() && !readCache.has(key) && Date.now() < askedBy) {
+      await new Promise((r) => setTimeout(r, 100));
+      pending = readPending.get(key);
+    }
+    if (pending) { try { await pending; } catch { /* the pane says what failed */ } }
+    if (press !== workingPress) return;                       // a later press took the line over while this one's reads landed
+    root.querySelector("#wv-crossing-working")?.remove();   // gone, not hidden: a `hidden` the page's own styles can outrank
+  }
+  /** `afterAct`: this is THE read after the page's own accepted act (crossInto, stepOutside), asked once per act, at an address of its
+   *  own (§ perActAddress) so it reaches the office past the front door's kept copy; any other read asks the plain address. */
+  async function loadEnterExitLedger({ afterAct = false } = {}) {
+    // the answers acknowledged before this read is asked: the record already holds them (§ heldOwnCrossings)
+    const covers = afterAct ? answeredPress : 0;
+    const token = afterAct ? `${perActNonce}.${(perActReads += 1)}` : null;
     for (const { url, json } of enterExitLedgerSources()) {
       try {
-        // NO-STORE, and this one is load-bearing rather than tidy. This file is
-        // re-read IMMEDIATELY after a crossing is written, so a cached copy is a
-        // page telling a resident they are still outside a door they just walked
-        // through. The local rigs already answer no-store; the site serves the
-        // ledger as a static file behind an edge that caches, so the freshness
-        // has to be asked for HERE, at the one reader that needs it.
-        const r = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+        // NO-STORE: this file is re-read right after a crossing is written, and
+        // the browser must not add a kept copy of its own. It does not reach a
+        // front door's: the office's nginx keeps this read for 60 s and serves the
+        // kept copy while it fetches again (POS-1812). The read after an act asks
+        // its own address, which has no kept copy (§ perActAddress); only the
+        // office's leg does: a staged file is a photograph, never the record after
+        // an act, so it lets no answer go.
+        const fresh = afterAct && json;
+        const r = await fetch(fresh ? perActAddress(url, token) : url, { credentials: "same-origin", cache: "no-store" });
         if (!r.ok) continue;
         // the office answers JSON carrying the ledger text; a file IS the text
-        const text = json ? String((await r.json())?.ledger ?? "") : await r.text();
+        const body = json ? await r.json() : null;
+        const text = json ? String(body?.ledger ?? "") : await r.text();
         if (json && !text) continue;   // an office that answered with no ledger is not an answer
         const parsed = parseEnterExitLedger(text);
-        // the stacks the kept reads were asked under, before the new crossings
-        // land (none on the first landing: a read taken before the ledger was in
-        // hand is still the office's own answer, with the office's own stack)
-        const kept = enterExitEpoch > 0 ? [...readCache.keys()] : [];
-        const stacksBefore = new Map(kept.map((k) => String(k).split("|")[0].split("#").pop()).map((h) => [h, enterStackOf(h)]));
-        enterExitLedger = { acts: parsed.acts, unrecognized: parsed.unrecognized.length };
-        enterExitEpoch += 1;   // every pane built before this one is stale
-        // …and so is every kept read whose reader stepped in or out (row 3)
-        for (const k of readsAcrossThresholds(kept, (h) => stacksBefore.get(h), enterStackOf)) readCache.delete(k);
+        // AN OFFICE THAT COULD NOT READ THE RECORD says so in its answer (src/enter-exit-ledger.mjs: `derived.journal_unread`, with
+        // `incomplete: true`) and serves the frozen era alone, still a 200. That is not the record after your act: it lets no answer go.
+        const unread = !!(body?.derived?.journal_unread || body?.derived?.incomplete);
+        // POS-1812: the reader's own answered crossings stay beside the ledger until the read asked after them lands; then the record
+        // wins (§ heldOwnCrossings). Let go even when the read is older than the one held: the newer one holds them too.
+        const held = heldOwnCrossings(ownCrossings, { handle: state.handle, nowMs: Date.now(), covers: fresh && !unread ? covers : 0 });
+        // AN OLDER READ NEVER LANDS OVER A NEWER ONE (§ olderRead): the 30 s tick's read and the read after an act can overlap, and the
+        // older answer can arrive last; the page keeps the newer record it holds rather than painting the reader back
+        if (olderRead(enterExitRead.acts, parsed.acts)) {
+          if (held !== ownCrossings) { ownCrossings = held; landCrossings(); }
+          noteRecordRead("/WORLD/enter-exit-ledger.md");
+          return;
+        }
+        enterExitRead = { acts: parsed.acts, unrecognized: parsed.unrecognized.length };
+        ownCrossings = held;
+        landCrossings();
         noteRecordRead("/WORLD/enter-exit-ledger.md");
         return;
       } catch { /* try the next one */ }
@@ -21019,6 +21377,7 @@ export function mountViewer(appEl) {
       clearInterval(lightsTimer);
       document.removeEventListener("keydown", onViewerKeydown);
       window.removeEventListener("resize", onViewerResize);
+      window.removeEventListener("resize", resettleColumn);
       window.removeEventListener("pm:stood-out", onStoodOut);
       bubbleResize?.disconnect();
       // WLD-249: a stopped viewer is told nothing more (the host's provider stays set on the element)

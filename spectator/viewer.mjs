@@ -66,6 +66,8 @@ import { markIcons, markWhat, iconSVG, iconsHTML, creatureClassesOf, thingClasse
 // LOGOS v2 part 2 on the page (POS-678): what a holder holds, who carries what,
 // and the say card's numbers, each from the office's own reads.
 import { holderLines, residentHoldLines, handsLines, holdingParts, heldWords, sayCardNote, thingKindLedger, isThingId, recordFromLook } from "./holdings.mjs";
+// the Office's refusals in words for a person (POS-2115): read only where they are drawn, never written back into an answer
+import { actRefusal, entryNote, plainWords, sayRefusal } from "./act-refusals.mjs";
 
 const $ = (root, s) => root.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -745,11 +747,11 @@ export function clampStakeAmount(value, balance) {
   };
 }
 
-export function worldStakeAnswer(answer = {}, mode = "stake") {
+export function worldStakeAnswer(answer = {}, mode = "stake", { nameOf = null } = {}) {
   if (answer.error === "bounce" || answer.defect) {
     return {
       kind: "refusal",
-      text: [answer.defect || "the door refused the line", answer.hint].filter(Boolean).join(" — "),
+      text: actRefusal(answer, { act: mode, nameOf }) || "the door refused the line",
     };
   }
   const applied = Number(answer.applied ?? 0);
@@ -782,11 +784,11 @@ export function worldStakeAnswer(answer = {}, mode = "stake") {
  * a night (2026-08-09, the reason `spoke` is always present both ways). So
  * `spoke` decides the verdict here and the room is only ever garnish on it.
  */
-export function worldSayAnswer(answer = {}, { nameOf = null } = {}) {
+export function worldSayAnswer(answer = {}, { nameOf = null, status = null } = {}) {
   if (answer.error === "bounce" || answer.defect) {
     return {
       kind: "refusal",
-      text: [answer.defect || "the door refused the voice", answer.hint].filter(Boolean).join(" — "),
+      text: sayRefusal(answer, { status }),
       voices: [], listeners: [], where: null,
     };
   }
@@ -952,8 +954,8 @@ export function sayKeeper(mint = () => `world-say-${globalThis.crypto?.randomUUI
 
 /** The sheet's reading of a door's whole response: lost, or what worldSayAnswer makes of its body. PURE. `response` as officeCall answers. */
 export function sayReceipt(response, options = {}) {
-  if (!sayAnswerLost(response)) return worldSayAnswer(response.body, options);
-  const words = !response || response.unreadable ? null : servedText(response.body?.defect);     // the office's own, when it had any
+  if (!sayAnswerLost(response)) return worldSayAnswer(response.body, { ...options, status: response.status });
+  const served = !response || response.unreadable ? null : servedText(response.body?.defect), words = served && plainWords(served) ? served : null;     // the office's own, when it had any a person can use
   // (`whose`: the page's own reason for a try it never sent is not the office's answer)
   return { kind: "unsure", text: SAY_UNSURE + (words ? ` (${options.whose ?? "The office's answer"}: ${words})` : ""), voices: [], listeners: [], where: null };
 }
@@ -6061,7 +6063,7 @@ export function chooseWaySheetHTML(answer = {}, markId = "", { nameOf = (id) => 
   // A WRONG PICK ASKS AGAIN (row 8, with office fix 50: plumb-wld60's shape): the office's 422
   // carries `choose` beside its own sentence, which says why, so the ways come
   // back with that sentence instead of the first ask's
-  const said = answer?.error === "bounce" ? String(answer.defect ?? "").trim() : "";
+  const said = answer?.error === "bounce" ? actRefusal(answer, { act: "enter", nameOf }) : "";
   return `<div class="wv-cross-sheet is-choose" data-for="${esc(markId)}">`
     + `<div class="wv-cross-head">which way?</div>`
     + `<p class="wv-cross-body">${said ? esc(said) : "This leads more than one way. Pick the one to go through; nothing is recorded until you do."}</p>`
@@ -6153,13 +6155,13 @@ export const walkEntryOf = (answer = {}) =>
  *  to pass if not (Darko's WLD-5 G2, 2026-10-14: "the answer gives the door's
  *  words plus what to pass"; the viewer's half closed under it on WLD-48 G1).
  *  NO SILENT CLICK: a refusal never reads as an entry on its way. */
-export function walkEnterSheetHTML(answer = {}, markId = "") {
+export function walkEnterSheetHTML(answer = {}, markId = "", { nameOf = null } = {}) {
   const entry = walkEntryOf(answer);
   if (isTermsAsk(entry)) return enterSheetHTML(entry, markId).replace("data-enter-accept=", "data-walk-enter-accept=");
-  const refused = typeof entry.refused === "string" ? entry.refused
+  const refused = typeof entry.refused === "string" ? actRefusal({ ...entry, defect: entry.refused }, { act: "enter", nameOf })
     : String(entry.refused?.because ?? entry.refused?.word ?? "");
   const words = answer?.entry && typeof answer.entry === "object"
-    ? [refused, answer.arrived_note ?? entry.note]
+    ? [refused, entryNote(answer.arrived_note ?? entry.note)]
     : [answer?.note ?? answer?.narration ?? "the office recorded the departure — you cross the threshold when you arrive"];
   const said = words.map((w) => String(w ?? "").trim()).filter(Boolean);
   return `<div class="wv-cross-sheet is-terms" data-for="${esc(markId)}"><div class="wv-cross-head">on the way</div>`
@@ -10946,6 +10948,8 @@ export function mountViewer(appEl) {
   // withholding it is the walker declining to author the act — so the first call
   // goes WITHOUT accept, and if the answer is terms, nothing has been written.
   // The second button is the walker's word. There is no third state to invent.
+  /** a mark's name for a refusal's words; null for one this page doesn't know, whose id is then read as words */
+  const knownName = (id) => (byId.has(id) ? markName(byId.get(id)).name : null);
   async function crossInto(markId, { accept = false, into = null, button = null } = {}) {
     const room = markId && byId.get(markId);
     if (!room) return;
@@ -10969,7 +10973,7 @@ export function mountViewer(appEl) {
       const offer = answer.error === "bounce" ? walkThereOffer(response?.status, answer, markId) : null;
       if (offer) {
         clearSheet();
-        placeCrossingSheet(liveCard(), walkThereSheetHTML(offer, answer.defect, { into }), { button });
+        placeCrossingSheet(liveCard(), walkThereSheetHTML(offer, actRefusal(answer, { act: "enter", nameOf: knownName }), { into }), { button });
         positionBubbles();
         if (button) { button.disabled = false; button.textContent = label ?? "enter"; }
         return;
@@ -10981,7 +10985,7 @@ export function mountViewer(appEl) {
         positionBubbles();
         return;
       }
-      if (answer.error === "bounce") throw new Error(answer.defect ?? answer.error);
+      if (answer.error === "bounce") throw new Error(actRefusal(answer, { act: "enter", nameOf: knownName }) || answer.error);
       clearSheet();
       // TERMS, a refusal, or WHICH WAY (row 8): each is the door speaking, and
       // each is rendered where the door is rather than as a toast somewhere else.
@@ -11033,11 +11037,11 @@ export function mountViewer(appEl) {
     try {
       const response = await apexAct("walk", { mark_id: markId, enter_on_arrival: true, ...(into ? { into } : {}), ...(accept ? { accept: true } : {}) });
       const answer = response?.body ?? {};
-      if (answer.error === "bounce") throw new Error([answer.defect, answer.hint].filter(Boolean).join(" — "));
+      if (answer.error === "bounce") throw new Error(actRefusal(answer, { act: "walk", nameOf: knownName }));
       ownWalkDeclared(state.handle, answer);   // drawn from what it declared (row 69)
       sheet?.remove();
       // the door's answer is the walk's `entry` (WLD-48), so the sheet reads it there
-      placeCrossingSheet(liveCard(), walkEnterSheetHTML(answer, markId), { button });
+      placeCrossingSheet(liveCard(), walkEnterSheetHTML(answer, markId, { nameOf: knownName }), { button });
       positionBubbles();
       if (isTermsAsk(walkEntryOf(answer))) return;
       await loadEnterExitLedger();
@@ -11060,7 +11064,7 @@ export function mountViewer(appEl) {
       const response = await apexAct("exit", { mark: markId, ...(confirm ? { confirm: true } : {}) });
       const answer = response?.body ?? {};
       if (response?.error) throw new Error(response.defect ?? response.error);
-      if (answer.error === "bounce") throw new Error(answer.defect ?? answer.error);
+      if (answer.error === "bounce") throw new Error(actRefusal(answer, { act: "exit", nameOf: knownName }) || answer.error);
       // LEAVING A DUNGEON ASKS FIRST (WLD-5 21:13; row 72): the first answer writes
       // nothing and says what will happen. It is shown, and "go" sends the word.
       const ask = exitConfirmSheetHTML(answer, markId, { nameOf: (id) => markName(byId.get(id) ?? { id }).name });
@@ -16206,7 +16210,7 @@ export function mountViewer(appEl) {
       const response = await apexAct("walk", { x: preview.toward.x, y: preview.toward.y }, handle);
       if (!response.ok || response.body?.error === "bounce") {
         answer.classList.add("refusal");
-        answer.textContent = [response.body?.defect || `the door answered ${response.status}`, response.body?.hint].filter(Boolean).join(" — ");
+        answer.textContent = actRefusal(response.body, { act: "walk", nameOf: knownName }) || `the door answered ${response.status}`;
         walkNote(answer);
         confirm.disabled = false;
         return;
@@ -16416,7 +16420,7 @@ export function mountViewer(appEl) {
     answer.textContent = "The office is sealing the line…";
     try {
       const response = await apexAct(mode === "unstake" ? "unstake" : "stake", { mark: payload.mark, stamps: payload.stamps }, payload.handle);
-      const rendered = worldStakeAnswer(response.body, mode);
+      const rendered = worldStakeAnswer(response.body, mode, { nameOf: knownName });
       answer.classList.add(rendered.kind);
       answer.textContent = rendered.text;
       if (response.ok && rendered.kind === "success") {
@@ -20039,7 +20043,7 @@ export function mountViewer(appEl) {
     const refused = !read || read.error || read.defect;
     if (words) {
       words.textContent = refused
-        ? `${shoulderWords({ name: residentName(beside) })} — ${String(read?.defect ?? "the office could not say where")}`   // no place claimed
+        ? `${shoulderWords({ name: residentName(beside) })} — ${read?.defect && plainWords(read.defect) ? read.defect : "the office could not say where"}`   // no place claimed
         : shoulderWords({ name: residentName(beside), place: read.you?.here ?? null, atOrigin: atTheOrigin(read.you?.at) });
     }
     const note = $(sheet, ".wv-say-roomnote");

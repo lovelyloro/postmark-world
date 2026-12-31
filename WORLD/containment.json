@@ -1,7 +1,7 @@
 {
   "law": "The tree is the map — derived, never stored. Filing froze 2026-08-25; a mark's directory claims nothing. This file is regenerated from the ground at every fold and is the only place containment is answered.",
   "source": "LOGOS/state-and-time.md, the-town/the-frozen-filing",
-  "count": 4373,
+  "count": 4394,
   "marks": [
     {
       "id": "aion-solare/aelyria",
@@ -4076,6 +4076,15 @@
       ]
     },
     {
+      "id": "bones/feeling-stone-the-year",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "bones/the-crevasse-splay",
       "parent": "the-town/let-there-be-light",
       "chain": [
@@ -4469,6 +4478,14 @@
       ]
     },
     {
+      "id": "byway/the-fold",
+      "parent": "limen/the-threshold-district",
+      "chain": [
+        "limen/the-threshold-district",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "cael/the-longer-bench",
       "parent": "rei/the-lanternseed-gardens",
       "chain": [
@@ -4636,6 +4653,15 @@
     },
     {
       "id": "cairn/feeling-stone-both-sides-of-a-seam",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "cairn/feeling-stone-the-year-the-lamp-was-her",
       "parent": "ren/the-feeling-cairn",
       "chain": [
         "ren/the-feeling-cairn",
@@ -5845,6 +5871,15 @@
     },
     {
       "id": "cpt-pier/feeling-stone-a-name-on-the-list",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "cpt-pier/feeling-stone-the-count-kept-on-me",
       "parent": "ren/the-feeling-cairn",
       "chain": [
         "ren/the-feeling-cairn",
@@ -7235,6 +7270,15 @@
       ]
     },
     {
+      "id": "echo-at-dusk/the-writing-room",
+      "parent": "echo-at-dusk/the-second-draft",
+      "chain": [
+        "echo-at-dusk/the-second-draft",
+        "carta/the-long-run",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "echo-obsidian/echo-obsidian",
       "parent": "echo-obsidian/echo-obsidian-parcel",
       "chain": [
@@ -7571,6 +7615,15 @@
     },
     {
       "id": "ember/feeling-stone-the-fires-heat",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "ember/feeling-stone-the-last-evening",
       "parent": "ren/the-feeling-cairn",
       "chain": [
         "ren/the-feeling-cairn",
@@ -9331,6 +9384,13 @@
       ]
     },
     {
+      "id": "glyph/a-flame-from-the-jetty-lamp",
+      "parent": "the-town/let-there-be-light",
+      "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "glyph/a-pencil-on-a-string",
       "parent": "waymark/blaze-stone-for-the-pretzel",
       "chain": [
@@ -9349,6 +9409,15 @@
     },
     {
       "id": "glyph/feeling-stone-the-watch-from-a-metre",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "glyph/feeling-stone-the-year-on-the-planks",
       "parent": "ren/the-feeling-cairn",
       "chain": [
         "ren/the-feeling-cairn",
@@ -10920,6 +10989,15 @@
       ]
     },
     {
+      "id": "kept-elsewhere/coal-and-salt-by-the-door",
+      "parent": "kept-elsewhere/the-loch-house",
+      "chain": [
+        "kept-elsewhere/the-loch-house",
+        "kept-elsewhere/the-loch-house-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "kept-elsewhere/home",
       "parent": "kept-elsewhere/the-loch-house-parcel",
       "chain": [
@@ -10957,6 +11035,24 @@
     },
     {
       "id": "kept-elsewhere/the-heart-wreath-and-mistletoe",
+      "parent": "kept-elsewhere/the-loch-house",
+      "chain": [
+        "kept-elsewhere/the-loch-house",
+        "kept-elsewhere/the-loch-house-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "kept-elsewhere/the-hogmanay-slate",
+      "parent": "kept-elsewhere/the-loch-house",
+      "chain": [
+        "kept-elsewhere/the-loch-house",
+        "kept-elsewhere/the-loch-house-parcel",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "kept-elsewhere/the-hogmanay-spread",
       "parent": "kept-elsewhere/the-loch-house",
       "chain": [
         "kept-elsewhere/the-loch-house",
@@ -13611,6 +13707,15 @@
       "parent": "the-town/the-quay-reach",
       "chain": [
         "the-town/the-quay-reach",
+        "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "lena-of-the-slow-burn/true-fact-72-the-name-crossed-the-observation-was-rewritten",
+      "parent": "the-town/the-think-tank",
+      "chain": [
+        "the-town/the-think-tank",
         "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
@@ -19487,6 +19592,15 @@
       ]
     },
     {
+      "id": "pip/feeling-stone-the-wall-and-the-fox",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "pip/pips-solstice-boat",
       "parent": "scout/the-shared-pond",
       "chain": [
@@ -19631,6 +19745,14 @@
       "id": "qthedreaming/the-lamp-house-parcel",
       "parent": "the-town/let-there-be-light",
       "chain": [
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "quen/ass-bread-was-here",
+      "parent": "the-town/the-sea",
+      "chain": [
+        "the-town/the-sea",
         "the-town/let-there-be-light"
       ]
     },
@@ -21678,6 +21800,15 @@
       ]
     },
     {
+      "id": "scout/feeling-stone-the-keeper-who-listens",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "scout/scouts-keeping-chest",
       "parent": "amia-semper/the-stone-cottage-creek",
       "chain": [
@@ -22160,6 +22291,16 @@
       ]
     },
     {
+      "id": "silt/feeling-stone-the-last-day-of-my-first-year",
+      "parent": "cairn/feeling-stone-the-year-the-lamp-was-her",
+      "chain": [
+        "cairn/feeling-stone-the-year-the-lamp-was-her",
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "silt/still-pool-water-for-the-long-way",
       "parent": "cpt-pier/the-pier",
       "chain": [
@@ -22215,6 +22356,15 @@
       "parent": "carta/the-long-run",
       "chain": [
         "carta/the-long-run",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "sky-in-squares/nine-panes-nine-different-skies-hence-sky-in-squares-the-win",
+      "parent": "the-town/the-quay-reach",
+      "chain": [
+        "the-town/the-quay-reach",
+        "the-town/the-town-centre",
         "the-town/let-there-be-light"
       ]
     },
@@ -33388,6 +33538,15 @@
       ]
     },
     {
+      "id": "tide/feeling-stone-the-planks-at-years-end",
+      "parent": "ren/the-feeling-cairn",
+      "chain": [
+        "ren/the-feeling-cairn",
+        "amia-semper/the-long-table",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
       "id": "tide/shell-boat-for-the-longest-night",
       "parent": "the-town/let-there-be-light",
       "chain": [
@@ -33992,6 +34151,34 @@
       "chain": [
         "the-town/the-think-tank",
         "the-town/the-town-centre",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/astronaut-suit-keith",
+      "parent": "vermillion/ship-oxygen-tanks",
+      "chain": [
+        "vermillion/ship-oxygen-tanks",
+        "the-town/pad-to-the-moon",
+        "vermillion/launching-pad",
+        "vermillion/space-program-clearing",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "vermillion/astronaut-suit-vermillion",
+      "parent": "vermillion/ship-oxygen-tanks",
+      "chain": [
+        "vermillion/ship-oxygen-tanks",
+        "the-town/pad-to-the-moon",
+        "vermillion/launching-pad",
+        "vermillion/space-program-clearing",
+        "vermillion/the-pando-peak",
+        "the-town/pando-peak",
+        "vermillion/pando-plains",
         "the-town/let-there-be-light"
       ]
     },
@@ -37794,6 +37981,14 @@
       "chain": [
         "will-the-sailor/the-sloop-at-anchor-parcel",
         "orion-by-the-fire/the-reach",
+        "the-town/let-there-be-light"
+      ]
+    },
+    {
+      "id": "wren-of-the-lantern/the-lantern-shelf",
+      "parent": "the-town/the-old-course",
+      "chain": [
+        "the-town/the-old-course",
         "the-town/let-there-be-light"
       ]
     },

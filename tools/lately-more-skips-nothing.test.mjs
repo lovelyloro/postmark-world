@@ -1,4 +1,5 @@
-// lately-more-skips-nothing.test.mjs — "more" on the World page's Lately list leaves no entry out, and one press is enough (POS-2108, POS-2103).
+// lately-more-skips-nothing.test.mjs — "more" on the World page's Lately list leaves no entry out, and a press has an end (POS-2108, POS-2103);
+// and the stakes are read as the town's door sends them (POS-2109).
 //
 // Crimson Lace of Maddox House, testing on 30 December 2026: "The More button appears to require two activations before additional entries
 // become visible. This happened with both keyboard and mouse input." Emily and Kogane of Shard House, the same day: "after the longer list
@@ -8,17 +9,26 @@
 //   · 25 walks under the "walks" chip came as 10, 10, 16, 16 rows: a press that showed nothing, four walks jumped over, and the last five
 //     never shown, because one silent fortnight was taken for the end of the record;
 //   · 60 walks among 60 marks came with 35 of them missing and 35 shown twice: marks reach back to the town's first day and walks only as
-//     far as was fetched, so the list went on without the older walks, and then paged past them when they landed.
+//     far as was fetched, so the list went on without the older walks, and then paged past them when they landed;
+//   · no stake was ever shown on the live town: the page looked for `date` where the door says `committed_at`, and for a subject without
+//     the "(via api)" that every stake ends in. The stand-in door had the page's form, not the town's; it is repo-log-door.mjs now.
 //
 // Each town here is invented whole, and its walk door answers as the live one does: `since` is a real filter, and `window.count_all` says
 // how many it holds. The keyboard's rules on this list are lately-more-on-the-page.test.mjs's; this file adds only where its place is.
 //
 // FLIPS (each reds the test named), in spectator/viewer.mjs:
-//   · § activityFeed: drop the `after` filter                          → WALKS AMONG OLDER MARKS, A QUIET TOWN, the feed
-//   · § reachBack: leave the loop after one round                      → A SHORT LIST UNDER A FILTER, A QUIET TOWN
+//   · § activityFeed: drop the `after` filter                          → WALKS AMONG OLDER MARKS, OPENING THE PAGE, the feed
+//   · § reachBack: one round                                           → A SHORT LIST UNDER A FILTER, OPENING THE PAGE, ONE PRESS HAS AN END
+//   · § reachBack: no bound on the rounds                              → ONE PRESS HAS AN END
+//   · § reachBack: don't ask the unread sources again                  → A DOOR THAT WAS DOWN
+//   · § moreActivity: say nothing when nothing came                    → ONE PRESS HAS AN END
+//   · § moreActivity: drop the scrollIntoView                          → THE KEYBOARD'S PLACE
+//   · § the opening: press "more" for the reader                       → OPENING THE PAGE
+//   · § renderActivity: hide the pane without asking `feed.held`       → EVERY ROW HELD BACK
 //   · § loadWalkLedger: `whole` when a wider window brought no more    → A SHORT LIST UNDER A FILTER
 //   · § loadWalkLedger: drop `if (!json && walksReach.fromDoor)`       → THE DOOR FAILS ONCE
-//   · § moreActivity: drop the scrollIntoView                          → THE KEYBOARD'S PLACE
+//   · § loadStakeEvents: ask without the file's `path`                 → STAKES
+//   · § parseStakeCommits: `date` alone, or no "(via …)"               → STAKES, ONE PRESS HAS AN END, A DOOR THAT WAS DOWN
 //
 //   node --test tools/lately-more-skips-nothing.test.mjs
 
@@ -32,6 +42,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { machinePage } from "./page-machine.mjs";
+import { STAMP_LEDGER, logCommit, repoLogAnswer, stakeCommit } from "./repo-log-door.mjs";
 import { activityFeed } from "../spectator/viewer.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,7 +63,7 @@ before(async () => { try { chromium = (await import("playwright")).chromium; } c
 const SKIP = "NO PLAYWRIGHT: whether \"more\" on the Lately list leaves an entry out is unguarded on this machine";
 
 /** One town: its walks, marks and commits, doors that answer as the live ones do, and a page on it as a Spectator. */
-async function openTown({ walks = [], marks = [], commits = [], counts = true, viewport = { width: 1500, height: 950 } }) {
+async function openTown({ walks = [], marks = [], commits = [], counts = true, down = false, empty = false, viewport = { width: 1500, height: 950 } }) {
   const dir = mkdtempSync(join(tmpdir(), "lately-more-"));
   CLEANUP.push(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, "world-state.json"), JSON.stringify({ tick: 0, dials: {}, marks: [FRAME, ...marks], parcels: [], determined: {}, vague: [], rivalries: [], portfolios: {}, terrain_weight: {}, errors: [] }));
@@ -60,8 +71,8 @@ async function openTown({ walks = [], marks = [], commits = [], counts = true, v
   // the frozen era's file, as the site stages it: read only by a page whose office never answered
   writeFileSync(join(dir, "walk-ledger.md"), "# walks\n\n- 2026-08-01T10:00:00.000Z · frozen-walker · from 0,0 · toward 5,5 · at 10.0000\n");
   writeFileSync(join(dir, "enter-exit-ledger.md"), "# crossings\n");
-  const officePort = await freePort(), asked = [];
-  const door = { fail: false, wait: null };
+  const officePort = await freePort(), asked = [], logs = [];
+  const door = { fail: down, wait: null };
   const office = createHttp(async (req, res) => {
     const u = new URL(req.url, "http://x");
     for (const h of ["Origin", "Headers", "Methods"]) res.setHeader(`Access-Control-Allow-${h}`, "*");
@@ -77,9 +88,9 @@ async function openTown({ walks = [], marks = [], commits = [], counts = true, v
     }
     if (u.pathname === "/world/settlements") return send({ current: null, recent: [] });
     if (u.pathname === "/repo/log") {
-      const limit = Math.min(Number(u.searchParams.get("limit")) || 30, 200), offset = Number(u.searchParams.get("offset")) || 0;
-      const page = commits.slice(offset, offset + limit), next = offset + limit < commits.length ? offset + limit : null;
-      return send({ total: commits.length, shown: page.length, count: page.length, limit, offset, complete: next === null, next_offset: next, commits: page });
+      logs.push(u.searchParams);
+      if (door.fail) return send({ error: "bounce", defect: "the store did not answer" }, 503);
+      return send(repoLogAnswer(commits, u.searchParams));
     }
     send({ error: "bounce", defect: "no such door in the rig" }, 404);
   });
@@ -93,9 +104,9 @@ async function openTown({ walks = [], marks = [], commits = [], counts = true, v
   // the column the list is in stands open, as the site's own World page opens it
   await page.addInitScript((base) => { try { localStorage.setItem("pm.office.base", base); localStorage.setItem("pm_world_painting_only", "0"); } catch { /* none */ } }, `http://127.0.0.1:${officePort}`);
   await page.goto(`http://localhost:${port}/`, { waitUntil: "domcontentloaded", timeout: 90_000 });
-  await page.waitForFunction(() => document.querySelectorAll(".wv-acts .wv-act-line").length > 0, null, { timeout: 60_000 });
+  await page.waitForFunction((none) => (none ? document.querySelector(".wv-act-more")?.offsetParent : document.querySelectorAll(".wv-acts .wv-act-line").length > 0), empty, { timeout: 60_000 });
   await page.evaluate(() => { const el = document.querySelector(".wv-tour-skip"); if (el && el.offsetParent) el.click(); });
-  return { page, asked, door };
+  return { page, asked, logs, door };
 }
 /** what the list says, one word to a row: a walker's handle, or a mark's name */
 const rows = (page) => page.evaluate(() => [...document.querySelectorAll(".wv-acts .wv-act-line")].map((li) => li.dataset.kind === "walk" ? li.querySelector(".who").textContent : li.querySelector("[data-id]")?.dataset.id ?? li.textContent));
@@ -142,29 +153,71 @@ test("WALKS AMONG OLDER MARKS: past the fortnight the walks go on too, each in i
   await page.close();
 });
 
-test("A QUIET TOWN: a first page that runs past what was fetched fills itself, with nothing missing in it", async (t) => {
+test("OPENING THE PAGE asks each source once; a short first page is honest, and one press fills it in order", async (t) => {
   if (!chromium) return t.skip(SKIP);
   const walks = [2, 18, 19, 22, 40].map((n) => walk(n)), marks = [1, 5, 16, 20, 21, 30, 41, 42, 43, 44, 45, 46, 47, 48, 49].map(mark);
-  const { page } = await openTown({ walks, marks });
-  await page.waitForFunction(() => document.querySelectorAll(".wv-acts .wv-act-line").length === 14, null, { timeout: 30_000 });
-  const want = [1, 2, 5, 16, 18, 19, 20, 21, 22, 30, 40, 41, 42, 43].map((n) => (walks.find((w) => w.handle === walk(n).handle)?.handle ?? mark(n).id));
-  assert.deepEqual(await rows(page), want);
+  const { page, asked, logs } = await openTown({ walks, marks });
+  await page.waitForTimeout(1500);
+  const name = (n) => (walks.some((w) => w.handle === walk(n).handle) ? walk(n).handle : mark(n).id);
+  assert.deepEqual(await rows(page), [1, 2, 5].map(name), "what every source reaches, and no mark from beyond the walks");
+  assert.deepEqual([asked.length, logs.length], [1, 1], "one read of the walks and one of the stakes, and nothing more by itself");
+  assert.equal(await offered(page), true);
+  assert.deepEqual(await press(page), [1, 2, 5, 16, 18, 19, 20, 21, 22, 30, 40, 41, 42, 43, 44, 45, 46].map(name));
   await page.close();
 });
 
-test("STAKES, a page of commits at a time: none is missing among the marks, and commits landing meanwhile repeat none", async (t) => {
+test("EVERY ROW HELD BACK: the list stands empty with its more, and a press brings them", async (t) => {
   if (!chromium) return t.skip(SKIP);
-  // 500 commits over 50 days, every tenth a stake; the page holds 200 at first
-  const commits = Array.from({ length: 500 }, (_, i) => ({ sha: `c${i}`, committed_at: daysAgo(i / 10), date: daysAgo(i / 10), author: "rig",
-    subject: i % 10 === 0 ? `stake: backer-${String(i / 10).padStart(2, "0")} -> world-mark/rig/mark-001 · 1` : "chore: something else" }));
+  // more than a page of ledger commits today, so the stakes in hand reach whole to no day at all; the marks are older
+  const commits = Array.from({ length: 300 }, () => logCommit(daysAgo(0), "gift: something else with stamps in it"));
+  const { page } = await openTown({ commits, walks: [walk(2)], marks: [3, 4, 5].map(mark), empty: true });
+  assert.deepEqual(await rows(page), []);
+  assert.deepEqual(await press(page), [walk(2).handle, ...[3, 4, 5].map((n) => mark(n).id)]);
+  await page.close();
+});
+
+test("STAKES, as the live door sends them, a page at a time: none is missing among the marks, and commits landing meanwhile repeat none", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  // 50 days: each with a stake, nine other commits that wrote the ledger, and thirty that didn't
+  const commits = Array.from({ length: 50 }, (_, n) => [stakeCommit(daysAgo(n), `backer-${String(n).padStart(2, "0")}`, "rig/mark-001", 1, n % 7 ? "api" : "web"),
+    ...Array.from({ length: 9 }, () => logCommit(daysAgo(n + 0.01), "gift: something else with stamps in it")),
+    ...Array.from({ length: 30 }, () => logCommit(daysAgo(n + 0.02), "letter: one of the day's", "WHITE_PAGES/rig/letters.md"))]).flat();
   const marks = Array.from({ length: 50 }, (_, n) => mark(n));
-  const { page } = await openTown({ commits, marks, walks: [walk(0)] });
+  const { page, logs } = await openTown({ commits, marks, walks: [walk(0)] });
   await press(page);
-  commits.unshift({ sha: "late", committed_at: daysAgo(-0.02), date: daysAgo(-0.02), author: "rig", subject: "chore: landed meanwhile" });
+  commits.push(logCommit(daysAgo(-0.02), "gift: landed meanwhile"));
   await pressToTheEnd(page);
   const backers = await page.evaluate(() => [...document.querySelectorAll('.wv-acts .wv-act-line[data-kind="stake"] .who')].map((e) => e.textContent));
   assert.deepEqual(backers, Array.from({ length: 50 }, (_, i) => `backer-${String(i).padStart(2, "0")}`), "every stake once, newest first");
   assert.equal((await rows(page)).length, 101, "and every mark, and the one walk");
+  assert.ok(logs.every((l) => l.get("path") === STAMP_LEDGER), "only the ledger's own commits are asked for, never the whole log");
+  assert.equal(logs.length, 3, "501 of them in three reads");
+  await page.close();
+});
+
+test("ONE PRESS HAS AN END: after three reads that bring nothing it stops and says so, and the next goes on from there", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  // one stake today, one 1500 ledger commits back, and nothing between them
+  const commits = [stakeCommit(daysAgo(0), "backer-new", "rig/mark-001"), ...Array.from({ length: 1500 }, (_, i) => logCommit(daysAgo(1 + i / 100), "gift: something else with stamps in it")), stakeCommit(daysAgo(30), "backer-old", "rig/mark-001")];
+  const { page, logs } = await openTown({ commits, marks: [mark(0)] });
+  await page.click('.wv-act-kinds [data-act-kind="stake"]');
+  const words = () => page.evaluate(() => document.querySelector(".wv-act-state").textContent);
+  const seen = [];
+  for (let i = 0; i < 6 && await offered(page); i++) seen.push([(await press(page)).length, logs.length, await words()]);
+  const NOT_YET = "Nothing older found yet, press again to look further back.";
+  assert.deepEqual(seen, [[1, 4, NOT_YET], [1, 7, NOT_YET], [2, 8, ""]], "rows, reads of the log in all, and what it says, after each press");
+  await page.close();
+});
+
+test("A DOOR THAT WAS DOWN WHEN THE PAGE OPENED is asked again by more", async (t) => {
+  if (!chromium) return t.skip(SKIP);
+  const days = Array.from({ length: 13 }, (_, n) => n);
+  const { page, door } = await openTown({ walks: days.map((n) => walk(n)), commits: days.map((n) => stakeCommit(daysAgo(n), `backer-${n}`, "rig/mark-001")), marks: days.concat(13, 14, 15, 16).map(mark), down: true });
+  const kinds = () => page.evaluate(() => [...new Set([...document.querySelectorAll(".wv-acts .wv-act-line")].map((li) => li.dataset.kind))].sort());
+  assert.deepEqual(await kinds(), ["mark"], "the premise: neither walks nor stakes were read");
+  door.fail = false;
+  await press(page);
+  assert.deepEqual(await kinds(), ["mark", "stake", "walk"]);
   await page.close();
 });
 

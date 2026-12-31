@@ -14106,7 +14106,7 @@ export function mountViewer(appEl) {
   // is kept once, by its sha.
   // Only the commits that wrote the ledger are asked for, as every stake does: a page of them is days of stakes, one of the whole log a day.
   const STAKE_PAGE = 200, STAKE_FILE = "WHITE_PAGES/stamp-ledger.md";
-  const stakesReach = { from: null, whole: true, next: 0 };
+  const stakesReach = { from: null, whole: true, next: 0, fromDoor: false };
   let stakeCommits = new Map();
   /** The newest page, or with `older` the next one back. Answers whether the door was read. */
   async function loadStakeEvents({ older = false } = {}) {
@@ -14117,6 +14117,7 @@ export function mountViewer(appEl) {
       const body = await r.json();
       const page = Array.isArray(body) ? body : (body?.commits ?? body?.log ?? []);
       const had = stakeCommits.size;
+      stakesReach.fromDoor = true;
       for (const c of page) stakeCommits.set(c?.sha ?? `${commitTime(c)} ${c?.subject}`, c);
       const commits = [...stakeCommits.values()];
       stakeEvents = parseStakeCommits(commits);
@@ -20666,9 +20667,10 @@ export function mountViewer(appEl) {
     // A CHOSEN KIND WITH NOTHING UNDER IT IS ALSO NOT NOTHING (POS-90): the
     // reader asked a question and the answer is none, so the pane stays up with
     // its chips and says so with an empty list rather than vanishing under them.
-    box.hidden = !shown && !recordAbsences.size && !activityKind;
+    // NOR IS A LIST WHOSE ROWS ARE ALL HELD BACK: "more" is the way to them.
+    box.hidden = !shown && !feed.held && !recordAbsences.size && !activityKind;
     renderRecordAbsences();
-    renderActivityKinds(shown);
+    renderActivityKinds(shown || feed.held);
     paintActivityRows(list, lines);
     renderActivityMore(feed);
   }
@@ -20680,22 +20682,26 @@ export function mountViewer(appEl) {
   // neither carries a bound of ours to lift. A source that never answered, or
   // whose whole record is in hand, bounds nothing.
   const LANES = [
-    { kind: "walk", reach: walksReach, older: (step) => loadWalkLedger(walkWindowDays + step * WALK_WINDOW_DAYS) },
-    { kind: "stake", reach: stakesReach, older: () => loadStakeEvents({ older: true }) },
+    { kind: "walk", reach: walksReach, first: () => loadWalkLedger(), older: (step) => loadWalkLedger(walkWindowDays + step * WALK_WINDOW_DAYS) },
+    { kind: "stake", reach: stakesReach, first: () => loadStakeEvents(), older: () => loadStakeEvents({ older: true }) },
   ];
   /** The sources of the reader's filter that hold more than the page has fetched. */
   const lanesShort = () => LANES.filter(({ kind, reach }) => !reach.whole && reach.from && (!activityKind || activityKind === kind));
   /** The last day those sources do not all reach whole, or null when nothing bounds the list. */
   const activityHorizon = () => lanesShort().map(({ reach }) => activityDayKey(reach.from)).sort().at(-1) ?? null;
   // UNTIL THE ROWS ASKED FOR ARE IN HAND, or the record has ended, or the door
-  // doesn't answer. Only the source that stops the list is asked, and the walks'
-  // window doubles while it brings nothing, so a long silence is crossed in a
-  // few reads. After FILL_ROUNDS one more row is enough: a press must come back.
-  const FILL_ROUNDS = 6;
-  async function reachBack(asked, had) {
+  // doesn't answer, or the press has had its rounds. Only the source that stops
+  // the list is asked, and the walks' window grows faster while it brings
+  // nothing. Three rounds: they cross fourteen silent weeks of walks, and a
+  // press never costs the office more than a handful of reads.
+  const PRESS_ROUNDS = 3;
+  /** The sources that have never answered: a press asks them again. */
+  const lanesUnread = () => LANES.filter(({ reach }) => !reach.fromDoor);
+  async function reachBack(asked) {
     const kind = activityKind, inHand = () => composeActivity(asked).rows.length;
+    await Promise.all(lanesUnread().map((lane) => lane.first()));
     let step = 1, rows = inHand();
-    for (let round = 1; activityWantsWider({ limit: asked, total: rows }) && (round <= FILL_ROUNDS || rows <= had); round++) {
+    for (let round = 0; round < PRESS_ROUNDS && activityWantsWider({ limit: asked, total: rows }); round++) {
       const stopping = lanesShort().filter(({ reach }) => activityKind || activityDayKey(reach.from) === activityHorizon());
       if (!stopping.length) break;
       const read = await Promise.all(stopping.map((lane) => lane.older(step)));
@@ -20717,25 +20723,26 @@ export function mountViewer(appEl) {
   // it stays, the new rows have pushed it down the page: it is scrolled to, so
   // the place the keyboard holds can be seen (POS-2103).
   let moreIsOut = false;
-  async function moreActivity(btn, { press = true } = {}) {
+  async function moreActivity(btn) {
     if (moreIsOut) return;
     moreIsOut = true;
     const list = $(root, ".wv-acts"), kind = activityKind, had = list?.children.length ?? 0;
-    const asked = press ? had + ACTIVITY_PAGE : activityAsked;
-    const pressed = press && !!btn && document.activeElement === btn && byKeyboard(btn);
+    const asked = had + ACTIVITY_PAGE;
+    const pressed = !!btn && document.activeElement === btn && byKeyboard(btn);
     try {
       let read = true;
-      if (composeActivity(asked).rows.length < asked && lanesShort().length) {
+      if (composeActivity(asked).rows.length < asked && (lanesShort().length || lanesUnread().length)) {
         if (btn) { btn.setAttribute("aria-disabled", "true"); btn.textContent = "…"; }
         sayActivityState("Fetching older entries…");
-        try { read = await reachBack(asked, had); }
+        try { read = await reachBack(asked); }
         finally { if (btn) { btn.removeAttribute("aria-disabled"); btn.textContent = "more"; } sayActivityState(""); }
       }
       if (kind !== activityKind) return;
       const last = list?.lastElementChild ?? null;
       activityAsked = asked;
       renderActivity();
-      if (!read && (list?.children.length ?? 0) <= had) sayActivityState("Older entries couldn't be fetched just now. Press more to try again.");
+      if ((list?.children.length ?? 0) <= had && lanesShort().length)
+        sayActivityState(read ? "Nothing older found yet, press again to look further back." : "Older entries couldn't be fetched just now. Press more to try again.");
       const at = document.activeElement;
       if (!pressed || (at && at !== btn && at !== document.body)) return;   // the reader has moved on
       if (!btn.hidden) { btn.scrollIntoView({ block: "nearest", behavior: "instant" }); return; }
@@ -20895,8 +20902,6 @@ export function mountViewer(appEl) {
         .then(() => {
           activityLanesSettled = true;
           renderActivity();
-          // a quiet town, where the first page alone runs past what was fetched: it fills itself
-          if (composeActivity().rows.length < activityAsked && composeActivity().held) moreActivity($(root, ".wv-act-more"), { press: false });
         });
       // and the enter-exit acts, once THEY arrive. A full re-render rather than one
       // panel: the telling's own chip is downstream of this too, and the ledger

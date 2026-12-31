@@ -286,8 +286,7 @@ chose, as the qualification above says; it still comes home, and still whole.)*
 
 Holo — the holographic stamp — is **fresh mint to a giver, liquid like any
 stamp**: the word names its source and its ink, never a restriction. Counted
-inside minted and liquid, in ownership and in the backing gauge, rendered on
-the household's page in holo ink.
+inside minted and liquid, rendered on the household's page in holo ink.
 
 > **AMENDED 2026-09-17, the founder's word, verbatim:** *"non-spendable is
 > repealed; the stamps are like any other, but are holo to signify the special

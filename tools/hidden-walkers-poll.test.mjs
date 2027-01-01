@@ -191,9 +191,11 @@ test("POS-2173 · visible, the walkers timer polls; hidden, its whole path asks 
   assert.ok(since(visibleFrom, (p) => p.startsWith("/world/walkers")).length > 0, "and /world/walkers with it: the timer is live on this page");
 
   // the hands asked just now, so HANDS_MS (30 s) has not passed when the tab comes back: only a fresh ask can answer then
-  const handsAt = Date.now();
+  const askedAt = Date.now();
   await page.evaluate(() => window.__pmViewer.handsAgain());
-  await waitFor(() => since(handsAt, isTake).length > 0, 10_000, "the fresh read=take");
+  await waitFor(() => since(askedAt, isTake).length > 0, 10_000, "the fresh read=take");
+  // when the office was asked: the page's own HANDS_MS clock starts later (when the answer lands), so this is its floor
+  const handsAt = office.asked.find((a) => a.at >= askedAt && isTake(a.path)).at;
   await sleep(500);
 
   // 2 · hidden for longer than a tick: an agent gives two candies meanwhile, and the timer's path asks nothing

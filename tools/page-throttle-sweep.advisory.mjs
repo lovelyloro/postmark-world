@@ -82,6 +82,7 @@ const SWEPT = [
   "tools/region-doors-by-keyboard.test.mjs",
   "tools/own-crossing-answer.test.mjs",
   "tools/lately-more-skips-nothing.test.mjs",
+  "tools/hidden-walkers-poll.test.mjs",
 ];
 // the one deliberate exception, by name: lite-mode's slow machine is the slow clock, SET (WLD-170), with no CPU throttle
 const OWN_RATE = { "tools/lite-mode.test.mjs": { clock: "slow", throttle: 0 } };

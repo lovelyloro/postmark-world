@@ -1296,7 +1296,8 @@ test("the SAY sheet: a sheet that is opened plainly starts with no reply target;
   const SRC = (await import("node:fs")).readFileSync(new URL("../spectator/viewer.mjs", import.meta.url), "utf8");
   const open = SRC.slice(SRC.indexOf("function openSayBox()"), SRC.indexOf("function syncSayBox"));
   // WLD-219 puts the voice and shoulder reset on the line between (until 2026-12-10 the sheet was built on the very next line)
-  assert.match(open, /sayReplyTo = null;[^\n]*\n\s*sayVoice = [^\n]*\n\s*const sheet = document\.createElement\("div"\)/, "a fresh sheet clears the previous target before it is built");
+  // since POS-2100 a line kept from a sheet that was taken away keeps its target, voice and companion (say-reply-route.test.mjs, 10 and 12, in a browser)
+  assert.match(open, /if \(!sayDraft\) sayReplyTo = null;[^\n]*\n\s*if \(sayDraft\?\.actAs !== state\.handle\) \{ sayVoice = [^\n]*\n\s*const sheet = document\.createElement\("div"\)/, "a fresh sheet clears the previous target before it is built");
   const set = SRC.slice(SRC.indexOf("function setReplyTarget"), SRC.indexOf("function openSayBox()"));
   assert.ok(set.indexOf("openSayBox()") < set.indexOf("sayReplyTo = {"), "an explicit Reply opens the sheet FIRST and sets its target after, so the chosen target survives the open");
 });

@@ -15738,7 +15738,13 @@ export function mountViewer(appEl) {
     };
     walkFrame = requestAnimationFrame(tick);
   }
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) animateWalks(); });
+  // A TAB LOOKED AT AGAIN (POS-2173): the walkers timer sent nothing while it was hidden (mountWalkers), so it asks once now, with the
+  // hands asked fresh: a recent ask or one still pending never stands in for this one, so what an agent gave or took shows at once.
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    animateWalks();
+    if (walkState.timer && !stopped) { loadHands({ fresh: true }); pollWalkers().catch(() => {}); }   // mounted, and not stopped
+  });
   function takeWalkers(rows) {
     // POS-945: a resident the town marks `placeholder: true` has no position, only the Origin's stand-in coordinates. They are in
     // town by mail (the list beside the map), never a body at the Origin: the flag that feeds that list is the map's rule too.
@@ -15905,8 +15911,12 @@ export function mountViewer(appEl) {
     Promise.resolve(walkLedgerOnce()).catch(() => {})
       .then(() => pollWalkers()).then((available) => { host.hidden = !available; animateWalks(); });
     clearInterval(walkState.timer);
-    // …and the creatures on screen, for what they did whoever acted (row 54)
-    walkState.timer = setInterval(() => { pollWalkers(); pollCreatureReactions(); }, 15000);
+    // …and the creatures on screen, for what they did whoever acted (row 54). Nothing while the tab is hidden (POS-2173): the walkers,
+    // the present and the hands are asked again once when it is shown (the visibilitychange listener beside animateWalks).
+    walkState.timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      pollWalkers(); pollCreatureReactions();
+    }, 15000);
   }
 
   async function officeCall(path, { method = "GET", body = null } = {}) {

@@ -14,6 +14,9 @@
 //      the name says so with aria-pressed), and moving to another card moves the press.
 //   3. SEPARATE CONTROLS: Enter on a card's ✦ backing opens the backing sheet, which
 //      pressing a name never does.
+//   4. THE SWITCH (POS-2180): the button that opens and closes the Telling says which
+//      it will do, in words anyone can see: "× Close panel" or "Show panel". It was
+//      three lines that read as a menu, and its words were only in the hover text.
 //
 // The page is the real viewer served by the real server, opened as the camera (no
 // sign-in), the way Opie's anonymous reading met it. Every DOM and tree claim below
@@ -68,7 +71,7 @@ before(async () => {
   await page.evaluate(() => { const el = document.querySelector(".wv-tour-skip"); if (el && el.offsetParent) el.click(); });
   await page.waitForFunction(() => document.querySelectorAll(".wv-telling-pane .wv-card[data-id]").length >= 3, null, { timeout: 90_000 });
   // At laptop width the Telling opens folded (the painting gets the page): a reader
-  // opens it with the telling chip, as a person does, and the column finishes sliding.
+  // opens it with its switch, as a person does, and the column finishes sliding.
   await page.evaluate(() => { if (document.querySelector(".wv-main")?.classList.contains("is-telling-collapsed")) document.querySelector(".wv-telling-toggle")?.click(); });
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".wv-telling-pane")).visibility === "visible", null, { timeout: 10_000 });
   cdp = await page.context().newCDPSession(page);
@@ -164,4 +167,115 @@ test("SEPARATE CONTROLS: Enter on a card's ✦ backing opens the backing sheet",
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => !!document.querySelector(".wv-act-sheet"), null, { timeout: 10_000 });
   assert.deepEqual(errors, [], "no page errors on the way");
+});
+
+// ── THE SWITCH (POS-2180) ────────────────────────────────────────────────────
+// Its own pages, so the cards' page above keeps its state.
+const SWITCH = ".wv-telling-toggle";
+const OPEN = { shown: "× Close panel", name: "Close panel", hover: "Close this panel to give the map more room.", expanded: "true" };
+const FOLDED = { shown: "Show panel", name: "Show panel", hover: "Show the panel beside the map.", expanded: "false" };
+async function switchPage({ remembered = null, ...options } = {}) {
+  const p = await machinePage(browser, { viewport: { width: 1440, height: 900 }, ...options });
+  p.on("pageerror", (e) => errors.push(String(e.message).slice(0, 160)));
+  // the reader's remembered choice, put there once: a reload must find what the page itself wrote
+  if (remembered !== null) await p.addInitScript((v) => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("pm_world_painting_only", v); } }, remembered);
+  await p.goto(`http://localhost:${port}/`, { waitUntil: "domcontentloaded", timeout: 90_000 });
+  await ready(p);
+  return p;
+}
+const ready = async (p) => {
+  await p.waitForSelector(".wv-telling-pane", { state: "attached", timeout: 90_000 });
+  await p.evaluate(() => { const el = document.querySelector(".wv-tour-skip"); if (el && el.offsetParent) el.click(); });
+};
+/** what a person sees on the switch, what its tip says, whether it's lit, and whether the Telling really is up */
+const switchSays = (p) => p.evaluate((sel) => {
+  const b = document.querySelector(sel);
+  const seen = b.innerText.replace(/\s+/g, " ").trim();   // innerText: only what shows
+  return { shown: seen, hover: b.title, lit: b.classList.contains("on"), expanded: b.getAttribute("aria-expanded"), folded: document.querySelector(".wv-main").classList.contains("is-telling-collapsed") };
+}, SWITCH);
+async function assertSwitch(p, want, when) {
+  const got = await switchSays(p);
+  assert.deepEqual(got, { shown: want.shown, hover: want.hover, lit: want === OPEN, expanded: want.expanded, folded: want === FOLDED }, when);
+  // the name in Chrome's own accessibility tree: the words alone, the × never read out, the other wording not there
+  const tree = await p.context().newCDPSession(p);
+  const { root } = await tree.send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await tree.send("DOM.querySelector", { nodeId: root.nodeId, selector: SWITCH });
+  const { nodes } = await tree.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+  await tree.detach();
+  assert.deepEqual([nodes[0].role.value, nodes[0].name.value.trim()], ["button", want.name], `${when}: a button named exactly that`);
+}
+
+test("THE SWITCH: it says Close panel while the Telling is up and Show panel while it is folded, however it is pressed", async (t) => {
+  if (!chromium) { t.skip(NO_PW); return; }
+  const p = await switchPage({ remembered: "0", hasTouch: true });
+  try {
+    await assertSwitch(p, OPEN, "a reader who left it open");
+    await p.click(SWITCH); await assertSwitch(p, FOLDED, "after a click");
+    await p.tap(SWITCH); await assertSwitch(p, OPEN, "after a tap");
+    await p.focus(SWITCH);
+    await p.keyboard.press("Enter"); await assertSwitch(p, FOLDED, "after Enter");
+    await p.keyboard.press("Space"); await assertSwitch(p, OPEN, "after Space");
+    assert.equal(await p.evaluate((s) => document.activeElement === document.querySelector(s), SWITCH), true, "the keyboard is still on the switch");
+    await p.keyboard.press("Enter");
+    await p.reload({ waitUntil: "domcontentloaded", timeout: 90_000 }); await ready(p);
+    await assertSwitch(p, FOLDED, "a reload remembers it folded, and says so");
+  } finally { await p.context().close(); }
+});
+
+test("THE SWITCH: a first visit to the viewer finds the Telling folded, and the switch says Show panel", async (t) => {
+  if (!chromium) { t.skip(NO_PW); return; }
+  const p = await switchPage();
+  try { await assertSwitch(p, FOLDED, "nothing remembered"); } finally { await p.context().close(); }
+});
+
+test("THE SWITCH: its words fit their place at every width that shows it, and at 720 px and under it isn't there", async (t) => {
+  if (!chromium) { t.skip(NO_PW); return; }
+  const p = await switchPage({ remembered: "0" });
+  try {
+    for (const width of [1440, 1161, 1160, 721]) {
+      await p.setViewportSize({ width, height: 900 });
+      for (const want of [OPEN, FOLDED]) {
+        if ((await switchSays(p)).expanded !== want.expanded) await p.click(SWITCH);
+        const at = await p.evaluate((sel) => {
+          const box = (e) => e.getBoundingClientRect(), b = document.querySelector(sel), word = [...b.children].find((e) => getComputedStyle(e).visibility === "visible");
+          const B = box(b), W = word && box(word), R = box(document.querySelector(".wv-nav")), H = box(document.querySelector(".wv-worldline h1"));
+          if (!word) return "the switch shows no words";
+          const text = document.createRange(); text.selectNodeContents(word);
+          return { lines: new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size, inButton: W.left >= B.left && W.right <= B.right, centred: Math.abs((W.top + W.bottom) - (B.top + B.bottom)) <= 2, inRail: B.left >= R.left && B.right <= R.right,
+            clearOfTitle: B.left >= H.right || B.top >= H.bottom, tall: B.height >= 24 && B.width >= 24 };
+        }, SWITCH);
+        assert.deepEqual(at, { lines: 1, inButton: true, centred: true, inRail: true, clearOfTitle: true, tall: true }, `${want.name} at ${width}`);
+      }
+    }
+    for (const width of [720, 390]) {
+      await p.setViewportSize({ width, height: 844 });
+      assert.deepEqual(await p.evaluate((s) => [s, ".wv-view"].map((q) => !!document.querySelector(q).offsetParent), SWITCH), [false, false], `no switch and no Telling at ${width}`);
+    }
+    assert.deepEqual(errors, [], "no page errors on the way");
+  } finally { await p.context().close(); }
+});
+
+test("THE SWITCH: a press never moves it, whatever the size or spacing of the reader's text", async (t) => {
+  if (!chromium) { t.skip(NO_PW); return; }
+  const p = await switchPage({ remembered: "0" });
+  const box = () => p.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10); }, SWITCH);
+  try {
+    const rows = new Set();
+    for (const size of [100, 112, 116, 120, 125, 130, 150, 200]) for (const spaced of [false, true]) {
+      await p.evaluate(([pct, wide]) => {
+        document.documentElement.style.fontSize = `${pct}%`;
+        document.querySelector("#spaced")?.remove();
+        if (wide) document.head.insertAdjacentHTML("beforeend", '<style id="spaced">.wv * { letter-spacing:.12em !important; word-spacing:.16em !important; line-height:1.5 !important; }</style>');
+      }, [size, spaced]);
+      if ((await switchSays(p)).expanded !== "true") await p.click(SWITCH);
+      const open = await box(); await p.click(SWITCH);
+      assert.equal((await switchSays(p)).expanded, "false", "control: the press folded it");
+      const folded = await box();
+      assert.deepEqual(folded, open, `text at ${size}%${spaced ? ", widely spaced" : ""}: the same place and size`);
+      const rail = await p.evaluate(() => document.querySelector(".wv-nav").getBoundingClientRect().right);
+      assert.ok(open[0] >= 0 && open[0] + open[2] <= rail, `text at ${size}%${spaced ? ", widely spaced" : ""}: inside the rail`);
+      rows.add(open[1] < 30 ? "beside the title" : "under it");
+    }
+    assert.equal(rows.size, 2, "control: these sizes reach both places it can sit, so the sizes where one wording fits and the other doesn't lie between them");
+  } finally { await p.context().close(); }
 });

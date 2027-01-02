@@ -6980,15 +6980,19 @@ ${WV_ROOT_CSS}
 /* The one switch in the rail that changes the shape of the page, so it is the
    one thing in the rail that is lit (Keemin, 2026-08-04): a faint outline beside
    a title read as decoration. Off it is amber on a tint; on it is filled, the
-   same on-state the painting's own controls use. */
-.wv-nav .wv-telling-toggle { margin-left:auto; flex:none; width:2.1rem; height:2.1rem;
-  display:inline-grid; place-items:center; cursor:pointer; font:inherit; font-size:1rem;
+   same on-state the painting's own controls use. It says what it does in words
+   (POS-2180). Both wordings share one cell and only the true one shows, so the
+   button is the same size either way and never moves out from under a press. */
+.wv-nav .wv-telling-toggle { margin-left:auto; flex:none; min-height:2.1rem; padding:0 9px;
+  display:inline-grid; place-items:center; cursor:pointer; font:inherit; font-size:.76rem;
   color:var(--amber); background:rgba(232,197,106,.12);
   border:1px solid rgba(232,197,106,.45); border-radius:6px;
   transition:background .12s, border-color .12s, color .12s; }
 .wv-nav .wv-telling-toggle:hover { background:rgba(232,197,106,.22); border-color:var(--amber); }
 .wv-nav .wv-telling-toggle.on { color:var(--night); border-color:var(--amber);
   background:linear-gradient(180deg,#f0d68f,var(--amber)); }
+.wv-telling-toggle > span { grid-area:1 / 1; }
+.wv-telling-toggle.on > .says-show, .wv-telling-toggle:not(.on) > .says-close { visibility:hidden; }
 .wv-beta-chip { border-color:rgba(216,138,122,.55); color:var(--err); letter-spacing:.12em;
   font-family:var(--mono); font-size:.62rem; padding:2px 10px; cursor:help; }
 /* The painting takes the slack now (Keemin 2026-08-04: maximise its screen). The
@@ -8478,19 +8482,27 @@ ${PIP_BADGE_CSS}
 .ov-ic rect { pointer-events:all; }
 `;
 
+// What the Telling's switch says, open and folded (the words are Facet's, POS-2180).
+const TELLING_SWITCH = {
+  open: { word: "Close panel", title: "Close this panel to give the map more room." },
+  folded: { word: "Show panel", title: "Show the panel beside the map." },
+};
+
 const MARKUP = `
 <div class="wv-main">
   <nav class="wv-nav">
     <!-- The head of the rail: what this page IS, what state it is in, the switch
          for the Telling, the crossing, and the SEAT the site's back-link and auth
-         pill move themselves into. The Telling's switch is an icon here and its
-         NAME lives on its own panel (Keemin, 2026-08-04) — the panel says what it
-         is; the rail only has to offer the switch. -->
+         pill move themselves into. The Telling's NAME lives on its own panel
+         (Keemin, 2026-08-04); the switch here says what a press does, in words:
+         three lines read as a menu, and nobody looks in a menu for the way out
+         (POS-2180). Written here as it stands when the Telling is folded;
+         applyPaintingOnly sets it at mount and on every change after. -->
     <div class="wv-nav-top">
       <div class="wv-worldline">
         <h1>The World</h1>
-        <button type="button" class="wv-telling-toggle" aria-expanded="true"
-          aria-label="The Telling" title="show or hide the Telling">▤</button>
+        <button type="button" class="wv-telling-toggle" aria-expanded="false"
+          title="${TELLING_SWITCH.folded.title}"><span class="says-close"><span aria-hidden="true">× </span>${TELLING_SWITCH.open.word}</span><span class="says-show">${TELLING_SWITCH.folded.word}</span></button>
       </div>
       <div class="crossnow"></div>
       <!-- what the world's own clock is counting down to. Hidden until the
@@ -8572,7 +8584,7 @@ const MARKUP = `
   </nav>
   <!-- TWO PANELS OF ONE RANK (Keemin 2026-08-04). The cells were an unnamed middle
        column and the painting had a title; they are peers, so they read as peers.
-       The Telling collapses to a rail that still says its own name. -->
+       Folded, the Telling takes no width at all; its switch in the rail brings it back. -->
   <section class="wv-view">
     <div class="wv-viewhead">
       <h2>The Telling</h2>
@@ -15772,7 +15784,13 @@ export function mountViewer(appEl) {
     };
     walkFrame = requestAnimationFrame(tick);
   }
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) animateWalks(); });
+  // A TAB LOOKED AT AGAIN (POS-2173): the walkers timer sent nothing while it was hidden (mountWalkers), so it asks once now, with the
+  // hands asked fresh: a recent ask or one still pending never stands in for this one, so what an agent gave or took shows at once.
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    animateWalks();
+    if (walkState.timer && !stopped) { loadHands({ fresh: true }); pollWalkers().catch(() => {}); }   // mounted, and not stopped
+  });
   function takeWalkers(rows) {
     // POS-945: a resident the town marks `placeholder: true` has no position, only the Origin's stand-in coordinates. They are in
     // town by mail (the list beside the map), never a body at the Origin: the flag that feeds that list is the map's rule too.
@@ -15939,8 +15957,12 @@ export function mountViewer(appEl) {
     Promise.resolve(walkLedgerOnce()).catch(() => {})
       .then(() => pollWalkers()).then((available) => { host.hidden = !available; animateWalks(); });
     clearInterval(walkState.timer);
-    // …and the creatures on screen, for what they did whoever acted (row 54)
-    walkState.timer = setInterval(() => { pollWalkers(); pollCreatureReactions(); }, 15000);
+    // …and the creatures on screen, for what they did whoever acted (row 54). Nothing while the tab is hidden (POS-2173): the walkers,
+    // the present and the hands are asked again once when it is shown (the visibilitychange listener beside animateWalks).
+    walkState.timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      pollWalkers(); pollCreatureReactions();
+    }, 15000);
   }
 
   async function officeCall(path, { method = "GET", body = null } = {}) {
@@ -18738,13 +18760,13 @@ export function mountViewer(appEl) {
     const on = state.paintingOnly;
     root.classList.toggle("is-painting-only", on);
     $(root, ".wv-main")?.classList.toggle("is-painting-only", on);
-    // a toggle chip beside grid and marks, so it reads as one of them: lit means
-    // the telling is up. Its label is markup, so only the state moves.
+    // lit means the Telling is up, and being lit is what picks the words: they say
+    // what the next press does, and they are the button's name too.
     const button = $(root, ".wv-telling-toggle");
     if (button) {
       button.classList.toggle("on", !on);
       button.setAttribute("aria-expanded", String(!on));
-      button.title = on ? "show the telling" : "hide the telling and give the painting the page";
+      button.title = (on ? TELLING_SWITCH.folded : TELLING_SWITCH.open).title;
     }
     $(root, ".wv-main")?.classList.toggle("is-telling-collapsed", on);
     paintLensNote();   // the outsider line is read in the Telling, or at the map side when the Telling is folded (POS-823)

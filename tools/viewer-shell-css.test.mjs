@@ -191,8 +191,12 @@ import { MARK_ICON_CSS } from "../spectator/mark-icons.mjs";
 // RE-PINNED FOR THE LINE UNDER "MORE" (POS-2108), knowingly: two rules, `.wv-act-state` and `.wv-act-state:empty`, +103 bytes (122504 -> 122607),
 // nothing else moved: the same route gives eb1cd9d4…/122504 on train/y1-w31 b6e4be731, and a line diff of the two masked texts is those two lines.
 // WHERE THEY MEET, in the 10 January train (week 54's focus ring joins the line under "more"): every change stands, 122492 + 12 + 585 + 103 = 123192 bytes. Nothing else in STYLE moved.
-const PINNED_MASKED_STYLE_SHA256 = "c7a216dd81ee4a8738a85bb9404a4f9fd8d67a5b5ca617d4d2af62e2a181b850";
-const PINNED_MASKED_STYLE_BYTES = 123192;
+// RE-PINNED FOR THE TELLING'S SWITCH IN WORDS (POS-2180, lovelyloro, tools/telling-card-names-on-the-page.test.mjs), knowingly, an INTENDED change to STYLE
+// over train/y1-w32's 123192 (c7a216dd…): `.wv-nav .wv-telling-toggle` is as wide as the longer of its two wordings instead of a 2.1rem square, its comment gains two sentences,
+// and two rules beside it lay both wordings in one cell and show the true one.
+// +343 bytes (123192 -> 123535). Measured by this test's own masked emission; nothing else in STYLE moved.
+const PINNED_MASKED_STYLE_SHA256 = "2f7c3827145c4e30a73ee1ae03e61254125e31202249c1f380c76155859b41e9";
+const PINNED_MASKED_STYLE_BYTES = 123535;
 
 const HOME_TOKEN = "\u0000HOME_COLUMN_CSS\u0000";
 const ICON_TOKEN = "\u0000MARK_ICON_CSS\u0000";
